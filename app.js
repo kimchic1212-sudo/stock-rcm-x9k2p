@@ -1878,12 +1878,9 @@ async function autoTriggerPosSync() {
         if (r.status === 204) console.log('[POS AutoSync] triggered at', new Date().toLocaleTimeString());
     } catch(e) { console.log('[POS AutoSync] failed:', e.message); }
 }
-// 앱 시작 2분 후 첫 트리거, 이후 10분마다 반복
+// 기기별 자동 트리거는 끔(2026-11-29) — 영업시간 동기화는 매장관리 서버(pg_cron → /api/tick-pos-sync)가 10분마다 이미 돌린다.
+// 기기마다 10분씩 따로 요청해 허브(Vercel) CPU와 GitHub 실행이 중복으로 쓰였음(14분에 8번). 수동 '연동' 버튼은 그대로.
 let _posIntervalId = null;
-setTimeout(() => {
-    autoTriggerPosSync();
-    _posIntervalId = setInterval(autoTriggerPosSync, 10 * 60 * 1000);
-}, 2 * 60 * 1000);
 
 // 탭 닫힐 때 interval 정리
 window.addEventListener('beforeunload', () => {
