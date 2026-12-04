@@ -454,6 +454,10 @@ async function fetchPOSSales() {
     const { data: history, sha } = await loadSalesHistory();
     if (!history.items) history.items = {};
     const dateKey = todayKey();
+    // 오늘 판매가 지난 저장과 같으면 저장하지 않는다 — 판매 없는 10분마다 2MB 파일을 통째로 다시 저장해서
+    // 데이터 저장소 기록이 4개월 만에 1.3GB가 됐다(2026-12-04). 화면의 'POS판매 HH:MM'은 마지막으로 판매가 바뀐 시각이 된다.
+    const _snap = () => JSON.stringify(Object.keys(todayItems).sort().map(c => { const d = (history.items[c] || {})[dateKey] || {}; return [c, Object.keys(d).sort().map(k => [k, JSON.stringify(d[k])])]; }));
+    const _before = _snap();
 
     for (const [code, sizes] of Object.entries(todayItems)) {
       if (!history.items[code]) history.items[code] = {};
@@ -463,6 +467,7 @@ async function fetchPOSSales() {
         if (qty > 0) history.items[code][dateKey][size] = { '부산(김종훈)': qty };
       }
     }
+    if (_snap() === _before) { log('오늘 판매 변동 없음 → 저장 안 함'); process.exit(0); }
     history.meta = {
       ...(history.meta || {}),
       lastSynced:   new Date().toISOString(),
