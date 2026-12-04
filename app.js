@@ -5345,7 +5345,7 @@ function getRTNeed(p){
     if(!p || !p.품번) return { score:0, items:[] };
     if(_rtCache.has(p.품번)) return _rtCache.get(p.품번);
 
-    const d7 = {}, d30 = {}, d90 = {}, oth = {};
+    const d7 = {}, d30 = {}, d90 = {}, oth = {}, lastBusan = {};   // lastBusan: 사이즈별 마지막 부산 판매 시각
     const hist = (typeof SALES_HISTORY !== 'undefined' && SALES_HISTORY && SALES_HISTORY.items) ? SALES_HISTORY.items[p.품번] : null;
     const anchor = _otherSalesAnchor();
     if(hist){
@@ -5367,6 +5367,7 @@ function getRTNeed(p){
                 } else { q = sd || 0; }   // 담당자 구분 없는 구형 데이터는 부산 판매로 본다
                 if(q > 0 && diff >= 0 && diff <= 90){
                     d90[key] = (d90[key] || 0) + q;
+                    if(!(lastBusan[key] >= dt.getTime())) lastBusan[key] = dt.getTime();
                     if(diff <= 30){ d30[key] = (d30[key] || 0) + q; if(diff <= 7) d7[key] = (d7[key] || 0) + q; }
                 }
                 if(o > 0 && aDiff >= 0 && aDiff <= 30) oth[key] = (oth[key] || 0) + o;
@@ -5393,7 +5394,9 @@ function getRTNeed(p){
         if(center + sinsa <= 0) return;                     // 가져올 데가 없으면 추천해도 의미 없음
         const lg = logIdx.get(p.품번 + '|' + size);
         if(lg && lg.inTs && (now - lg.inTs) <= RT_RECENT_REQ_DAYS * 86400000) return;    // 이미 요청함
-        if(lg && lg.outTs && (now - lg.outTs) <= RT_RECENT_RET_DAYS * 86400000) return;  // 최근에 반납함
+        // 최근에 반납함 — 단, 반납한 뒤 부산에서 다시 팔렸으면 수요가 돌아온 것이라 막지 않는다
+        // (12/4 퍼포먼스 볼트 베스트 L: 11/11 반납 후 11/13·11/29 판매됐는데 반납 30일 규칙에 막혀 안 보였다)
+        if(lg && lg.outTs && (now - lg.outTs) <= RT_RECENT_RET_DAYS * 86400000 && !(lastBusan[size] > lg.outTs)) return;
         const dp = !!(dpMap && dpMap[size]) && rawStock === 1;   // 전시품 1개뿐 = 팔 새 상품 없음
         const stock = dp ? 0 : rawStock;
         const sold7 = d7[size] || 0, sold30 = d30[size] || 0, sold90 = d90[size] || 0, other = oth[size] || 0;
@@ -5402,8 +5405,8 @@ function getRTNeed(p){
         let grade = null, sub = 0;
         if(stock <= 0 && sold7 > 0)                                   { grade = 'urgent'; sub = sold7 * 10 + sold30 * 3; }
         else if(sold30 > 0 && (stock <= 0 || stock < weekly * 1.5))   { grade = 'refill'; sub = sold30 * 5 + (stock <= 0 ? 20 : 0) - stock * 3; }
-        else if(stock <= 0 && center > 0 && prod30 > 0 && sold90 === 0 && busanRange && i >= busanRange[0] && i <= busanRange[1]) { grade = 'size'; sub = prod30 * 3 + other * 2; }
-        else if(stock <= 0 && center > 0 && sold90 === 0 && prodOther >= 3 && (other > 0 || (isCur && otherRange && i >= otherRange[0] && i <= otherRange[1]))) { grade = 'hot'; sub = prodOther + other * 3; }
+        else if(stock <= 0 && prod30 > 0 && sold90 === 0 && busanRange && i >= busanRange[0] && i <= busanRange[1]) { grade = 'size'; sub = prod30 * 3 + other * 2; }
+        else if(stock <= 0 && sold90 === 0 && prodOther >= 3 && (other > 0 || (isCur && otherRange && i >= otherRange[0] && i <= otherRange[1]))) { grade = 'hot'; sub = prodOther + other * 3; }
         else if(stock <= 0 && sold90 > 0 && prod30 + prodOther > 0)  { grade = 'ref'; sub = sold90 * 3; }
         if(!grade) return;
         sub = Math.max(1, Math.min(99, sub));
