@@ -1283,9 +1283,10 @@ function _rebaseOverrides(overrides, before, sysNew, nowStr, nowMs) {
             let next = o;
             if (key in before && key in sysNew) {
                 if (before[key] === sysNew[key]) continue;   // 엑셀이 실재고와 같아짐 → 보정 해제
-                if (before[key] !== o.actual || sysNew[key] !== o.system) {
-                    next = Object.assign({}, o, { actual: before[key], system: sysNew[key], rebasedAt: nowStr, rebasedMs: nowMs });
-                }
+                // 같지 않으면 보정 값은 그대로 둔다. 예전엔 여기서 기준점을 (올리기 직전 화면 값, 새 엑셀 값)으로 다시 잡았는데,
+                // 그러면 그사이 새로 들어온 수량(엑셀 증가분)이 보정에 흡수돼 화면에 안 나왔다
+                // (12/4 S101368-1002 285: 9/26 실재고 0·전산 1로 보정 → 그 뒤 입고로 전산 3인데 두 달 넘게 0으로 보임).
+                // 보정은 '그때의 실재고·전산' 그대로 두면 applyStockOverrides가 그 뒤 전산 변화(입고·판매)를 더하고 빼 준다.
             }
             (out[code] || (out[code] = {}))[sz] = next;
         }
