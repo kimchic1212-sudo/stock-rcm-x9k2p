@@ -716,6 +716,7 @@ function _notice(message) {
 const _TOGGLE_CHIPS = [
   ["rtChance","data-rtchance"],
   ["hangerRec","data-hanger"],
+  ["newArrival","data-newarr"],
   ["stock","data-stock"],
   
   ["busanOnly","data-busanonly","ring-blue-400"],
@@ -2081,7 +2082,35 @@ function applyPosSalesDeductions() {
     }
 }
 
+// ── NEW(신상·재입고) — 재고 엑셀엔 입고일 칸이 없어서, 올릴 때마다 '부산 재고가 처음 생긴 날 / 0개였다가 다시 생긴 날'을
+// 재고 파일 meta.arrivals = { 품번: { first:'YYYY-MM-DD', restock?:'YYYY-MM-DD' } } 에 쌓는다 (2026-12-04, 7/30부터 기록으로 초기값)
+const NEW_ARRIVAL_DAYS = 14;
+function _busanTotalsOf(rows){ const t = {}; (rows || []).forEach(r => { const c = String(r["품번"] || "").trim(); if(c) t[c] = (t[c] || 0) + (Number(r["매장 (부산)"] ?? r["매장(부산)"] ?? 0) || 0); }); return t; }
+function _nextArrivals(prevArrivals, prevRows, newRows, today){
+    const out = Object.assign({}, prevArrivals || {});
+    const before = _busanTotalsOf(prevRows), after = _busanTotalsOf(newRows);
+    for(const c in after){
+        if(!(after[c] > 0)) continue;
+        if(!out[c]) out[c] = { first: today };                                    // 처음 들어옴
+        else if(!(before[c] > 0) && out[c].first !== today) out[c] = Object.assign({}, out[c], { restock: today });   // 0개였다가 다시
+    }
+    return out;
+}
+function _kstToday(){ return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); }
+// 반환: { kind:'new'|'restock', date:'YYYY-MM-DD', label:'M/D' } 또는 null — 부산에 재고가 있고 NEW_ARRIVAL_DAYS 안에 들어온 것만
+function _arrivalInfo(p){
+    const a = CURRENT_META && CURRENT_META.arrivals && CURRENT_META.arrivals[p.품번];
+    if(!a || !(p.busanTotal > 0)) return null;
+    const lim = new Date(Date.now() + 9 * 3600 * 1000 - NEW_ARRIVAL_DAYS * 86400000).toISOString().slice(0, 10);
+    const lab = d => (+d.slice(5, 7)) + '/' + (+d.slice(8, 10));
+    if(a.first && a.first >= lim) return { kind: 'new', date: a.first, label: lab(a.first) };
+    if(a.restock && a.restock >= lim) return { kind: 'restock', date: a.restock, label: lab(a.restock) };
+    return null;
+}
 async function commitInventoryToGitHub(rows, meta) {
+    // 입고일 기록 이어받기 — 지금 화면의 재고(직전 업로드)와 비교. 기록이 아예 없으면 전부 '신상'이 되지 않게 오늘 재고를 기준점으로만 둔다
+    if(CURRENT_META && CURRENT_META.arrivals) meta.arrivals = _nextArrivals(CURRENT_META.arrivals, RAW, rows, _kstToday());
+    else { const base = {}; const t = _busanTotalsOf(rows); for(const c in t) if(t[c] > 0) base[c] = { first: '2000-01-01' }; meta.arrivals = base; }
     if(!GH.owner || !GH.repo) throw new Error("저장소 설정 없음 (ADMIN > API 설정 확인)");
     const pat = getPat();
     if(!pat) throw new Error("PAT 토큰이 없습니다 (ADMIN > API 설정 확인)");
@@ -4357,7 +4386,11 @@ function card(p){
   if(gLabel === "여성") gBadgeClass = "ui-badge women";
 
   // 상단 상태 배지: 중요도 순으로 최대 3개만 노출, 나머지는 +N 축약 (품명이 밀리지 않게)
-  const _statusBadges = [hangerBadge, overrideBadge, dpBadge, todaySoldBadge, rtChanceBadge, salesSpeedBadge, busanOnlyBadge, otherBranchOnlyBadge, promoBadge, (getFilters().noImage ? _noImgBadge : "")].filter(Boolean);
+  const _arr = _arrivalInfo(p);
+  const newBadge = _arr ? (_arr.kind === 'new'
+      ? `<span class="px-2 py-0.5 rounded-lg font-black text-[10px]" style="background:#111827;color:#fff" title="부산에 처음 들어온 날">NEW ${_arr.label}</span>`
+      : `<span class="px-2 py-0.5 rounded-lg font-black text-[10px]" style="background:#ecfeff;color:#0e7490;border:1px solid #a5f3fc" title="0개였다가 다시 들어온 날">재입고 ${_arr.label}</span>`) : "";
+  const _statusBadges = [newBadge, hangerBadge, overrideBadge, dpBadge, todaySoldBadge, rtChanceBadge, salesSpeedBadge, busanOnlyBadge, otherBranchOnlyBadge, promoBadge, (getFilters().noImage ? _noImgBadge : "")].filter(Boolean);
   const _MAX_BADGES = 3;
   let _badgesHtml = _statusBadges.slice(0, _MAX_BADGES).join("");
   if (_statusBadges.length > _MAX_BADGES) {
@@ -4953,7 +4986,8 @@ function render(){
     if(f.brand!=="ALL" && !f.brand.includes(p.브랜드)) return false;
     if(f.salesSpeed!=="ALL" && getSalesSummary(p.품번).speed !== f.salesSpeed) return false;
     if(f.rtChance){ const _n = getRTNeed(p); if(_n.score <= 0) return false; if(f.rtGrade && f.rtGrade !== 'ALL' && !_n.items.some(x => x.grade === f.rtGrade)) return false; }
-    if(f.hangerRec && !(_onHanger(p.품번) || getHangerRec(p).score > 0)) return false;   // 행거에 걸린 것 + 추천 후보   // 사이즈 단위로 결품/소진임박이면서 가져올 재고가 있는 것만
+    if(f.hangerRec && !(_onHanger(p.품번) || getHangerRec(p).score > 0)) return false;
+    if(f.newArrival && !_arrivalInfo(p)) return false;   // 행거에 걸린 것 + 추천 후보   // 사이즈 단위로 결품/소진임박이면서 가져올 재고가 있는 것만
     
     if(f.busanOnly && !(p.busanTotal > 0 && p.sinsaTotal === 0 && p.centerTotal === 0)) return false;
     if(f.sinsaOnly && !(p.busanTotal === 0 && p.sinsaTotal > 0 && p.centerTotal === 0)) return false;
@@ -5041,12 +5075,16 @@ function render(){
   _refreshDpFilterCounts();
 
   // RT추천 필터 활성 시 30일 판매량 내림차순 자동 정렬
-  const sortMode = f.todaySoldOnly ? "todayDesc" : f.rtChance ? "rtDesc" : f.hangerRec ? "hangerDesc" : $("#sortSel").value;
+  const sortMode = f.todaySoldOnly ? "todayDesc" : f.rtChance ? "rtDesc" : f.hangerRec ? "hangerDesc" : f.newArrival ? "newDesc" : $("#sortSel").value;
   filteredList.sort((a,b) => {
     if(sortMode === "todayDesc") return (b.todaySold||0) - (a.todaySold||0) || String(a.품명).localeCompare(String(b.품명),"ko");
     if(sortMode === "salesDesc") return (getSalesSummary(b.품번).d30||0) - (getSalesSummary(a.품번).d30||0) || String(a.품명).localeCompare(String(b.품명),"ko");
     // RT추천은 판매량이 아니라 "지금 얼마나 급한지"(결품·소진임박 + 최근 판매 가중) 순으로 정렬한다
     if(sortMode === "hangerDesc") return ((_onHanger(b.품번)?1:0) - (_onHanger(a.품번)?1:0)) || (getHangerRec(b).score - getHangerRec(a).score) || ((a.busanTotal||0) - (b.busanTotal||0)) || String(a.품명).localeCompare(String(b.품명),"ko");
+    if(sortMode === "newDesc") {   // 최근 들어온 순, 같은 날이면 신상 먼저
+        const A = _arrivalInfo(a) || {}, B = _arrivalInfo(b) || {};
+        return String(B.date || '').localeCompare(String(A.date || '')) || ((A.kind === 'new' ? 0 : 1) - (B.kind === 'new' ? 0 : 1)) || String(a.품명).localeCompare(String(b.품명), "ko");
+    }
     if(sortMode === "rtDesc") {
         const _gs = (p) => { const n = getRTNeed(p); if(f.rtGrade && f.rtGrade !== 'ALL'){ const it = n.items.find(x => x.grade === f.rtGrade); return it ? it.score : 0; } return n.score || 0; };
         return _gs(b) - _gs(a) || String(a.품명).localeCompare(String(b.품명),"ko");
@@ -6246,7 +6284,7 @@ function renderActiveFilterBar() {
     // 접혀 있는 더보기 패널·점검 보드 안에 숨은 조건만 필터 줄 끝에 보여 준다
     const hiddenIn = el => { const box = el && el.closest('#filterPanel, #adminBoard'); return !!box && box.classList.contains('hidden'); };
     const items = []; // {label, onClear}
-    $$('button.chip[data-stock], button.chip[data-salesspeed], button.chip[data-rtchance], button.chip[data-hanger], button.chip[data-busanonly], button.chip[data-sinsaonly], button.chip[data-centeronly], button.chip[data-todaysold], button.chip[data-dp], button.chip[data-noimage], button.chip[data-nobarcode], button.chip[data-override], button.chip[data-noloc], button.chip[data-nolocdp], button.chip[data-hasloc]').forEach(btn => {
+    $$('button.chip[data-stock], button.chip[data-salesspeed], button.chip[data-rtchance], button.chip[data-hanger], button.chip[data-newarr], button.chip[data-busanonly], button.chip[data-sinsaonly], button.chip[data-centeronly], button.chip[data-todaysold], button.chip[data-dp], button.chip[data-noimage], button.chip[data-nobarcode], button.chip[data-override], button.chip[data-noloc], button.chip[data-nolocdp], button.chip[data-hasloc]').forEach(btn => {
         if (btn.dataset.active === "1" && hiddenIn(btn)) {
             items.push({ label: btn.textContent.trim(), onClear: () => {
                 btn.dataset.active = "0";
@@ -6286,7 +6324,7 @@ function renderActiveFilterBar() {
 
 // 필터 칩 전체 해제 헬퍼 (카테고리·성별·브랜드 제외, 단일선택 그룹)
 function _clearAllFilterChips() {
-    $$('button.chip[data-stock], button.chip[data-salesspeed], button.chip[data-rtchance], button.chip[data-hanger]').forEach(x => x.dataset.active = "0");
+    $$('button.chip[data-stock], button.chip[data-salesspeed], button.chip[data-rtchance], button.chip[data-hanger], button.chip[data-newarr]').forEach(x => x.dataset.active = "0");
     const bb = $('button.chip[data-busanonly]');
     if (bb) { bb.dataset.active = "0"; bb.classList.remove('ring-2','ring-blue-400'); }
     const sinsaOb = $('button.chip[data-sinsaonly]');
@@ -6297,7 +6335,7 @@ function _clearAllFilterChips() {
     if (tb) { tb.dataset.active = "0"; tb.classList.remove('ring-2','ring-orange-400'); }
 }
 
-$$('button.chip[data-cat], button.chip[data-gender], button.chip[data-stock], button.chip[data-busanonly], button.chip[data-salesspeed], button.chip[data-rtchance], button.chip[data-hanger]').forEach(b=>b.addEventListener("click",()=>{
+$$('button.chip[data-cat], button.chip[data-gender], button.chip[data-stock], button.chip[data-busanonly], button.chip[data-salesspeed], button.chip[data-rtchance], button.chip[data-hanger], button.chip[data-newarr]').forEach(b=>b.addEventListener("click",()=>{
     saveHistoryState();
     if(b.dataset.cat) {
         // 카테고리: 단일선택 (성별과 조합 가능)
@@ -6324,7 +6362,7 @@ $("#resetAll").onclick=()=>{
     window._rtGrade = 'ALL';
     $$('button.chip[data-cat]').forEach(b=>b.dataset.active=(b.dataset.cat==="ALL"?"1":"0"));
     $$('button.chip[data-gender]').forEach(b=>b.dataset.active=(b.dataset.gender==="ALL"?"1":"0"));
-    $$('button.chip[data-stock], button.chip[data-salesspeed], button.chip[data-rtchance], button.chip[data-hanger]').forEach(b=>b.dataset.active="0");
+    $$('button.chip[data-stock], button.chip[data-salesspeed], button.chip[data-rtchance], button.chip[data-hanger], button.chip[data-newarr]').forEach(b=>b.dataset.active="0");
     window._activeBrands = new Set();
     if(window._renderBrandChips) window._renderBrandChips();
     if($("#brandSearch")) { $("#brandSearch").value = ""; }
