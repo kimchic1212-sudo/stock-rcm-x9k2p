@@ -251,11 +251,31 @@ async function main() {
     return;
   }
 
+  // ── 가격 변동 기록 (2026-12-05) — 재고조회 카드의 '신규할인·할인↑·할인↓·할인종료' 배지·필터용.
+  //    이전 자동반영과 비교해 바뀐 품번에 chg = { kind, at, prevPrice } 를 붙이고, 그대로면 이전 chg를 이어 간다.
+  //    할인이 끝난 품번은 items에서 빠지므로 meta.ended 에 따로 남긴다 (14일 보관).
+  const todayKst = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  const prevItems = (prevAuto && prevAuto.items) || {};
+  let nChg = 0;
+  for (const code of Object.keys(items)) {
+    const prev = prevItems[code], now = items[code];
+    if (!prev || !prev.finalPrice) { now.chg = { kind: 'start', at: todayKst, prevPrice: null }; nChg++; }
+    else if (now.finalPrice < prev.finalPrice) { now.chg = { kind: 'up', at: todayKst, prevPrice: prev.finalPrice }; nChg++; }
+    else if (now.finalPrice > prev.finalPrice) { now.chg = { kind: 'down', at: todayKst, prevPrice: prev.finalPrice }; nChg++; }
+    else if (prev.chg) now.chg = prev.chg;
+  }
+  const keepFrom = new Date(Date.now() + 9 * 3600e3 - 14 * 86400e3).toISOString().slice(0, 10);
+  const ended = ((prevAuto && prevAuto.meta && prevAuto.meta.ended) || []).filter(e => e && e.at >= keepFrom && !items[e.code]);
+  for (const code of Object.keys(prevItems)) {
+    if (!items[code] && !ended.some(e => e.code === code)) { ended.push({ code, at: todayKst, prevPrice: prevItems[code].finalPrice || null }); nChg++; }
+  }
+  log(`가격 변동 기록: 오늘 ${nChg}건 (할인종료 보관 ${ended.length}건)`);
+
   log('promotions.json 갱신 중...');
   const withoutAuto = promotions.filter(pr => pr.id !== AUTO_PROMO_ID);
   const autoPromo = {
     id: AUTO_PROMO_ID,
-    meta: { name: AUTO_PROMO_NAME, period: '' },
+    meta: { name: AUTO_PROMO_NAME, period: '', ended },
     items,
   };
   // 맨 뒤에 추가 — 관리자가 수동으로 만든 기획전이 같은 품번을 갖고 있으면 그쪽이 우선 적용됨
