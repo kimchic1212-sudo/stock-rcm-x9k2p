@@ -728,6 +728,7 @@ const _TOGGLE_CHIPS = [
   ["noImage","data-noimage","ring-gray-400"],
   ["noBarcode","data-nobarcode","ring-amber-400"],
   ["overrideOnly","data-override","ring-amber-400"],
+  ["defectOnly","data-defect","ring-red-400"],
   ["noLocation","data-noloc","ring-sky-400"],
   ["noLocationDp","data-nolocdp","ring-sky-400"],
   ["hasLocation","data-hasloc","ring-emerald-400"],
@@ -1094,7 +1095,7 @@ async function loadData(force = false){
               if(window.CURRENT_PRODUCT && window._locRenderFn) window._locRenderFn();
           }
       }).catch(()=>{});
-      applyMeta(CURRENT_META); rebuildIndex(); applyPosSalesDeductions(); applyStockOverrides(); render(); _refreshDpFilterCounts(); setupSearchAutocomplete(); autoRemoveSoldDP().then(() => { _refreshDpFilterCounts(); render(); }).catch(()=>{}); autoRemoveSoldOutLocations().then(() => render()).catch(()=>{});
+      applyMeta(CURRENT_META); rebuildIndex(); applyPosSalesDeductions(); applyStockOverrides(); applyDefects(); render(); _refreshDpFilterCounts(); setupSearchAutocomplete(); autoRemoveSoldDP().then(() => { _refreshDpFilterCounts(); render(); }).catch(()=>{}); autoRemoveSoldOutLocations().then(() => render()).catch(()=>{});
       // DP: 캐시로 먼저 그린 뒤 백그라운드로 최신을 받아 반영 (다른 기기 체크가 60초 캐시에 막히지 않게)
       fetchGithubJson(DISPLAY_PATH).then(d=>{
           if(d && typeof d==='object' && JSON.stringify(d) !== JSON.stringify(DISPLAY_ITEMS)) {
@@ -1170,7 +1171,7 @@ async function loadData(force = false){
       else STOCK_OVERRIDES = {};
 
       _safeSessionCache({ rows: RAW, meta: CURRENT_META, images: IMAGES, transfers: TRANSFERS, promotions: PROMOTIONS, salesGuides: SALES_GUIDES, salesHistory: SALES_HISTORY, displayItems: DISPLAY_ITEMS, stockOverrides: STOCK_OVERRIDES, locations: LOCATIONS, _timestamp: Date.now() });
-      applyMeta(CURRENT_META); rebuildIndex(); applyPosSalesDeductions(); applyStockOverrides(); render(); _refreshDpFilterCounts(); setupSearchAutocomplete(); autoRemoveSoldDP().then(() => { _refreshDpFilterCounts(); render(); }).catch(()=>{}); autoRemoveSoldOutLocations().then(() => render()).catch(()=>{});
+      applyMeta(CURRENT_META); rebuildIndex(); applyPosSalesDeductions(); applyStockOverrides(); applyDefects(); render(); _refreshDpFilterCounts(); setupSearchAutocomplete(); autoRemoveSoldDP().then(() => { _refreshDpFilterCounts(); render(); }).catch(()=>{}); autoRemoveSoldOutLocations().then(() => render()).catch(()=>{});
 
       // 판매 가이드/판매 이력(용량 큰 파일) — 첫 화면을 먼저 그린 뒤 백그라운드로 받아서 핫셀러/RT추천 배지에 반영
       Promise.all([
@@ -1184,7 +1185,7 @@ async function loadData(force = false){
           // (첫 렌더 때는 SALES_HISTORY가 비어있어서 applyPosSalesDeductions가 아무것도 못 뺐음)
           // applyMeta도 다시 불러야 함 — 안 그러면 DATA SOURCE의 "POS판매" 배지가 첫 렌더 시점(SALES_HISTORY 비어있음)
           // 값으로 최대 5분(다음 loadSalesOnly 주기)까지 "미연동"으로 멈춰 보임(실제 데이터는 이미 정상 반영된 상태인데도)
-          applyMeta(CURRENT_META); rebuildIndex(); applyPosSalesDeductions(); applyStockOverrides(); render(); _refreshDpFilterCounts();
+          applyMeta(CURRENT_META); rebuildIndex(); applyPosSalesDeductions(); applyStockOverrides(); applyDefects(); render(); _refreshDpFilterCounts();
       }).catch(()=>{});
       // DP 데이터가 허브의 60초 캐시를 거쳐 온 경우를 대비해, GitHub 원본으로 한 번 더 직접 확인 (다른 기기가 방금 바꾼 것 반영)
       fetchGithubJson(DISPLAY_PATH).then(d=>{
@@ -1328,6 +1329,121 @@ async function _rebaseOverridesAfterUpload(before) {
         if (cleared > 0) showToast(`✏️ 엑셀이 실재고와 같아진 보정 ${cleared}건 자동 해제`);
     } catch (e) { console.warn('보정 기준점 재설정 실패:', e && e.message); }
 }
+
+// ── 불량(판매불가) 재고 (2026-12-12) ─────────────────────────────────────
+// 짝발·오염·파손처럼 실물은 있지만 팔 수 없는 수량. 재고 보정(전산≠실물)과 다르다 — 화면 재고는 '판매 가능' 수량이 된다.
+// STOCK_OVERRIDES.__defects = { "품번|규격": { qty, reason, memo, by, at, atMs, whAt } }  (whAt: 표시할 때 그 사이즈 불량창고 수량)
+// STOCK_OVERRIDES.__defectsDone = [{ key, qty, reason, how, by, doneAt, doneMs }]  (처리 기록, 90일 보관)
+// ERP에서 불량창고(물류센터)로 옮기면 그 사이즈 불량창고 수량이 늘어난 만큼 자동으로 불량 표시가 줄어든다.
+const DEFECT_REASONS = ['짝발', '오염', '파손', '기타'];
+const DEFECT_DONE_HOWS = ['불량창고 이동', 'AS 접수', '수선 완료', '판매 처리'];
+function _defects(){ return (STOCK_OVERRIDES && STOCK_OVERRIDES.__defects && typeof STOCK_OVERRIDES.__defects === 'object') ? STOCK_OVERRIDES.__defects : {}; }
+function applyDefects(){
+    const D = _defects();
+    PRODUCTS.forEach(p => { p.defectTotal = 0; p.sizes.forEach(s => { delete s.defect; delete s.defectInfo; }); });
+    for(const key of Object.keys(D)){
+        const d = D[key]; if(!d || !(d.qty > 0)) continue;
+        const i = key.lastIndexOf('|'), code = key.slice(0, i), size = key.slice(i + 1);
+        const p = PRODUCTS.find(x => x.품번 === code); if(!p) continue;
+        const sz = p.sizes.find(x => String(x.size).trim() === size); if(!sz) continue;
+        const moved = Math.max(0, (Number(sz.defectWh) || 0) - (Number(d.whAt) || 0));   // ERP에서 불량창고로 옮긴 만큼
+        const left = Math.max(0, d.qty - moved);
+        const q = Math.min(left, Math.max(0, Number(sz.busan) || 0));
+        if(q <= 0) continue;
+        sz.defect = q; sz.defectInfo = d;
+        sz.busan = (Number(sz.busan) || 0) - q;
+        p.defectTotal += q;
+    }
+    PRODUCTS.forEach(p => { if(p.defectTotal > 0){ p.busanTotal = p.sizes.reduce((a, b) => a + (b.busan || 0), 0); p.noBarcodeBusan = p.sizes.some(x => x.busan > 0 && !x.barcode); } });
+}
+function _nowStr(){ const d = new Date(), pad = v => String(v).padStart(2, '0'); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function _cacheOverrides(){ try { const c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || '{}'); c.stockOverrides = STOCK_OVERRIDES; c._timestamp = Date.now(); sessionStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch(e) {} }
+async function saveDefect(code, size, value){
+    const key = code + '|' + String(size).trim();
+    STOCK_OVERRIDES = await ghSaveJson(STOCK_OVERRIDES_PATH, cur => {
+        const o = (cur && typeof cur === 'object') ? cur : {};
+        const D = (o.__defects && typeof o.__defects === 'object') ? o.__defects : {};
+        D[key] = value; o.__defects = D;
+        return o;
+    }, 'defect: ' + key + ' ' + value.reason + ' ' + value.qty);
+    _cacheOverrides();
+}
+async function finishDefect(code, size, how){
+    const key = code + '|' + String(size).trim();
+    STOCK_OVERRIDES = await ghSaveJson(STOCK_OVERRIDES_PATH, cur => {
+        const o = (cur && typeof cur === 'object') ? cur : {};
+        const D = (o.__defects && typeof o.__defects === 'object') ? o.__defects : {};
+        const d = D[key];
+        const lim = Date.now() - 90 * 86400000;
+        const done = (Array.isArray(o.__defectsDone) ? o.__defectsDone : []).filter(x => x && (x.doneMs || 0) > lim);
+        if(d) done.push({ key, qty: d.qty, reason: d.reason, memo: d.memo || '', markedAt: d.at, how, by: 'ADMIN', doneAt: _nowStr(), doneMs: Date.now() });
+        delete D[key]; o.__defects = D; o.__defectsDone = done;
+        return o;
+    }, 'defect: 처리 완료 ' + key + ' ' + how);
+    _cacheOverrides();
+}
+// 등록·처리 창
+window._openDefectDialog = (code, size) => {
+    const p = PRODUCTS.find(x => x.품번 === code); if(!p) return;
+    const sz = p.sizes.find(x => String(x.size).trim() === String(size).trim()); if(!sz) return;
+    const cur = _defects()[code + '|' + String(size).trim()];
+    const real = (Number(sz.busan) || 0) + (Number(sz.defect) || 0);
+    const old = document.getElementById('defectDlg'); if(old) old.remove();
+    const wrap = document.createElement('div');
+    wrap.id = 'defectDlg';
+    wrap.className = 'fixed inset-0 z-[10002] flex items-center justify-center p-4 bg-black/40';
+    const isAdmin = checkAdminSession();
+    const ON = 'bg-red-50 text-red-800 border-red-300', OFF = 'bg-white text-gray-700 border-gray-300';
+    const btn = (label, attrs, on) => `<button type="button" ${attrs} class="px-3 py-1.5 rounded-lg text-xs font-black border ${on ? ON : OFF}">${label}</button>`;
+    const maxQ = Math.max(1, Math.min(real, 6));
+    wrap.innerHTML = `<div class="bg-white rounded-2xl p-4 w-full shadow-2xl" style="max-width:330px" role="dialog" aria-label="불량 재고">
+        <div class="font-black text-sm mb-0.5">${escapeHtml(p.품명)} · ${escapeHtml(String(size))}</div>
+        <div class="text-[11px] text-gray-500 mb-3">부산 실물 ${real}개 중 팔 수 없는 수량 (재고 보정과 달라요)</div>
+        <div class="text-[11px] font-bold text-gray-500 mb-1">수량</div>
+        <div class="flex flex-wrap gap-1.5 mb-3" data-g="qty">${Array.from({ length: maxQ }, (_, i) => btn(String(i + 1), `data-v="${i + 1}"`, (cur ? cur.qty : 1) === i + 1)).join('')}</div>
+        <div class="text-[11px] font-bold text-gray-500 mb-1">사유</div>
+        <div class="flex flex-wrap gap-1.5 mb-3" data-g="reason">${DEFECT_REASONS.map(r => btn(r, `data-v="${r}"`, (cur ? cur.reason : '짝발') === r)).join('')}</div>
+        <div class="text-[11px] font-bold text-gray-500 mb-1">메모 (선택)</div>
+        <input id="defectMemo" class="ipt w-full text-xs px-2 py-1.5 rounded-lg border border-gray-300 mb-3" placeholder="왼쪽 265 · 오른쪽 260" value="${escapeHtml(cur && cur.memo || '')}">
+        ${cur ? `<div class="border-t border-gray-100 pt-2 mb-2"><div class="text-[11px] font-bold text-gray-500 mb-1">처리 완료 ${isAdmin ? '' : '(관리자만)'}</div><div class="flex flex-wrap gap-1.5">${DEFECT_DONE_HOWS.map(h => `<button type="button" data-done="${h}" class="px-2 py-1 rounded-lg text-[11px] font-bold border border-gray-300 ${isAdmin ? 'bg-white' : 'bg-gray-50 text-gray-400'}">${h}</button>`).join('')}</div><div class="text-[10px] text-gray-400 mt-1">표시: ${escapeHtml(cur.at || '')} ${escapeHtml(cur.by || '')}</div></div>` : ''}
+        <div class="flex justify-end gap-1.5">${btn('닫기', 'data-close', false)}<button type="button" data-save class="px-3 py-1.5 rounded-lg text-xs font-black bg-gray-900 text-white">${cur ? '수정 저장' : '저장'}</button></div>
+    </div>`;
+    document.body.appendChild(wrap);
+    const pick = { qty: cur ? Math.min(cur.qty, maxQ) : 1, reason: cur ? cur.reason : '짝발' };
+    wrap.addEventListener('click', async (e) => {
+        if(e.target === wrap || e.target.closest('[data-close]')) { wrap.remove(); return; }
+        const g = e.target.closest('[data-g] [data-v]');
+        if(g){ const grp = g.parentElement.dataset.g; pick[grp] = grp === 'qty' ? Number(g.dataset.v) : g.dataset.v;
+            g.parentElement.querySelectorAll('[data-v]').forEach(b => { b.classList.remove(...ON.split(' '), ...OFF.split(' ')); b.classList.add(...(b === g ? ON : OFF).split(' ')); }); return; }
+        const doneBtn = e.target.closest('[data-done]');
+        if(doneBtn){
+            if(!checkAdminSession()) { showToast('처리 완료는 관리자만 할 수 있어요', null, 'error'); return; }
+            try { await finishDefect(code, size, doneBtn.dataset.done); wrap.remove(); _recomputeStock(); render(); _reopenDetail(code); showToast('불량 처리 완료: ' + doneBtn.dataset.done); }
+            catch(err){ showToast('저장 실패: ' + (err && err.message || err), null, 'error'); }
+            return;
+        }
+        if(e.target.closest('[data-save]')){
+            if(!checkPat()) return;
+            const value = { qty: pick.qty, reason: pick.reason, memo: (document.getElementById('defectMemo').value || '').trim().slice(0, 80),
+                            by: checkAdminSession() ? 'ADMIN' : '직원', at: _nowStr(), atMs: Date.now(), whAt: Number(sz.defectWh) || 0 };
+            try { await saveDefect(code, size, value); wrap.remove(); _recomputeStock(); render(); _reopenDetail(code); showToast(`불량 표시: ${size} ${value.reason} ${value.qty}개`); }
+            catch(err){ showToast('저장 실패: ' + (err && err.message || err), null, 'error'); }
+        }
+    });
+};
+// 불량 목록 엑셀 (ERP 불량창고 이동·AS 접수용)
+window._exportDefects = async () => {
+    await _loadXlsx();
+    const rows = [['품번', '품명', '브랜드', '사이즈', '불량 수량', '사유', '메모', '표시한 날', '표시한 사람', '품목내부코드']];
+    const D = _defects();
+    Object.keys(D).sort().forEach(key => { const d = D[key]; const i = key.lastIndexOf('|'), code = key.slice(0, i), size = key.slice(i + 1);
+        const p = PRODUCTS.find(x => x.품번 === code) || {}; const sz = (p.sizes || []).find(x => String(x.size).trim() === size) || {};
+        rows.push([code, p.품명 || '', p.브랜드 || '', size, d.qty, d.reason, d.memo || '', d.at || '', d.by || '', sz.itemCode || p.itemCode || '']); });
+    if(rows.length === 1) { showToast('불량으로 표시된 재고가 없어요'); return; }
+    const ws = XLSX.utils.aoa_to_sheet(rows); ws['!cols'] = [{wch:16},{wch:30},{wch:10},{wch:7},{wch:8},{wch:7},{wch:24},{wch:16},{wch:10},{wch:12}];
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, '불량 재고');
+    const d = new Date(); XLSX.writeFile(wb, `불량재고_${d.getMonth()+1}${String(d.getDate()).padStart(2,'0')}.xlsx`);
+};
 
 function applyStockOverrides() {
     if(!STOCK_OVERRIDES || typeof STOCK_OVERRIDES !== 'object') return;
@@ -1533,7 +1649,7 @@ function _refreshDpFilterCounts(){
     }
 }
 
-function _recomputeStock() { rebuildIndex(); applyPosSalesDeductions(); applyStockOverrides(); clearSalesCache(); /* 재고가 바뀌면 RT 추천(결품·소진임박 판정)도 다시 계산해야 함 */ _refreshDpFilterCounts(); autoRemoveSoldDP().then(() => { _refreshDpFilterCounts(); render(); }).catch(() => {}); autoRemoveSoldOutLocations().then(() => render()).catch(() => {}); }
+function _recomputeStock() { rebuildIndex(); applyPosSalesDeductions(); applyStockOverrides(); applyDefects(); clearSalesCache(); /* 재고가 바뀌면 RT 추천(결품·소진임박 판정)도 다시 계산해야 함 */ _refreshDpFilterCounts(); autoRemoveSoldDP().then(() => { _refreshDpFilterCounts(); render(); }).catch(() => {}); autoRemoveSoldOutLocations().then(() => render()).catch(() => {}); }
 function _reopenDetail(code){ const dm=document.getElementById('detailModal'); if(dm && !dm.classList.contains('hidden')){ const np=PRODUCTS.find(x=>x.품번===code); if(np) openDetail(np); } }
 // 실재고 보정 입력 프롬프트 (ADMIN 전용)
 window._promptStockOverride = (code, size) => {
@@ -1826,7 +1942,7 @@ async function loadSalesOnly() {
         // _recomputeStock() 대신 안전한 부분만 직접 호출 — 이 5분 주기 타이머는 재고(inventory)를
         // 새로 안 받아오는데, _recomputeStock()의 품절 자동정리까지 돌리면 탭을 오래 켜둘수록
         // 오래된 재고 기준으로 방금 마크한 DP가 계속 잘못 지워짐(실제 발생한 반복 버그, 5분마다 재현됨).
-        rebuildIndex(); applyPosSalesDeductions(); applyStockOverrides(); _refreshDpFilterCounts();
+        rebuildIndex(); applyPosSalesDeductions(); applyStockOverrides(); applyDefects(); _refreshDpFilterCounts();
         if(window.CURRENT_PRODUCT && window._dpRenderFn) window._dpRenderFn();
         render();
     }
@@ -2279,8 +2395,9 @@ function rebuildIndex(){
     // 사이즈별 품목내부코드 (규격마다 다름 — 품번 레벨 itemCode와 별도 관리)
     const _sizeItemCode = String(r["품목내부코드"] || "").trim();
     const found = p.sizes.find(s=>String(s.size)===String(r["규격"]));
-    if(found){ found.busan+=busan; found.sinsa+=sinsa; found.center+=center; if(!found.barcode && _sizeBarcode) found.barcode=_sizeBarcode; if(!found.itemCode && _sizeItemCode) found.itemCode=_sizeItemCode; }
-    else p.sizes.push({ size:r["규격"], busan, sinsa, center, barcode:_sizeBarcode, itemCode:_sizeItemCode });
+    const _defWh = Number(r["불량창고(물류센터)"] ?? 0) || 0;
+    if(found){ found.busan+=busan; found.sinsa+=sinsa; found.center+=center; found.defectWh=(found.defectWh||0)+_defWh; if(!found.barcode && _sizeBarcode) found.barcode=_sizeBarcode; if(!found.itemCode && _sizeItemCode) found.itemCode=_sizeItemCode; }
+    else p.sizes.push({ size:r["규격"], busan, sinsa, center, defectWh:_defWh, barcode:_sizeBarcode, itemCode:_sizeItemCode });
   }
 
   PRODUCTS = Array.from(map.values()).map(p=>{
@@ -4438,7 +4555,8 @@ function card(p){
   const _rr = getFilters().returnRec ? getReturnRec(p) : null;
   const returnBadge = (_rr && _rr.total) ? (() => { const t = RETURN_TIERS[_rr.tier];
       return `<span class="px-2 py-0.5 rounded-lg font-black text-[10px]" style="background:${t.bg};color:${t.color};border:1px solid ${t.bd}" title="${escapeHtml(_rr.items.map(x => x.size + ' ' + x.stock + '→' + x.keep + '개 (' + RETURN_TIERS[x.tier].label + ')').join(' · '))}">반납 ${_rr.total}개 · ${t.label}</span>`; })() : "";
-  const _statusBadges = [returnBadge, newBadge, priceChgBadge, hangerBadge, overrideBadge, dpBadge, todaySoldBadge, rtChanceBadge, salesSpeedBadge, busanOnlyBadge, otherBranchOnlyBadge, promoBadge, (getFilters().noImage ? _noImgBadge : "")].filter(Boolean);
+  const defectBadge = p.defectTotal > 0 ? `<span class="px-2 py-0.5 rounded-lg font-black text-[10px]" style="background:#FCEBEB;color:#791F1F;border:1px solid #F7C1C1" title="${escapeHtml(p.sizes.filter(x => x.defect).map(x => x.size + ' ' + (x.defectInfo && x.defectInfo.reason || '') + ' ' + x.defect).join(' · '))}">불량 ${p.defectTotal}</span>` : "";
+  const _statusBadges = [defectBadge, returnBadge, newBadge, priceChgBadge, hangerBadge, overrideBadge, dpBadge, todaySoldBadge, rtChanceBadge, salesSpeedBadge, busanOnlyBadge, otherBranchOnlyBadge, promoBadge, (getFilters().noImage ? _noImgBadge : "")].filter(Boolean);
   const _MAX_BADGES = 3;
   let _badgesHtml = _statusBadges.slice(0, _MAX_BADGES).join("");
   if (_statusBadges.length > _MAX_BADGES) {
@@ -4503,8 +4621,9 @@ function card(p){
               const todayTag = soldToday > 0 ? `<span class="block text-center text-orange-500 font-black leading-none" style="font-size:10px;margin-top:1px">↓${soldToday}판매</span>` : '';
               const _ovTag = s._override ? `<span class="block text-center text-amber-600 font-black leading-none" style="font-size:10px;margin-top:1px" title="보정값 ${s._override.actual}개(${s._override.at||''}) · 이후 판매 반영해 현재 ${s._override.effective}개">✏️보정${s._overrideStale?'⚠️':''}</span>` : '';
 
+              const _dfTag = s.defect ? `<span class="block text-center font-black leading-none" style="font-size:10px;margin-top:1px;color:#A32D2D" title="${escapeHtml((s.defectInfo && s.defectInfo.reason || '') + ' ' + s.defect + '개 — 판매 불가')}">불량${s.defect}</span>` : '';
               const _noBcTag = (q > 0 && !s.barcode) ? `<span class="block text-center text-red-600 font-black leading-none" style="font-size:10px;margin-top:1px">🔖누락</span>` : '';
-              return `<div class="${cls} ${soldToday>0?'!border-orange-300':''} ${s._override?'!border-amber-400':''} ${(q>0 && !s.barcode)?'!border-red-400':''}"><span class="sz">${_szLabel}</span><span class="qty real-qty">${q}</span>${_ovTag}${todayTag}${_noBcTag}<span class="qty showroom-qty hidden">${q>0?'O':'X'}</span></div>`;
+              return `<div class="${cls} ${soldToday>0?'!border-orange-300':''} ${s._override?'!border-amber-400':''} ${(q>0 && !s.barcode)?'!border-red-400':''}"><span class="sz">${_szLabel}</span><span class="qty real-qty">${q}</span>${_dfTag}${_ovTag}${todayTag}${_noBcTag}<span class="qty showroom-qty hidden">${q>0?'O':'X'}</span></div>`;
           }).join("")}
         </div>
     </div>
@@ -5028,7 +5147,7 @@ function render(){
     // 예외: '오늘 판매' 필터 중 오늘 팔린 상품 — 마지막 1개가 팔려 재고가 0이 돼도 보여줘야 한다
     // (2026-10-16: 이걸 숨겨서 방금 판매한 상품이 '오늘 판매' 목록에 안 나오고 0개로 보였다)
     const _soldTodayShow = f.todaySoldOnly && p.todaySold > 0;
-    if(p.busanTotal <= 0 && p.sinsaTotal <= 0 && p.centerTotal <= 0 && !f.overrideOnly && !f.q && !_soldTodayShow) return false;
+    if(p.busanTotal <= 0 && p.sinsaTotal <= 0 && p.centerTotal <= 0 && !f.overrideOnly && !(f.defectOnly && p.defectTotal > 0) && !f.q && !_soldTodayShow) return false;
     if(f.cat!=="ALL" && p.카테고리!==f.cat) return false;
     let g = p.성별 || p.gender || "U";
     g = _genderLabel(g);
@@ -5051,6 +5170,7 @@ function render(){
     if(f.noImage && (IMAGES[p.shopNo || p.품번])) return false;
     if(f.noBarcode && !p.noBarcodeBusan) return false;
     if(f.overrideOnly && !p._hasOverride) return false;
+    if(f.defectOnly && !(p.defectTotal > 0)) return false;
     // 위치없음 = DP도 위치도 없는 상품 / DP 외 재고 위치없음 = DP 진열 중인데 진열 안 한 사이즈의 보관 위치가 없는 상품 (2026-10-01 나눔)
     if(f.noLocation && (_hasRealLoc(p.품번) || !_needsRealLocation(p) || getDPSizes(p.품번).length > 0)) return false;
     if(f.noLocationDp && (_hasRealLoc(p.품번) || !_needsRealLocation(p) || getDPSizes(p.품번).length === 0)) return false;
@@ -5781,7 +5901,7 @@ function openDetail(p){
             </tr>
         </thead>
         <tbody>
-        ${p.sizes.filter(s => s.busan > 0 || s.center > 0 || s.sinsa > 0).map(s => {
+        ${p.sizes.filter(s => s.busan > 0 || s.center > 0 || s.sinsa > 0 || s.defect > 0).map(s => {
             let busanOutBtn = s.busan > 0
                 ? `<button onclick="quickRTOut('${p.품번}','${s.size}',1,this)" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 py-2 rounded-lg flex items-center justify-center w-full transition-colors" title="부산 → 물류 반납"><i data-lucide="arrow-left-right" class="w-4 h-4"></i></button>`
                 : `<button disabled class="bg-gray-50 text-gray-400 py-2 rounded-lg w-full flex items-center justify-center cursor-not-allowed border border-gray-100"><i data-lucide="minus" class="w-4 h-4"></i></button>`;
@@ -5945,7 +6065,7 @@ function openDetail(p){
             </tr>
         </thead>
         <tbody>
-        ${p.sizes.filter(s => s.busan > 0 || s.center > 0 || s.sinsa > 0).map(s => {
+        ${p.sizes.filter(s => s.busan > 0 || s.center > 0 || s.sinsa > 0 || s.defect > 0).map(s => {
             const _s30b = _sizeSales30Busan[s.size] || 0;
             const _s30a = _sizeSales30Etc[s.size] || 0;
             let busanOutBtn = s.busan > 0
@@ -5965,6 +6085,8 @@ function openDetail(p){
                 <td class="py-1 px-1 text-center bg-blue-50/30 border-r border-gray-100">
                     <div class="flex flex-col items-center leading-none gap-0.5">
                         <span class="font-black text-base ${s.busan>0?'text-blue-600':'text-gray-400'}">${s.busan>0?s.busan:'-'}</span>
+                        ${s.defect ? `<button type="button" onclick="event.stopPropagation(); window._openDefectDialog('${escapeHtml(p.품번)}','${escapeHtml(String(s.size).trim())}')" class="text-[10px] font-black leading-none px-1 py-0.5 rounded" style="background:#FCEBEB;color:#791F1F" title="실물 ${(s.busan||0) + s.defect}개 · ${escapeHtml(s.defectInfo && s.defectInfo.memo || '')}">${escapeHtml(s.defectInfo && s.defectInfo.reason || '불량')} ${s.defect}</button>`
+                                  : (s.busan > 0 ? `<button type="button" onclick="event.stopPropagation(); window._openDefectDialog('${escapeHtml(p.품번)}','${escapeHtml(String(s.size).trim())}')" class="text-[10px] font-bold leading-none text-gray-400 hover:text-red-700" title="팔 수 없는 불량(짝발·오염·파손)으로 표시">불량</button>` : '')}
                         ${(_sizeSalesToday[s.size]||0)>0?`<span class="text-orange-500 text-[10px] font-bold leading-none">-${_sizeSalesToday[s.size]}↓</span>`:''}
                     </div>
                 </td>
@@ -8092,6 +8214,26 @@ window.addEventListener('DOMContentLoaded', () => {
             else ovBtn.classList.remove('ring-2','ring-amber-400');
             visibleCount=60; render();
         });
+    }
+    // ── 불량 재고 칩 (짝발·오염·파손 등 판매불가 표시) + 엑셀 받기 ─────────────────
+    if(dpFilterRow && !$('button.chip[data-defect]')) {
+        const dfBtn = document.createElement("button");
+        dfBtn.className = "chip !bg-red-50 !text-red-700 !border-red-400 font-black";
+        dfBtn.dataset.defect = "1"; dfBtn.dataset.active = "0";
+        dfBtn.innerHTML = _ico('alert-triangle') + '불량 재고';
+        _checkRow.appendChild(dfBtn);
+        dfBtn.addEventListener("click", () => {
+            saveHistoryState();
+            dfBtn.dataset.active = dfBtn.dataset.active === "1" ? "0" : "1";
+            if(dfBtn.dataset.active === "1") dfBtn.classList.add('ring-2','ring-red-400'); else dfBtn.classList.remove('ring-2','ring-red-400');
+            visibleCount=60; render();
+        });
+        const dxBtn = document.createElement("button");
+        dxBtn.className = "chip font-black"; dxBtn.type = "button";
+        dxBtn.innerHTML = _ico('download') + '불량 엑셀';
+        dxBtn.title = '불량 재고 목록을 엑셀로 — ERP 불량창고 이동·AS 접수용';
+        _checkRow.appendChild(dxBtn);
+        dxBtn.addEventListener("click", () => { window._exportDefects().catch(e => showToast('엑셀 실패: ' + e.message, null, 'error')); });
     }
     // ── 위치없음 필터 칩 (부산재고 있는데 창고 위치 미배정) ─────────────────────
 
