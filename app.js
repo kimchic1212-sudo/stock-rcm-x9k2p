@@ -863,15 +863,20 @@ document.addEventListener("keydown", (e) => {
 document.addEventListener("keydown", (e) => {
     // 💡 수정됨: #adminModal 을 선택자에 추가하여 ESC로 닫히게 복구
     if(e.key === "Escape") {
-        const modals = $$('#adminModal, #detailModal, #dashDetailModal, #salesGuideModal, #transfersModal, .modal-backdrop');
+        // 맨 위 창 하나만 닫는다 (12/12) — 예전엔 열린 창을 한꺼번에 닫아서, 상세 위에 띄운 불량 등록 창 같은
+        // 작은 창은 남고 뒤의 상세만 닫혔다. 고정 창(#detailModal 등)은 숨기고, 그때그때 만든 창(불량 등록 등)은 지운다.
+        const known = $$('#adminModal, #detailModal, #dashDetailModal, #salesGuideModal, #transfersModal, .modal-backdrop');
+        const dynamic = [...document.querySelectorAll('body > .fixed.inset-0')].filter(el => !known.includes(el) && el.id !== 'analyticsDashboard');   // 대시보드는 아래에서 따로 닫는다(지우면 안 됨)
+        const open = [...known, ...dynamic].filter(m => m && !m.classList.contains("hidden") && getComputedStyle(m).display !== 'none');
         let closedAny = false;
-        modals.forEach(m => {
-            if(m && !m.classList.contains("hidden")) {
-                m.classList.add("hidden");
-                closedAny = true;
-            }
-        });
-        if(closedAny) document.body.style.overflow = '';
+        if(open.length) {
+            const z = el => parseInt(getComputedStyle(el).zIndex, 10) || 0;
+            const all = [...document.body.querySelectorAll('*')];
+            const top = open.slice().sort((a, b) => (z(b) - z(a)) || (all.indexOf(b) - all.indexOf(a)))[0];
+            if(known.includes(top)) top.classList.add("hidden"); else top.remove();
+            closedAny = true;
+            if(!open.some(m => m !== top)) document.body.style.overflow = '';
+        }
         if(!closedAny) {
             const dash = document.querySelector("#analyticsDashboard");
             if(dash && !dash.classList.contains("hidden")) {
