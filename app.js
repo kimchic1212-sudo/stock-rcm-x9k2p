@@ -2349,8 +2349,11 @@ function parseInventorySheet(sheet, XLSXLib) {
     const aoa = X.utils.sheet_to_json(sheet, { header: 1, defval: "", raw: true });
     let headerRowIdx = aoa.findIndex(row => row.some(cell => String(cell).trim() === "품번"));
     if (headerRowIdx === -1) headerRowIdx = 0; // 못 찾으면 기존 동작(첫 행) 유지
+    // ERP에서 받은 그대로의 파일은 1행 제목(병합) · 2행 머리글 · 3행 합계(품번 빈칸) 순서다 — 합계 줄처럼
+    // 품번이 빈 줄은 상품이 아니라서 뺀다. 이제 받은 파일을 손대지 않고 바로 올려도 된다 (2026-12-13)
+    const _isItem = r => String(r["품번"] ?? "").trim() !== "";
     if (headerRowIdx === 0) {
-        return X.utils.sheet_to_json(sheet, { defval: "", raw: true });
+        return X.utils.sheet_to_json(sheet, { defval: "", raw: true }).filter(_isItem);
     }
     // 진짜 헤더가 밀려있던 경우: 그 행을 헤더로 삼아 이후 행만 파싱
     const headers = aoa[headerRowIdx].map(h => String(h).trim());
@@ -2360,7 +2363,7 @@ function parseInventorySheet(sheet, XLSXLib) {
         if (line.every(c => c === "" || c === undefined || c === null)) continue; // 빈 행 스킵
         const obj = {};
         headers.forEach((h, idx) => { if (h) obj[h] = line[idx] !== undefined ? line[idx] : ""; });
-        rows.push(obj);
+        if (_isItem(obj)) rows.push(obj);   // 합계 줄(품번 빈칸) 제외
     }
     console.warn(`[재고 업로드] 헤더가 ${headerRowIdx}행 밀려있어 자동 보정함 (제목행 등 추정)`);
     return rows;
