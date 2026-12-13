@@ -1839,7 +1839,7 @@ function _needsRealLocation(p) {
 function _hasRealLoc(code) {
   return _locArr(code).some(a => a.zoneId);
 }
-// 부산 재고가 0인 DP 사이즈 목록. getDPStatus의 'soldDP'와 같은 기준 — 재고표에 없는 사이즈는 (일시적 누락일 수 있어) 포함하지 않는다
+// 부산 재고가 0인 DP 사이즈 목록. 판정은 _isSoldOutDpSize 한 곳
 // 점검 보드 맨 위 '정리할 것' 요약 — 항목별 개수 + 이 기기에 남긴 날짜별 합계와 비교한 증감 (2026-10-08)
 function _guideMissModels() {
     const seen = new Map();
@@ -1894,7 +1894,7 @@ function _soldOutDpPairs() {
   PRODUCTS.forEach(p => {
     getDPSizes(p.품번).forEach(sz => {
       const sObj = p.sizes.find(s => String(s.size).trim() === sz);
-      if (sObj && sObj.busan <= 0) out.push({ p, size: sz });
+      if (_isSoldOutDpSize(p, sObj)) out.push({ p, size: sz });
     });
   });
   return out;
@@ -1947,12 +1947,15 @@ function _dpFilterMatch(kind, p) {
   if (kind === 'soldDP') return st === 'soldDP';
   return false;
 }
+// 품절DP 판정: 그 사이즈 재고가 0이거나, 재고표에 사이즈 줄이 없으면서 그 상품의 부산 재고가 하나도 없는 경우(12/13).
+// 재고가 있는 상품의 없는 사이즈는 표기 차이·일시적 누락일 수 있어 넣지 않는다.
+function _isSoldOutDpSize(p, sObj) { return sObj ? sObj.busan <= 0 : !(p.busanTotal > 0); }
 function getDPStatus(p) {
   const dpSizes = getDPSizes(p.품번);
   if (dpSizes.length === 0) return 'none';
   const hasSoldDP = dpSizes.some(sz => {
     const sObj = p.sizes.find(s => String(s.size).trim() === sz);
-    return sObj && sObj.busan <= 0;
+    return _isSoldOutDpSize(p, sObj);
   });
   return hasSoldDP ? 'soldDP' : 'dp';
 }
