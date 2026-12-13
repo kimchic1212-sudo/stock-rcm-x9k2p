@@ -1776,6 +1776,7 @@ function _curPromoRate(p){ return (p.currentPromoPrice && !p.promoIsPreview && p
 // 반환: { kind:'new'|'chg'|'end'|'done', rate, prevRate, tag } 또는 null (DP 아님·할인도 표시도 없음)
 function getPriceTagStatus(p){
     if(!p || !p.품번 || !getDPSizes(p.품번).length) return null;
+    if(!(p.sizes || []).some(s => s.busan > 0)) return null;   // 부산 재고가 하나도 없으면 매장에 붙일 물건이 없다(DP 기록만 남은 경우)
     const tag = _priceTags()[p.품번];
     const rate = _curPromoRate(p), prev = tag ? (Number(tag.rate) || 0) : 0;
     if(rate > 0){
