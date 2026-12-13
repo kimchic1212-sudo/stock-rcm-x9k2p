@@ -6748,6 +6748,8 @@ $$('button.chip[data-cat], button.chip[data-gender], button.chip[data-stock], bu
         if(b.dataset.pricechg) window._pchgKind = 'ALL';
         if(b.dataset.retrec) window._retTier = 'ALL';
         if(b.dataset.pricetag) window._ptagKind = 'TODO';
+        // 할인 표시는 카드 버튼을 눌러 쓰는 기능이라, 켜 둔 '여러개 선택'(위치 지정·이동 막대)을 끈다 — 같이 떠서 헷갈렸음(12/13)
+        if(b.dataset.pricetag && typeof BULK_LOC_MODE !== 'undefined' && BULK_LOC_MODE) { BULK_LOC_MODE = false; BULK_LOC_SEL.clear(); _bulkUpdateBar(); }
         _clearAllFilterChips();
         if (!isActive) {
             b.dataset.active = "1";
