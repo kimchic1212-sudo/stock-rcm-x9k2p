@@ -719,6 +719,7 @@ const _TOGGLE_CHIPS = [
   ["newArrival","data-newarr"],
   ["priceChg","data-pricechg"],
   ["returnRec","data-retrec"],
+  ["priceTag","data-pricetag"],
   ["stock","data-stock"],
   
   ["busanOnly","data-busanonly","ring-blue-400"],
@@ -1760,6 +1761,71 @@ async function toggleDP(code, size) {
 
 // 품번의 DP 사이즈 목록
 function getDPSizes(code) { return Object.keys(DISPLAY_ITEMS[code] || {}); }
+// ── 할인 표시 체크 (2026-12-13) ────────────────────────────────────────
+// DP(전시) 중인 상품에 할인 표시를 붙였는지 기억한다. 체크할 때의 할인율(%)을 같이 저장하고,
+// 지금 카드에 보이는 할인율과 다르면 체크가 풀린 것으로 본다 → 신규(새 할인) · 변경(%가 바뀜) · 종료(할인 끝남, 표시 떼기).
+// 저장: STOCK_OVERRIDES.__priceTags = { 품번: { rate, price, at, by } }  (게이트웨이로 모든 기기에서 보임)
+const PTAG_KINDS = {
+    new:  { label: '신규',      color: '#791F1F', bg: '#FCEBEB', bd: '#F09595', act: '할인 표시 붙이기' },
+    chg:  { label: '변경',      color: '#633806', bg: '#FAEEDA', bd: '#EF9F27', act: '표시 바꾸기' },
+    end:  { label: '종료 → 떼기', color: '#4b5563', bg: '#f3f4f6', bd: '#d1d5db', act: '할인 표시 뗌' },
+    done: { label: '표시 완료',  color: '#27500A', bg: '#EAF3DE', bd: '#C0DD97', act: '' },
+};
+function _priceTags(){ return (STOCK_OVERRIDES && STOCK_OVERRIDES.__priceTags && typeof STOCK_OVERRIDES.__priceTags === 'object') ? STOCK_OVERRIDES.__priceTags : {}; }
+function _curPromoRate(p){ return (p.currentPromoPrice && !p.promoIsPreview && p.소비자가 > 0) ? Math.round((1 - p.currentPromoPrice / p.소비자가) * 100) : 0; }
+// 반환: { kind:'new'|'chg'|'end'|'done', rate, prevRate, tag } 또는 null (DP 아님·할인도 표시도 없음)
+function getPriceTagStatus(p){
+    if(!p || !p.품번 || !getDPSizes(p.품번).length) return null;
+    const tag = _priceTags()[p.품번];
+    const rate = _curPromoRate(p), prev = tag ? (Number(tag.rate) || 0) : 0;
+    if(rate > 0){
+        if(!tag || prev <= 0) return { kind: 'new', rate, prevRate: 0, tag };
+        if(prev !== rate) return { kind: 'chg', rate, prevRate: prev, tag };
+        return { kind: 'done', rate, prevRate: prev, tag };
+    }
+    if(prev > 0) return { kind: 'end', rate: 0, prevRate: prev, tag };
+    return null;
+}
+// 처음 시작할 때 기준 잡기(관리자) — 지금 '할 일'인 DP 할인 상품을 전부 지금 할인율로 완료 처리, 종료는 기록을 지운다
+window._ptagMarkAll = async () => {
+    if(!checkAdminSession()) { showToast('관리자만 할 수 있어요', null, 'error'); return; }
+    const todo = PRODUCTS.map(p => [p, getPriceTagStatus(p)]).filter(([, t]) => t && t.kind !== 'done');
+    if(!todo.length) return;
+    if(!confirm(`할 일 ${todo.length}개를 지금 할인율 기준으로 '표시 완료' 처리할까요?\n(지금 매장에 붙어 있는 할인 표시가 다 맞을 때만 쓰세요)`)) return;
+    if(!checkPat()) return;
+    const d = new Date(), pad = v => String(v).padStart(2, '0');
+    const at = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    try {
+        STOCK_OVERRIDES = await ghSaveJson(STOCK_OVERRIDES_PATH, cur => {
+            const o = (cur && typeof cur === 'object') ? cur : {};
+            const T = (o.__priceTags && typeof o.__priceTags === 'object') ? o.__priceTags : {};
+            todo.forEach(([p, t]) => { if(t.kind === 'end') delete T[p.품번]; else T[p.품번] = { rate: t.rate, price: p.currentPromoPrice || null, at, by: 'ADMIN(일괄)' }; });
+            o.__priceTags = T; return o;
+        }, 'price tag: 일괄 완료 ' + todo.length + '개');
+        try { const c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || '{}'); c.stockOverrides = STOCK_OVERRIDES; c._timestamp = Date.now(); sessionStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch(e) {}
+        showToast(`${todo.length}개 표시 완료로 기준 잡음`); render();
+    } catch(err){ showToast('저장 실패: ' + (err && err.message || err), null, 'error'); }
+};
+window._ptagCheck = async (code) => {
+    const p = PRODUCTS.find(x => x.품번 === code); if(!p) return;
+    const st = getPriceTagStatus(p); if(!st || st.kind === 'done') return;
+    if(!checkPat()) return;
+    const d = new Date(), pad = v => String(v).padStart(2, '0');
+    const at = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    const by = checkAdminSession() ? 'ADMIN' : '직원';
+    try {
+        STOCK_OVERRIDES = await ghSaveJson(STOCK_OVERRIDES_PATH, cur => {
+            const o = (cur && typeof cur === 'object') ? cur : {};
+            const T = (o.__priceTags && typeof o.__priceTags === 'object') ? o.__priceTags : {};
+            if(st.kind === 'end') delete T[code];                                   // 떼었으면 기록 지움
+            else T[code] = { rate: st.rate, price: p.currentPromoPrice || null, at, by };
+            o.__priceTags = T; return o;
+        }, 'price tag: ' + code + ' ' + (st.kind === 'end' ? '뗌' : st.rate + '%'));
+        try { const c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || '{}'); c.stockOverrides = STOCK_OVERRIDES; c._timestamp = Date.now(); sessionStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch(e) {}
+        showToast(st.kind === 'end' ? `${p.품명} 할인 표시 뗌` : `${p.품명} ${st.rate}% 표시 완료`);
+        render();
+    } catch(err){ showToast('저장 실패: ' + (err && err.message || err), null, 'error'); }
+};
 // DP 상태: 'dp'=DP중, 'soldDP'=DP+재고0, 'none'=미DP
 // 재고 있는 사이즈 중 DP로 표시 안 된 게 하나라도 있으면, 그 재고는 실제 위치가 필요함.
 // (예: 3사이즈 각 1개씩 있는데 그중 1개만 DP면 → 나머지 2개는 여전히 랙에 있어야 하니 위치 필요)
@@ -4564,7 +4630,14 @@ function card(p){
   const returnBadge = (_rr && _rr.total) ? (() => { const t = RETURN_TIERS[_rr.tier];
       return `<span class="px-2 py-0.5 rounded-lg font-black text-[10px]" style="background:${t.bg};color:${t.color};border:1px solid ${t.bd}" title="${escapeHtml(_rr.items.map(x => x.size + ' ' + x.stock + '→' + x.keep + '개 (' + RETURN_TIERS[x.tier].label + ')').join(' · '))}">반납 ${_rr.total}개 · ${t.label}</span>`; })() : "";
   const defectBadge = p.defectTotal > 0 ? `<span class="px-2 py-0.5 rounded-lg font-black text-[10px]" style="background:#FCEBEB;color:#791F1F;border:1px solid #F7C1C1" title="${escapeHtml(p.sizes.filter(x => x.defect).map(x => x.size + ' ' + (x.defectInfo && x.defectInfo.reason || '') + ' ' + x.defect).join(' · '))}">불량 ${p.defectTotal}</span>` : "";
-  const _statusBadges = [defectBadge, returnBadge, newBadge, priceChgBadge, hangerBadge, overrideBadge, dpBadge, todaySoldBadge, rtChanceBadge, salesSpeedBadge, busanOnlyBadge, otherBranchOnlyBadge, promoBadge, (getFilters().noImage ? _noImgBadge : "")].filter(Boolean);
+  const _pt = getFilters().priceTag ? getPriceTagStatus(p) : null;
+  const ptagBadge = _pt ? (() => { const k = PTAG_KINDS[_pt.kind];
+      const t = _pt.kind === 'new' ? `신규 ${_pt.rate}%` : _pt.kind === 'chg' ? `변경 ${_pt.prevRate}→${_pt.rate}%` : _pt.kind === 'end' ? `종료 → 떼기 (${_pt.prevRate}%)` : `표시 완료 ${_pt.rate}%`;
+      return `<span class="px-2 py-0.5 rounded-lg font-black text-[10px]" style="background:${k.bg};color:${k.color};border:1px solid ${k.bd}">${t}</span>`; })() : "";
+  const _ptagBtnHtml = !_pt ? '' : (_pt.kind === 'done'
+      ? `<div class="text-[10px] font-bold text-gray-400 mt-1">표시 완료 · ${escapeHtml(_pt.tag && _pt.tag.at || '')} ${escapeHtml(_pt.tag && _pt.tag.by || '')}</div>`
+      : `<button type="button" onclick="event.stopPropagation(); window._ptagCheck('${escapeHtml(p.품번)}')" class="w-full mt-1.5 py-1.5 rounded-lg text-xs font-black" style="background:${PTAG_KINDS[_pt.kind].bg};color:${PTAG_KINDS[_pt.kind].color};border:1px solid ${PTAG_KINDS[_pt.kind].bd}">□ ${PTAG_KINDS[_pt.kind].act}</button>`);
+  const _statusBadges = [ptagBadge, defectBadge, returnBadge, newBadge, priceChgBadge, hangerBadge, overrideBadge, dpBadge, todaySoldBadge, rtChanceBadge, salesSpeedBadge, busanOnlyBadge, otherBranchOnlyBadge, promoBadge, (getFilters().noImage ? _noImgBadge : "")].filter(Boolean);
   const _MAX_BADGES = 3;
   let _badgesHtml = _statusBadges.slice(0, _MAX_BADGES).join("");
   if (_statusBadges.length > _MAX_BADGES) {
@@ -4635,6 +4708,7 @@ function card(p){
           }).join("")}
         </div>
     </div>
+    ${_ptagBtnHtml}
     <div class="flex items-end justify-between gap-2 border-t border-gray-100 pt-2 mt-auto shrink-0">
         <div class="min-w-0 text-[11px] font-bold text-gray-500 leading-snug">
             <div>부산 <b class="text-blue-600">${p.busanTotal}</b> · 신사 ${p.sinsaTotal} · 물류 ${p.centerTotal}</div>
@@ -4719,7 +4793,8 @@ function getFilters(){
     promoName: promoOnly ? (window._activePromoName || "ALL") : "ALL",
     rtGrade: window._rtGrade || "ALL",
     pchgKind: window._pchgKind || "ALL",
-    retTier: window._retTier || "ALL"
+    retTier: window._retTier || "ALL",
+    ptagKind: window._ptagKind || "TODO"
   };
 }
 
@@ -5165,6 +5240,7 @@ function render(){
     if(f.rtChance){ const _n = getRTNeed(p); if(_n.score <= 0) return false; if(f.rtGrade && f.rtGrade !== 'ALL' && !_n.items.some(x => x.grade === f.rtGrade)) return false; }
     if(f.hangerRec && !(_onHanger(p.품번) || getHangerRec(p).score > 0)) return false;
     if(f.newArrival && !_arrivalInfo(p)) return false;
+    if(f.priceTag){ const _t = getPriceTagStatus(p); if(!_t) return false; const k = f.ptagKind || 'TODO'; if(k === 'TODO' ? _t.kind === 'done' : (k !== 'ALL' && _t.kind !== k)) return false; }
     if(f.returnRec){ const _r = getReturnRec(p); if(!_r.total) return false; if(f.retTier && f.retTier !== 'ALL' && !_r.items.some(x => String(x.tier) === String(f.retTier))) return false; }
     if(f.priceChg){ const _c = _priceChgInfo(p); if(!_c) return false; if(f.pchgKind && f.pchgKind !== 'ALL' && _c.kind !== f.pchgKind) return false; }   // 행거에 걸린 것 + 추천 후보   // 사이즈 단위로 결품/소진임박이면서 가져올 재고가 있는 것만
     
@@ -5263,6 +5339,23 @@ function render(){
       }
     }
   }
+  {
+    const row = $("#ptagRow");
+    if(row){
+      if(!f.priceTag){ row.classList.add('hidden'); row.innerHTML = ''; }
+      else {
+        const base = PRODUCTS.filter(p => _matchAll(p, { ...f, ptagKind: 'ALL' }));
+        const cnt = { TODO: 0, new: 0, chg: 0, end: 0, done: 0 };
+        base.forEach(p => { const t = getPriceTagStatus(p); if(!t) return; cnt[t.kind]++; if(t.kind !== 'done') cnt.TODO++; });
+        const cur = f.ptagKind || 'TODO';
+        const chip = (k, label, color) => `<button type="button" class="chip" data-active="${cur === k ? 1 : 0}" onclick="window._setPtagKind('${k}')" style="${cur === k && color ? 'background:' + color + ';border-color:' + color + ';color:#fff' : ''}">${label} <b>${cnt[k]}</b></button>`;
+        row.innerHTML = `<span class="text-[10px] font-bold text-[color:var(--muted)] w-10 shrink-0">할인표시</span>` + chip('TODO', '할 일', '#A32D2D') + chip('new', '신규', '#A32D2D') + chip('chg', '변경', '#854F0B') + chip('end', '종료', '#5F5E5A') + chip('done', '완료', '#3B6D11')
+          + `<span class="text-[10px] text-[color:var(--muted)]">DP 중인 상품만 · 할인율이 바뀌면 체크가 저절로 풀려요</span>`
+          + (checkAdminSession() && cnt.TODO > 0 ? `<button type="button" class="chip" onclick="window._ptagMarkAll()" title="처음 시작할 때 — 지금 매장 표시가 다 맞다면 할 일 전부를 완료로 기준 잡기">지금 상태로 ${cnt.TODO}개 한 번에 완료</button>` : '');
+        row.classList.remove('hidden');
+      }
+    }
+  }
   window._rtFilterOn = !!f.rtChance;
   {
     const row = $("#rtGradeRow");
@@ -5287,12 +5380,17 @@ function render(){
   _refreshDpFilterCounts();
 
   // RT추천 필터 활성 시 30일 판매량 내림차순 자동 정렬
-  const sortMode = f.todaySoldOnly ? "todayDesc" : f.rtChance ? "rtDesc" : f.hangerRec ? "hangerDesc" : f.newArrival ? "newDesc" : f.priceChg ? "pchgDesc" : f.returnRec ? "retDesc" : $("#sortSel").value;
+  const sortMode = f.todaySoldOnly ? "todayDesc" : f.rtChance ? "rtDesc" : f.hangerRec ? "hangerDesc" : f.newArrival ? "newDesc" : f.priceChg ? "pchgDesc" : f.returnRec ? "retDesc" : f.priceTag ? "ptagDesc" : $("#sortSel").value;
   filteredList.sort((a,b) => {
     if(sortMode === "todayDesc") return (b.todaySold||0) - (a.todaySold||0) || String(a.품명).localeCompare(String(b.품명),"ko");
     if(sortMode === "salesDesc") return (getSalesSummary(b.품번).d30||0) - (getSalesSummary(a.품번).d30||0) || String(a.품명).localeCompare(String(b.품명),"ko");
     // RT추천은 판매량이 아니라 "지금 얼마나 급한지"(결품·소진임박 + 최근 판매 가중) 순으로 정렬한다
     if(sortMode === "hangerDesc") return ((_onHanger(b.품번)?1:0) - (_onHanger(a.품번)?1:0)) || (getHangerRec(b).score - getHangerRec(a).score) || ((a.busanTotal||0) - (b.busanTotal||0)) || String(a.품명).localeCompare(String(b.품명),"ko");
+    if(sortMode === "ptagDesc") {   // 할 일(신규→변경→종료) 먼저, 완료는 뒤
+        const O = { new: 0, chg: 1, end: 2, done: 3 };
+        const A = getPriceTagStatus(a) || {}, B = getPriceTagStatus(b) || {};
+        return ((O[A.kind] ?? 9) - (O[B.kind] ?? 9)) || String(a.브랜드 || '').localeCompare(String(b.브랜드 || ''), "ko") || String(a.품명).localeCompare(String(b.품명), "ko");
+    }
     if(sortMode === "retDesc") {   // 1순위 먼저, 같은 순위면 반납 개수 많은 순
         const A = getReturnRec(a), B = getReturnRec(b);
         const tA = f.retTier && f.retTier !== 'ALL' ? Number(f.retTier) : A.tier, tB = f.retTier && f.retTier !== 'ALL' ? Number(f.retTier) : B.tier;
@@ -6584,7 +6682,7 @@ function renderActiveFilterBar() {
     // 접혀 있는 더보기 패널·점검 보드 안에 숨은 조건만 필터 줄 끝에 보여 준다
     const hiddenIn = el => { const box = el && el.closest('#filterPanel, #adminBoard'); return !!box && box.classList.contains('hidden'); };
     const items = []; // {label, onClear}
-    $$('button.chip[data-stock], button.chip[data-salesspeed], button.chip[data-rtchance], button.chip[data-hanger], button.chip[data-newarr], button.chip[data-pricechg], button.chip[data-retrec], button.chip[data-busanonly], button.chip[data-sinsaonly], button.chip[data-centeronly], button.chip[data-todaysold], button.chip[data-dp], button.chip[data-noimage], button.chip[data-nobarcode], button.chip[data-override], button.chip[data-noloc], button.chip[data-nolocdp], button.chip[data-hasloc]').forEach(btn => {
+    $$('button.chip[data-stock], button.chip[data-salesspeed], button.chip[data-rtchance], button.chip[data-hanger], button.chip[data-newarr], button.chip[data-pricechg], button.chip[data-retrec], button.chip[data-pricetag], button.chip[data-busanonly], button.chip[data-sinsaonly], button.chip[data-centeronly], button.chip[data-todaysold], button.chip[data-dp], button.chip[data-noimage], button.chip[data-nobarcode], button.chip[data-override], button.chip[data-noloc], button.chip[data-nolocdp], button.chip[data-hasloc]').forEach(btn => {
         if (btn.dataset.active === "1" && hiddenIn(btn)) {
             items.push({ label: btn.textContent.trim(), onClear: () => {
                 btn.dataset.active = "0";
@@ -6624,7 +6722,7 @@ function renderActiveFilterBar() {
 
 // 필터 칩 전체 해제 헬퍼 (카테고리·성별·브랜드 제외, 단일선택 그룹)
 function _clearAllFilterChips() {
-    $$('button.chip[data-stock], button.chip[data-salesspeed], button.chip[data-rtchance], button.chip[data-hanger], button.chip[data-newarr], button.chip[data-pricechg], button.chip[data-retrec]').forEach(x => x.dataset.active = "0");
+    $$('button.chip[data-stock], button.chip[data-salesspeed], button.chip[data-rtchance], button.chip[data-hanger], button.chip[data-newarr], button.chip[data-pricechg], button.chip[data-retrec], button.chip[data-pricetag]').forEach(x => x.dataset.active = "0");
     const bb = $('button.chip[data-busanonly]');
     if (bb) { bb.dataset.active = "0"; bb.classList.remove('ring-2','ring-blue-400'); }
     const sinsaOb = $('button.chip[data-sinsaonly]');
@@ -6635,7 +6733,7 @@ function _clearAllFilterChips() {
     if (tb) { tb.dataset.active = "0"; tb.classList.remove('ring-2','ring-orange-400'); }
 }
 
-$$('button.chip[data-cat], button.chip[data-gender], button.chip[data-stock], button.chip[data-busanonly], button.chip[data-salesspeed], button.chip[data-rtchance], button.chip[data-hanger], button.chip[data-newarr], button.chip[data-pricechg], button.chip[data-retrec]').forEach(b=>b.addEventListener("click",()=>{
+$$('button.chip[data-cat], button.chip[data-gender], button.chip[data-stock], button.chip[data-busanonly], button.chip[data-salesspeed], button.chip[data-rtchance], button.chip[data-hanger], button.chip[data-newarr], button.chip[data-pricechg], button.chip[data-retrec], button.chip[data-pricetag]').forEach(b=>b.addEventListener("click",()=>{
     saveHistoryState();
     if(b.dataset.cat) {
         // 카테고리: 단일선택 (성별과 조합 가능)
@@ -6649,6 +6747,7 @@ $$('button.chip[data-cat], button.chip[data-gender], button.chip[data-stock], bu
         if(b.dataset.rtchance) window._rtGrade = 'ALL';
         if(b.dataset.pricechg) window._pchgKind = 'ALL';
         if(b.dataset.retrec) window._retTier = 'ALL';
+        if(b.dataset.pricetag) window._ptagKind = 'TODO';
         _clearAllFilterChips();
         if (!isActive) {
             b.dataset.active = "1";
@@ -6659,14 +6758,15 @@ $$('button.chip[data-cat], button.chip[data-gender], button.chip[data-stock], bu
 }));
 
 window._setRtGrade = (g) => { window._rtGrade = (window._rtGrade === g ? 'ALL' : g); visibleCount = 60; render(); };
+window._setPtagKind = (k) => { window._ptagKind = k; visibleCount = 60; render(); };
 window._setRetTier = (k) => { window._retTier = (String(window._retTier) === String(k) ? 'ALL' : String(k)); visibleCount = 60; render(); };
 window._setPchgKind = (k) => { window._pchgKind = (window._pchgKind === k ? 'ALL' : k); visibleCount = 60; render(); };
 $("#resetAll").onclick=()=>{
     saveHistoryState();
-    window._rtGrade = 'ALL'; window._pchgKind = 'ALL'; window._retTier = 'ALL';
+    window._rtGrade = 'ALL'; window._pchgKind = 'ALL'; window._retTier = 'ALL'; window._ptagKind = 'TODO';
     $$('button.chip[data-cat]').forEach(b=>b.dataset.active=(b.dataset.cat==="ALL"?"1":"0"));
     $$('button.chip[data-gender]').forEach(b=>b.dataset.active=(b.dataset.gender==="ALL"?"1":"0"));
-    $$('button.chip[data-stock], button.chip[data-salesspeed], button.chip[data-rtchance], button.chip[data-hanger], button.chip[data-newarr], button.chip[data-pricechg], button.chip[data-retrec]').forEach(b=>b.dataset.active="0");
+    $$('button.chip[data-stock], button.chip[data-salesspeed], button.chip[data-rtchance], button.chip[data-hanger], button.chip[data-newarr], button.chip[data-pricechg], button.chip[data-retrec], button.chip[data-pricetag]').forEach(b=>b.dataset.active="0");
     window._activeBrands = new Set();
     if(window._renderBrandChips) window._renderBrandChips();
     if($("#brandSearch")) { $("#brandSearch").value = ""; }
