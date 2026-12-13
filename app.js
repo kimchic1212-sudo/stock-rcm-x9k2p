@@ -5356,6 +5356,33 @@ function render(){
       }
     }
   }
+  {
+    // ── '오늘 할 일' 패널 개수 (2026-12-13) — 위 6개 조건만 빼고 지금 걸린 조건 그대로 센다
+    const panel = $("#todoPanel");
+    if(panel){
+      const anyOn = !!(f.priceTag || f.returnRec || f.rtChance || f.priceChg || f.newArrival || f.hangerRec);
+      if(anyOn) window._todoOpen = true;
+      // 칩을 누르면 같은 줄의 다른 칩(재고있음·오늘 판매 등)이 꺼지므로, 개수도 그 상태로 센다 — 누르기 전 숫자 = 누른 뒤 목록 수
+      const base = { ...f, priceTag: false, returnRec: false, rtChance: false, priceChg: false, newArrival: false, hangerRec: false,
+                     stock: false, salesSpeed: 'ALL', busanOnly: false, sinsaOnly: false, centerOnly: false, todaySoldOnly: false };
+      const cnt = { ptag: 0, ret: 0, rt: 0, pchg: 0, new: 0, hanger: 0 };
+      for(const p of PRODUCTS){
+        if(!_matchAll(p, base)) continue;
+        const t = getPriceTagStatus(p); if(t && t.kind !== 'done') cnt.ptag++;
+        if(getReturnRec(p).total) cnt.ret++;
+        if(getRTNeed(p).score > 0) cnt.rt++;   // RT 추천 칩을 눌렀을 때 나오는 목록 수와 같게
+        if(_priceChgInfo(p)) cnt.pchg++;
+        if(_arrivalInfo(p)) cnt.new++;
+        if(p.카테고리 === '의류' && (_onHanger(p.품번) || getHangerRec(p).score > 0)) cnt.hanger++;
+      }
+      document.querySelectorAll('#todoPanel .todo-cnt').forEach(el => { const v = cnt[el.dataset.cnt]; el.textContent = v ? String(v) : ''; });
+      panel.classList.toggle('hidden', !window._todoOpen);
+      const btn = $("#todoBtn"); if(btn){ btn.setAttribute('aria-expanded', window._todoOpen ? 'true' : 'false'); btn.dataset.active = anyOn ? '1' : '0'; }
+      const lab = $("#todoBtnLabel");
+      if(lab){ const on = [...document.querySelectorAll('#todoPanel button.chip')].find(x => x.dataset.active === '1'); lab.textContent = on ? '오늘 할 일 · ' + on.textContent.replace(/\s*\d+\s*$/, '').trim() : '오늘 할 일'; }
+      const bc = $("#todoBtnCount"); if(bc){ const n = cnt.ptag; bc.textContent = n ? String(n) : ''; bc.classList.toggle('hidden', !n); bc.title = '할인 표시 할 일 ' + n + '개'; }
+    }
+  }
   window._rtFilterOn = !!f.rtChance;
   {
     const row = $("#rtGradeRow");
@@ -5859,11 +5886,19 @@ function getReturnRec(p){
 // 수량이 조금 남았거나 과년도인 의류를 정면 중앙 입구 옆 행거로 빼서 노출을 늘린다.
 // 점수: 사이즈 깨짐(사이즈 2개 이하·3장 이하) +3 · 보충 불가(신사·물류 0) +3 · 과년도 +3(24년 이전 +4)
 //       · 60일 무판매 +2 / 30일 무판매 +1. 최근 30일 부산 3장 이상 팔린 것과 이번 시즌 신상(진짜 마지막 물량 제외)은 뺀다.
-// 시즌: 26FW·FA26·HO26 = 이번 시즌, 26SS·SP26·SU26 = 지난 시즌, 25년 이전 = 과년도 — 시즌이 바뀌면 HANGER_CUR_YEAR·가을/봄 판단을 고친다.
+// 시즌: (26년 가을 기준) 26FW·FA26·HO26 = 이번 시즌, 26SS·SP26·SU26 = 지난 시즌, 25년 이전 = 과년도 — 이번 시즌은 아래에서 날짜로 자동 계산.
 // 정면 입구 오른쪽, 입구 벽과 90도로 선 행거(10/24 사용자 요청) — x·y·w·h는 % 좌표, 지도 글자는 code('행거')
 const HANGER_ZONE = { id: 'lastChance', group: '매장', label: 'LAST CHANCE 행거', code: '행거', x: 49.5, y: 77, w: 3.5, h: 14.5, slots: [] };
 const HANGER_MIN_SCORE = 4;
-const HANGER_CUR_YEAR = 26, HANGER_CUR_FALL = true;   // 지금 = 26년 가을·겨울 시즌
+// 이번 시즌은 오늘 날짜로 정한다(12/13부터, 예전엔 손으로 고쳤음): 8월~12월 = 그해 FW, 2월~7월 = 그해 SS, 1월 = 전년도 FW
+// 예) 2026-12 → 26FW · 2027-01 → 26FW · 2027-02 → 27SS · 2027-08 → 27FW
+const [HANGER_CUR_YEAR, HANGER_CUR_FALL] = (() => {
+    const k = new Date(Date.now() + 9 * 3600 * 1000);   // 한국 날짜
+    const yy = k.getUTCFullYear() % 100, m = k.getUTCMonth() + 1;
+    if(m >= 8) return [yy, true];
+    if(m >= 2) return [yy, false];
+    return [(yy + 99) % 100, true];
+})();
 const _hangerCache = new Map();
 function _hangerSeason(s){
     const t = String(s || '').toUpperCase();
@@ -6760,6 +6795,7 @@ $$('button.chip[data-cat], button.chip[data-gender], button.chip[data-stock], bu
 }));
 
 window._setRtGrade = (g) => { window._rtGrade = (window._rtGrade === g ? 'ALL' : g); visibleCount = 60; render(); };
+window._toggleTodo = () => { window._todoOpen = !window._todoOpen; const p = $("#todoPanel"); if(p) p.classList.toggle('hidden', !window._todoOpen); const b = $("#todoBtn"); if(b) b.setAttribute('aria-expanded', window._todoOpen ? 'true' : 'false'); };
 window._setPtagKind = (k) => { window._ptagKind = k; visibleCount = 60; render(); };
 window._setRetTier = (k) => { window._retTier = (String(window._retTier) === String(k) ? 'ALL' : String(k)); visibleCount = 60; render(); };
 window._setPchgKind = (k) => { window._pchgKind = (window._pchgKind === k ? 'ALL' : k); visibleCount = 60; render(); };
