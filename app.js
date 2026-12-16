@@ -1612,7 +1612,8 @@ function _refreshDpFilterCounts(){
 
     const noBarcodeBtn = $('button.chip[data-nobarcode]');
     if(noBarcodeBtn){
-        const n = PRODUCTS.filter(p => p.noBarcodeBusan).length;
+        const n = PRODUCTS.filter(_bcMissing).length;
+        if(window._paintBcNone) window._paintBcNone();
         noBarcodeBtn.innerHTML = `${_ico('barcode')}바코드누락${n > 0 ? ` <span class=\"ml-0.5 bg-amber-400 text-white rounded-full px-1.5 text-[10px]\">${n}</span>` : ''}`;
     }
 
@@ -1637,7 +1638,7 @@ function _refreshDpFilterCounts(){
     const _boardCount = $("#adminBoardCount");
     if(_boardCount){
         const n = PRODUCTS.filter(p => p.busanTotal > 0 && !IMAGES[p.shopNo || p.품번]).length
-                + PRODUCTS.filter(p => p.noBarcodeBusan).length
+                + PRODUCTS.filter(_bcMissing).length
                 + PRODUCTS.filter(p => p.busanTotal > 0 && !_hasRealLoc(p.품번) && _needsRealLocation(p)).length;
         _boardCount.textContent = n;
         _boardCount.classList.toggle('hidden', n === 0);
@@ -1774,6 +1775,11 @@ const PTAG_KINDS = {
 function _priceTags(){ return (STOCK_OVERRIDES && STOCK_OVERRIDES.__priceTags && typeof STOCK_OVERRIDES.__priceTags === 'object') ? STOCK_OVERRIDES.__priceTags : {}; }
 function _curPromoRate(p){ return (p.currentPromoPrice && !p.promoIsPreview && p.소비자가 > 0) ? Math.round((1 - p.currentPromoPrice / p.소비자가) * 100) : 0; }
 // 반환: { kind:'new'|'chg'|'end'|'done', rate, prevRate, tag } 또는 null (DP 아님·할인도 표시도 없음)
+// 바코드 누락 판정 (2026-12-16): 일부 사이즈만 바코드가 빠진 상품이 '진짜 누락'.
+// 어느 사이즈에도 바코드가 없는 상품(상품권·케일 등 POS 미등록)은 기본으로 제외하고, 칩으로 포함할 수 있다.
+window._bcExclNone = true;
+function _bcNone(p){ return !!p && p.noBarcodeBusan && !(p.sizes || []).some(s => s.barcode); }
+function _bcMissing(p){ return !!p && p.noBarcodeBusan && !(window._bcExclNone !== false && _bcNone(p)); }
 function getPriceTagStatus(p){
     if(!p || !p.품번 || !getDPSizes(p.품번).length) return null;
     if(!(p.sizes || []).some(s => s.busan > 0)) return null;   // 부산 재고가 하나도 없으면 매장에 붙일 물건이 없다(DP 기록만 남은 경우)
@@ -1859,7 +1865,7 @@ function _renderBoardSummary() {
     if (!el || !PRODUCTS.length) return;
     const parts = [
         ["사진", PRODUCTS.filter(p => p.busanTotal > 0 && !IMAGES[p.shopNo || p.품번]).length],
-        ["바코드", PRODUCTS.filter(p => p.noBarcodeBusan).length],
+        ["바코드", PRODUCTS.filter(_bcMissing).length],
         ["위치", PRODUCTS.filter(p => p.busanTotal > 0 && !_hasRealLoc(p.품번) && _needsRealLocation(p)).length],
         ["품절DP", _soldOutDpPairs().length],
         ["가이드", _guideMissModels()],
@@ -5270,7 +5276,7 @@ function render(){
       if(!f.dpFilters.some(filter => _dpFilterMatch(filter, p))) return false;
     }
     if(f.noImage && (IMAGES[p.shopNo || p.품번])) return false;
-    if(f.noBarcode && !p.noBarcodeBusan) return false;
+    if(f.noBarcode && !_bcMissing(p)) return false;
     if(f.overrideOnly && !p._hasOverride) return false;
     if(f.defectOnly && !(p.defectTotal > 0)) return false;
     // 위치없음 = DP도 위치도 없는 상품 / DP 외 재고 위치없음 = DP 진열 중인데 진열 안 한 사이즈의 보관 위치가 없는 상품 (2026-10-01 나눔)
@@ -8365,6 +8371,19 @@ window.addEventListener('DOMContentLoaded', () => {
             else noBarcodeBtn.classList.remove('ring-2','ring-amber-400');
             visibleCount=60; render();
         });
+        // 보조 칩: 바코드가 아예 없는 상품(상품권 등)을 목록에서 뺄지 — 기본 제외
+        const bcNoneBtn = document.createElement("button");
+        bcNoneBtn.id = "bcExclNoneBtn";
+        bcNoneBtn.className = "chip !bg-white !text-amber-700 !border-amber-300 font-bold";
+        bcNoneBtn.title = "어느 사이즈에도 바코드가 없는 상품(상품권·바코드 미등록 상품)은 누락 목록에서 뺍니다. 눌러서 포함/제외 전환";
+        const paintBc = () => { const n = PRODUCTS.filter(_bcNone).length; bcNoneBtn.dataset.active = window._bcExclNone !== false ? "1" : "0"; bcNoneBtn.innerHTML = (window._bcExclNone !== false ? '✓ ' : '') + '전혀 없는 상품 제외' + (n ? ` <span class="opacity-70 text-[10px]">${n}</span>` : ''); };
+        paintBc();
+        _checkRow.appendChild(bcNoneBtn);
+        bcNoneBtn.addEventListener("click", () => {
+            window._bcExclNone = window._bcExclNone === false;
+            paintBc(); visibleCount=60; render();
+        });
+        window._paintBcNone = paintBc;
     }
     // ── 재고보정 필터 칩 (보기는 전체, 편집은 ADMIN) ─────────────────────
     if(dpFilterRow && !$('button.chip[data-override]')) {
