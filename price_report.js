@@ -203,24 +203,37 @@ async function getAllProducts() {
         }
       });
       page.goto('https://racement.co.kr/products?categoryNo=933746', { waitUntil: 'networkidle', timeout: 30000 }).catch(()=>{});
-      setTimeout(resolve, 25000);
+      setTimeout(resolve, 40000);
     });
     await page.close();
     console.log(`Page ${pageNum}: ${items.length} / ${total}`);
     return { items, total };
   }
 
-  const first = await fetchPage(1);
+
+  // 공홈 화면이 GitHub 서버에서 가끔 늦게 떠서 응답을 못 잡고 0개로 넘어가던 문제(2026-12-12·12-16) —
+  // 0개면 잠깐 쉬었다가 최대 3번까지 다시 연다. 마지막 페이지도 1개 이상이라 0개는 늘 실패다.
+  async function fetchPageRetry(pageNum) {
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      const r = await fetchPage(pageNum);
+      if (r.items.length > 0) return r;
+      if (attempt < 3) { console.log(`Page ${pageNum}: 응답 없음 — 다시 시도 ${attempt + 1}/3`); await new Promise(res => setTimeout(res, 5000 * attempt)); }
+    }
+    return { items: [], total: 0 };
+  }
+
+  const first = await fetchPageRetry(1);
   all.push(...first.items);
   const totalPages = Math.ceil(first.total / 100);
   for (let p = 2; p <= totalPages; p++) {
-    const { items } = await fetchPage(p);
+    const { items } = await fetchPageRetry(p);
     all.push(...items);
   }
 
   await browser.close();
   const unique = Object.values(all.reduce((acc, p) => { acc[p.productNo]=p; return acc; }, {}));
   console.log(`Total unique collected: ${unique.length}`);
+  unique.total = first.total;
   return unique;
 }
 
@@ -367,6 +380,12 @@ async function main() {
   // 항상 getUpdates 실행 → 실제 수신 chat_id를 로그에 출력 (올바른 ID 확인용)
   if (BOT_TOKEN) await printChatId();
   const allProducts = await getAllProducts();
+  // 일부 페이지를 못 읽은 채로 비교하면 prices.json이 줄어든 목록으로 덮어써지고(12/16 277→89개),
+  // 다음 실행에서 빠진 상품의 변동을 놓친다 — 이번 실행은 보고·저장을 건너뛰고 다음 실행에 맡긴다
+  if (!allProducts.total || allProducts.length < allProducts.total * 0.98) {
+    console.log(`[SKIP] 공홈 수집 불완전 (${allProducts.length}/${allProducts.total || 0}) — prices.json 유지, 보고 생략`);
+    return;
+  }
 
   const busanStock = await loadBusanStockSet();
   const products = busanStock
