@@ -144,18 +144,30 @@ async function getDiscountedProducts() {
         }
       });
       page.goto('https://racement.co.kr/products?categoryNo=933746', { waitUntil: 'networkidle', timeout: 30000 }).catch(() => {});
-      setTimeout(resolve, 25000);
+      setTimeout(resolve, 40000);
     });
     await page.close();
     log(`Page ${pageNum}: ${items.length} / ${total}`);
     return { items, total };
   }
 
-  const first = await fetchPage(1);
+
+  // 공홈 화면이 GitHub 서버에서 가끔 늦게 떠서 응답을 못 잡고 0개로 넘어가던 문제(2026-12-12·12-16) —
+  // 0개면 잠깐 쉬었다가 최대 3번까지 다시 연다. 마지막 페이지도 1개 이상이라 0개는 늘 실패다.
+  async function fetchPageRetry(pageNum) {
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      const r = await fetchPage(pageNum);
+      if (r.items.length > 0) return r;
+      if (attempt < 3) { log(`Page ${pageNum}: 응답 없음 — 다시 시도 ${attempt + 1}/3`); await new Promise(res => setTimeout(res, 5000 * attempt)); }
+    }
+    return { items: [], total: 0 };
+  }
+
+  const first = await fetchPageRetry(1);
   all.push(...first.items);
   const totalPages = Math.ceil(first.total / 100);
   for (let p = 2; p <= totalPages; p++) {
-    const { items } = await fetchPage(p);
+    const { items } = await fetchPageRetry(p);
     all.push(...items);
   }
 
@@ -225,6 +237,16 @@ async function main() {
   const prevAuto = promotions.find(pr => pr.id === AUTO_PROMO_ID);
   const prevCount = prevAuto ? Object.keys(prevAuto.items || {}).length : 0;
   log(`이전 자동반영 품번 수: ${prevCount}개`);
+
+  // ── 안전장치 0: 재시도해도 일부 페이지를 못 읽었으면 저장하지 않는다. 몇 페이지만 빠져도
+  //    그 상품들이 '할인 종료'로 잘못 기록되는데, 아래 급감 안전장치(절반 이하)로는 못 막는다 (2026-12-16)
+  if (!discounted.total || discounted.scraped < discounted.total * 0.98) {
+    const why = discounted.total ? `전체 ${discounted.total}개 중 ${discounted.scraped}개만 수집` : '첫 페이지부터 응답 없음';
+    log(`[SKIP] 공홈 수집 불완전(${why}) — 저장 건너뜀, 기존 데이터 유지`);
+    await broadcast(`⚠️ <b>가격 자동동기화 건너뜀</b>\n공홈 상품 목록을 끝까지 못 읽었습니다(${why}, 3번 재시도).\n기존 할인가는 그대로 유지했습니다. 다음 실행에서 다시 시도합니다.`);
+    await writeStatus(false, `공홈 수집 불완전 (${why})`, matched);
+    process.exit(1);
+  }
 
   // ── 안전장치: 스크래핑이 일부만 되거나 실패해서 매칭 개수가 급감하면,
   //    잘 반영되던 할인가들이 전부 정가로 되돌아가는 "역행"을 막기 위해 저장을 건너뜀 ──
