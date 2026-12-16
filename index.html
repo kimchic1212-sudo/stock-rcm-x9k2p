@@ -223,6 +223,7 @@
         <span class="text-[10px] font-bold text-[color:var(--muted)] w-10 shrink-0">필터</span>
         <button class="chip" data-stock="1" data-active="1">재고있음</button>
         <button id="todoBtn" type="button" class="chip font-black" aria-expanded="false" aria-controls="todoPanel" onclick="window._toggleTodo()" title="할인 표시·RT·반납·가격변동·NEW·LAST CHANCE — 매장에서 챙길 일을 한 곳에"><i data-lucide="list-checks" class="w-3.5 h-3.5 inline-block align-[-2px] mr-1" aria-hidden="true"></i><span id="todoBtnLabel">오늘 할 일</span> <span id="todoBtnCount" class="hidden ml-0.5 rounded-full px-1.5 text-[10px] text-white" style="background:#A32D2D"></span> ▾</button>
+        <button class="chip" data-clearance="1" title="공홈 CLEARANCE 카테고리에 올라 있는 상품만 — 공홈에서 넣고 빼면 다음 날 10시 가격 자동반영 때 같이 바뀝니다"><i data-lucide="ticket-percent" class="w-3.5 h-3.5 inline-block align-[-2px] mr-1" aria-hidden="true"></i>클리어런스 <b class="todo-cnt ml-0.5" data-cnt="clr"></b></button>
         <button id="filterPanelBtn" type="button" class="chip font-black" aria-expanded="false" aria-controls="filterPanel" onclick="window._toggleFilterPanel()">＋ 더보기 <span id="filterPanelCount" class="hidden ml-0.5 rounded-full px-1.5 text-[10px] text-white" style="background:var(--accent)"></span></button>
         <button id="adminBoardBtn" type="button" class="chip font-black hidden" aria-expanded="false" aria-controls="adminBoard" onclick="window._toggleAdminBoard()"><i data-lucide="wrench" class="w-3.5 h-3.5 inline-block align-[-2px] mr-1" aria-hidden="true"></i>점검 <span id="adminBoardCount" class="hidden ml-0.5 bg-gray-700 text-white rounded-full px-1.5 text-[10px]"></span></button>
         <div id="activeFilterBar" class="hidden flex flex-wrap gap-1.5 items-center border-l border-[color:var(--line)] pl-2 ml-1"></div>
@@ -427,6 +428,6 @@
 <style>
 @keyframes fpv-pulse { 0%,100%{ box-shadow:0 0 0 4px rgba(255,90,31,.35);} 50%{ box-shadow:0 0 0 10px rgba(255,90,31,.12);} }
 </style>
-<script src="./app.js?v=2612131852"></script>
+<script src="./app.js?v=2612161202"></script>
 </body>
 </html>
