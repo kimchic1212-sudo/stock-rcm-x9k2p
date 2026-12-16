@@ -183,6 +183,50 @@ async function getDiscountedProducts() {
   return discounted;
 }
 
+// ── 공홈 CLEARANCE 카테고리(1293433) 상품번호 수집 (2026-12-16) — 앱의 '클리어런스' 칩·카드 표시용.
+//    실패하거나 끝까지 못 읽으면 null → 이전 목록을 그대로 둔다(가격 반영은 영향 없음).
+const CLEARANCE_CATEGORY = '1293433';
+async function getClearanceProductNos() {
+  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
+  try {
+    async function fetchPage(pageNum) {
+      const page = await browser.newPage();
+      let items = [], total = 0;
+      await page.route('**/products/search**', async route => {
+        let url = route.request().url();
+        if (!url.includes('categoryNos=')) { await route.continue(); return; }
+        url = url.replace(/pageSize=\d+/, 'pageSize=100').replace(/pageNumber=\d+/, `pageNumber=${pageNum}`);
+        if (!url.includes('hasTotalCount')) url += '&hasTotalCount=true';
+        await route.continue({ url });
+      });
+      await new Promise(resolve => {
+        page.on('response', async resp => {
+          const u = resp.url();
+          if (u.includes('products/search') && u.includes('categoryNos=' + CLEARANCE_CATEGORY) && u.includes(`pageNumber=${pageNum}`)) {
+            try { const j = await resp.json(); if (j.items) { items = j.items; total = j.totalCount || 0; resolve(); } } catch (e) {}
+          }
+        });
+        page.goto('https://racement.co.kr/products?categoryNo=' + CLEARANCE_CATEGORY, { waitUntil: 'networkidle', timeout: 30000 }).catch(() => {});
+        setTimeout(resolve, 40000);
+      });
+      await page.close();
+      return { items, total };
+    }
+    async function retry(n) {
+      for (let a = 1; a <= 3; a++) { const r = await fetchPage(n); if (r.items.length > 0) return r; await new Promise(res => setTimeout(res, 5000 * a)); }
+      return { items: [], total: 0 };
+    }
+    const first = await retry(1);
+    if (!first.items.length) return null;
+    const all = [...first.items];
+    for (let p = 2; p <= Math.ceil(first.total / 100); p++) all.push(...(await retry(p)).items);
+    const nos = [...new Set(all.map(x => String(x.productNo)))];
+    log(`클리어런스 카테고리: ${nos.length} / ${first.total}개 수집`);
+    return nos.length >= first.total * 0.98 ? nos : null;
+  } catch (e) { log('클리어런스 수집 실패: ' + e.message); return null; }
+  finally { await browser.close(); }
+}
+
 // 앱(재고조회) 상단 경고 배너·허브 헬스체크가 읽는 실행 상태 — 마지막 성공 시각을 유지한다
 async function writeStatus(ok, message, count) {
   try {
@@ -295,9 +339,16 @@ async function main() {
 
   log('promotions.json 갱신 중...');
   const withoutAuto = promotions.filter(pr => pr.id !== AUTO_PROMO_ID);
+  // 클리어런스: 샵바이 상품번호 → 품번. 수집 실패(null)면 이전 목록 유지
+  let clearance = (prevAuto && prevAuto.meta && prevAuto.meta.clearance) || [];
+  const clrNos = await getClearanceProductNos();
+  if (clrNos) {
+    clearance = [...new Set(clrNos.map(n => shopNoToCode.get(n)).filter(Boolean))];
+    log(`클리어런스 재고 매칭: ${clearance.length}개 품번`);
+  } else log('클리어런스 목록 수집 실패 — 이전 목록 유지');
   const autoPromo = {
     id: AUTO_PROMO_ID,
-    meta: { name: AUTO_PROMO_NAME, period: '', ended },
+    meta: { name: AUTO_PROMO_NAME, period: '', ended, clearance },
     items,
   };
   // 맨 뒤에 추가 — 관리자가 수동으로 만든 기획전이 같은 품번을 갖고 있으면 그쪽이 우선 적용됨
