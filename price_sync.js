@@ -227,6 +227,54 @@ async function getClearanceProductNos() {
   finally { await browser.close(); }
 }
 
+// ── 할인 표시 할 일 건수 (2026-12-17) — 재고조회 '오늘 할 일 → 할인 표시'와 같은 판정(app.js getPriceTagStatus·findPromoForCode 이식).
+//    DP(전시) 중이고 부산 재고가 있는 상품만, 지금 적용 할인율과 직원이 체크해 둔 할인율(__priceTags)을 비교해 신규·변경·종료를 센다. 품번은 싣지 않고 건수만.
+function _periodRange(period, nowKst) {
+  const m = (period || '').match(/(\d{1,2}[\/.]\d{1,2}).*?[~～\-–—].*?(\d{1,2}[\/.]\d{1,2})/);
+  if (!m) return null;
+  const yr = nowKst.getUTCFullYear();
+  const toDate = (t, end) => { const [mo, d] = t.replace('.', '/').split('/'); return Date.UTC(yr, parseInt(mo) - 1, parseInt(d), end ? 23 : 0, end ? 59 : 0, end ? 59 : 0, end ? 999 : 0); };
+  return { start: toDate(m[1], false), end: toDate(m[2], true) };
+}
+function computePriceTagCounts({ inv, promotions, display, overrides }) {
+  const nowKst = new Date(Date.now() + 9 * 3600e3), nowMs = nowKst.getTime();
+  const active = pr => { const r = _periodRange(pr.meta && pr.meta.period, nowKst); return !r || (nowMs >= r.start && nowMs <= r.end); };
+  const weeklyCat = (promotions.find(pr => pr.meta && pr.meta.weeklyCategory) || { meta: {} }).meta.weeklyCategory || null;
+  const storeOnly = pr => /오프라인|매장\s*(단독|전용|온리|only)/i.test(String((pr.meta && pr.meta.name) || '') + ' ' + String((pr.meta && pr.meta.period) || ''));
+  const priceFor = (code, rrp) => {
+    let best = null;
+    for (const pr of promotions) {
+      if (!active(pr)) continue;
+      const it = pr.items && pr.items[code]; if (!it) continue;
+      let price = null;
+      if (it.targetCat === weeklyCat && it.weeklyPrice && rrp > 0 && it.weeklyPrice < rrp) price = it.weeklyPrice;
+      else if (it.finalPrice && rrp > 0 && it.finalPrice < rrp) price = it.finalPrice;
+      else if (it.finalRate > 0 && rrp > 0) { const c = Math.round(rrp * (1 - it.finalRate) / 10) * 10; if (c < rrp) price = c; }
+      if (price === null) continue;
+      if (best === null || price < best) best = price;
+    }
+    return best;
+  };
+  const tags = (overrides && overrides.__priceTags && typeof overrides.__priceTags === 'object') ? overrides.__priceTags : {};
+  const byCode = new Map();
+  for (const r of inv.rows) {
+    const code = String(r['품번'] || '').trim(); if (!code) continue;
+    const o = byCode.get(code) || { rrp: Number(r['소비자가']) || 0, busan: 0 };
+    o.busan += Number(r['매장 (부산)']) || 0; byCode.set(code, o);
+  }
+  const counts = { new: 0, chg: 0, end: 0, done: 0 };
+  for (const [code, o] of byCode) {
+    if (!(o.busan > 0)) continue;
+    if (!display[code] || !Object.keys(display[code]).length) continue;
+    const price = priceFor(code, o.rrp);
+    const rate = (price && o.rrp > 0) ? Math.round((1 - price / o.rrp) * 100) : 0;
+    const tag = tags[code], prev = tag ? (Number(tag.rate) || 0) : 0;
+    if (rate > 0) { if (!tag || prev <= 0) counts.new++; else if (prev !== rate) counts.chg++; else counts.done++; }
+    else if (prev > 0) counts.end++;
+  }
+  return counts;
+}
+
 // 앱(재고조회) 상단 경고 배너·허브 헬스체크가 읽는 실행 상태 — 마지막 성공 시각을 유지한다
 async function writeStatus(ok, message, count) {
   try {
@@ -358,6 +406,16 @@ async function main() {
     `price_sync: 공홈 가격 자동반영 (${matched}개, ${new Date().toISOString()})`);
 
   log(`완료! ${matched}개 품번 자동 할인가 반영됨`);
+
+  // 할인 표시 할 일 건수를 같은 채널에 한 줄로 알린다 (실패해도 동기화 결과에는 영향 없음)
+  try {
+    const { data: display } = await loadJsonFile('display_items.json');
+    const { data: overrides } = await loadJsonFile('stock_overrides.json');
+    const tc = computePriceTagCounts({ inv, promotions: nextPromotions, display: display || {}, overrides: overrides || {} });
+    const todo = tc.new + tc.chg + tc.end;
+    log(`할인 표시: 할 일 ${todo} (신규 ${tc.new} · 변경 ${tc.chg} · 종료 ${tc.end}), 완료 ${tc.done}`);
+    if (todo > 0) await broadcast(`🏷️ <b>할인 표시 할 일 ${todo}건</b>\n신규 ${tc.new} · 변경 ${tc.chg} · 종료(떼기) ${tc.end}\n재고조회 → 오늘 할 일 → 할인 표시에서 확인하세요.`);
+  } catch (e) { log('할인 표시 건수 계산 실패(무시): ' + e.message); }
   await writeStatus(true, `${matched}개 반영`, matched);
 }
 
