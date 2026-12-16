@@ -1613,6 +1613,7 @@ function _refreshDpFilterCounts(){
     const noBarcodeBtn = $('button.chip[data-nobarcode]');
     if(noBarcodeBtn){
         const n = PRODUCTS.filter(_bcMissing).length;
+        if(window._paintBcList) window._paintBcList();
         noBarcodeBtn.innerHTML = `${_ico('barcode')}바코드누락${n > 0 ? ` <span class=\"ml-0.5 bg-amber-400 text-white rounded-full px-1.5 text-[10px]\">${n}</span>` : ''}`;
     }
 
@@ -1774,10 +1775,55 @@ const PTAG_KINDS = {
 function _priceTags(){ return (STOCK_OVERRIDES && STOCK_OVERRIDES.__priceTags && typeof STOCK_OVERRIDES.__priceTags === 'object') ? STOCK_OVERRIDES.__priceTags : {}; }
 function _curPromoRate(p){ return (p.currentPromoPrice && !p.promoIsPreview && p.소비자가 > 0) ? Math.round((1 - p.currentPromoPrice / p.소비자가) * 100) : 0; }
 // 반환: { kind:'new'|'chg'|'end'|'done', rate, prevRate, tag } 또는 null (DP 아님·할인도 표시도 없음)
-// 바코드 누락 판정 (2026-12-16): 일부 사이즈만 바코드가 빠진 상품이 '진짜 누락'.
-// 어느 사이즈에도 바코드가 없는 상품(상품권·케일 이전 상품 등 POS에 등록하지 않는 것)은 누락이 아니라서 항상 뺀다.
-function _bcNone(p){ return !!p && p.noBarcodeBusan && !(p.sizes || []).some(s => s.barcode); }
-function _bcMissing(p){ return !!p && p.noBarcodeBusan && !_bcNone(p); }
+// 바코드 누락 판정 (2026-12-16): 부산 재고가 있는 사이즈 중 바코드가 빠진 게 있으면 누락.
+// 바코드가 필요 없는 상품(상품권, 케일 이전 상품 등)은 카드의 '바코드 불필요' 버튼으로 직접 뺀다 — 같은 케일 안에서도 있는 것/없는 것이 섞여 있어 자동 판단은 하지 않는다.
+// 저장: STOCK_OVERRIDES.__bcSkip = { 품번: { at, by } }
+function _bcSkipMap(){ return (STOCK_OVERRIDES && STOCK_OVERRIDES.__bcSkip && typeof STOCK_OVERRIDES.__bcSkip === 'object') ? STOCK_OVERRIDES.__bcSkip : {}; }
+function _bcSkipped(code){ return !!_bcSkipMap()[code]; }
+function _bcMissing(p){ return !!p && p.noBarcodeBusan && !_bcSkipped(p.품번); }
+async function _bcSkipSave(code, on){
+    const p = PRODUCTS.find(x => x.품번 === code);
+    if(!checkPat()) return false;
+    const d = new Date(), pad = v => String(v).padStart(2, '0');
+    const at = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+    const by = checkAdminSession() ? 'ADMIN' : '직원';
+    try {
+        STOCK_OVERRIDES = await ghSaveJson(STOCK_OVERRIDES_PATH, cur => {
+            const o = (cur && typeof cur === 'object') ? cur : {};
+            const M = (o.__bcSkip && typeof o.__bcSkip === 'object') ? o.__bcSkip : {};
+            if(on) M[code] = { at, by }; else delete M[code];
+            o.__bcSkip = M; return o;
+        }, 'barcode skip: ' + code + (on ? ' 제외' : ' 다시 포함'));
+        try { const c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || '{}'); c.stockOverrides = STOCK_OVERRIDES; c._timestamp = Date.now(); sessionStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch(e) {}
+        showToast(on ? `${p ? p.품명 : code} — 바코드누락에서 뺐어요` : `${p ? p.품명 : code} — 다시 바코드누락에 포함`);
+        _refreshDpFilterCounts(); render();
+        return true;
+    } catch(err){ showToast('저장 실패: ' + (err && err.message || err), null, 'error'); return false; }
+}
+window._bcSkipOne = (code) => _bcSkipSave(code, true);
+window._openBcSkipList = () => {
+    document.getElementById('bcSkipListModal')?.remove();
+    const codes = Object.keys(_bcSkipMap());
+    const rows = codes.map(c => { const p = _productByCode(c); return `<li class="flex items-center gap-2 py-2 border-b border-[color:var(--line)]">
+      <div class="min-w-0 flex-1"><div class="font-black text-sm truncate">${escapeHtml(p ? p.품명 : c)}</div><div class="text-xs text-[color:var(--muted)] font-bold">${escapeHtml(c)}${p ? ' · 부산 ' + p.busanTotal : ''}</div></div>
+      <button class="chip font-black !text-red-600" data-bc-undo="${escapeHtml(c)}">다시 포함</button></li>`; }).join('');
+    const modal = document.createElement('div');
+    modal.id = 'bcSkipListModal';
+    modal.className = 'fixed inset-0 z-[10001] flex items-center justify-center p-4 bg-black/30';
+    modal.innerHTML = `<div class="card w-full max-w-md max-h-[80vh] flex flex-col p-4 gap-2" role="dialog" aria-labelledby="bcSkipListTitle">
+      <div class="flex items-center justify-between"><h3 id="bcSkipListTitle" class="font-black">바코드 불필요 목록 (${codes.length})</h3><button class="p-1.5 font-black" data-bc-close aria-label="닫기">✕</button></div>
+      <p class="text-xs font-bold text-[color:var(--muted)]">상품권처럼 바코드가 필요 없어 바코드누락에서 뺀 상품입니다. 잘못 뺐으면 '다시 포함'을 누르세요.</p>
+      ${codes.length ? `<ul class="overflow-y-auto">${rows}</ul>` : '<p class="text-sm font-bold py-6 text-center text-[color:var(--muted)]">뺀 상품이 없습니다</p>'}
+    </div>`;
+    modal.addEventListener('click', async (e) => {
+        const t = e.target.closest('[data-bc-close],[data-bc-undo]');
+        if(e.target === modal || (t && t.hasAttribute('data-bc-close'))) { modal.remove(); return; }
+        if(!t) return;
+        t.disabled = true;
+        if(await _bcSkipSave(t.dataset.bcUndo, false)){ modal.remove(); window._openBcSkipList(); } else t.disabled = false;
+    });
+    document.body.appendChild(modal);
+};
 function getPriceTagStatus(p){
     if(!p || !p.품번 || !getDPSizes(p.품번).length) return null;
     if(!(p.sizes || []).some(s => s.busan > 0)) return null;   // 부산 재고가 하나도 없으면 매장에 붙일 물건이 없다(DP 기록만 남은 경우)
@@ -4656,6 +4702,7 @@ function card(p){
   const ptagBadge = _pt ? (() => { const k = PTAG_KINDS[_pt.kind];
       const t = _pt.kind === 'new' ? `신규 ${_pt.rate}%` : _pt.kind === 'chg' ? `변경 ${_pt.prevRate}→${_pt.rate}%` : _pt.kind === 'end' ? `종료 → 떼기 (${_pt.prevRate}%)` : `표시 완료 ${_pt.rate}%`;
       return `<span class="px-2 py-0.5 rounded-lg font-black text-[10px]" style="background:${k.bg};color:${k.color};border:1px solid ${k.bd}">${t}</span>`; })() : "";
+  const _bcBtnHtml = (getFilters().noBarcode && _bcMissing(p)) ? `<button type="button" onclick="event.stopPropagation(); window._bcSkipOne('${escapeHtml(p.품번)}')" class="w-full mt-1.5 py-1.5 rounded-lg text-xs font-black" style="background:#fffbeb;color:#92400e;border:1px solid #fcd34d" title="상품권·바코드가 필요 없는 상품이면 눌러서 바코드누락 목록에서 뺍니다">바코드 불필요 — 목록에서 빼기</button>` : '';
   const _ptagBtnHtml = !_pt ? '' : (_pt.kind === 'done'
       ? `<div class="text-[10px] font-bold text-gray-400 mt-1">표시 완료 · ${escapeHtml(_pt.tag && _pt.tag.at || '')} ${escapeHtml(_pt.tag && _pt.tag.by || '')}</div>`
       : `<button type="button" onclick="event.stopPropagation(); window._ptagCheck('${escapeHtml(p.품번)}')" class="w-full mt-1.5 py-1.5 rounded-lg text-xs font-black" style="background:${PTAG_KINDS[_pt.kind].bg};color:${PTAG_KINDS[_pt.kind].color};border:1px solid ${PTAG_KINDS[_pt.kind].bd}">□ ${PTAG_KINDS[_pt.kind].act}</button>`);
@@ -4731,6 +4778,7 @@ function card(p){
         </div>
     </div>
     ${_ptagBtnHtml}
+    ${_bcBtnHtml}
     <div class="flex items-end justify-between gap-2 border-t border-gray-100 pt-2 mt-auto shrink-0">
         <div class="min-w-0 text-[11px] font-bold text-gray-500 leading-snug">
             <div>부산 <b class="text-blue-600">${p.busanTotal}</b> · 신사 ${p.sinsaTotal} · 물류 ${p.centerTotal}</div>
@@ -8369,6 +8417,14 @@ window.addEventListener('DOMContentLoaded', () => {
             else noBarcodeBtn.classList.remove('ring-2','ring-amber-400');
             visibleCount=60; render();
         });
+        const bcListBtn = document.createElement("button");
+        bcListBtn.id = "bcSkipListBtn";
+        bcListBtn.className = "chip !bg-white !text-amber-700 !border-amber-300 font-bold";
+        bcListBtn.title = "바코드가 필요 없어서 바코드누락에서 뺀 상품 — 잘못 뺀 것은 여기서 되돌립니다";
+        bcListBtn.addEventListener("click", () => window._openBcSkipList());
+        _checkRow.appendChild(bcListBtn);
+        window._paintBcList = () => { const n = Object.keys(_bcSkipMap()).length; bcListBtn.innerHTML = '바코드 불필요 목록' + (n ? ` <span class="opacity-70 text-[10px]">${n}</span>` : ''); };
+        window._paintBcList();
     }
     // ── 재고보정 필터 칩 (보기는 전체, 편집은 ADMIN) ─────────────────────
     if(dpFilterRow && !$('button.chip[data-override]')) {
