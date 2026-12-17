@@ -736,7 +736,7 @@ const _TOGGLE_CHIPS = [
 ];
 // 되돌리기용 스냅샷 — 필터가 읽는 모든 조건을 그대로 저장하고, 검색창은 입력한 그대로, 정렬도 함께
 function getCurrentFilterState() {
-    return { ...getFilters(), q: $("#q").value, sort: $("#sortSel")?.value || "default", promoOnly: window.tempPromoFilter === true };
+    return { ...getFilters(), q: $("#q").value, sort: ((s) => s && s.value === '__auto' ? (s.dataset.autoPrev || 'default') : (s?.value || 'default'))($("#sortSel")), promoOnly: window.tempPromoFilter === true };
 }
 
 function saveHistoryState() {
@@ -1824,6 +1824,8 @@ window._openBcSkipList = () => {
     });
     document.body.appendChild(modal);
 };
+// 할인 표시 대상 = DP 중이고 부산 재고가 있는 상품
+function _ptagInScope(p){ return !!(p && p.품번 && getDPSizes(p.품번).length && (p.sizes || []).some(s => s.busan > 0)); }
 function getPriceTagStatus(p){
     if(!p || !p.품번 || !getDPSizes(p.품번).length) return null;
     if(!(p.sizes || []).some(s => s.busan > 0)) return null;   // 부산 재고가 하나도 없으면 매장에 붙일 물건이 없다(DP 기록만 남은 경우)
@@ -2590,7 +2592,7 @@ function rebuildIndex(){
 
       const createSel = (id, label, optionsHtml) => {
           return `<select id="${id}" class="ipt text-xs font-bold bg-white border-gray-200 rounded-lg px-2 py-1 outline-none">
-                     <option value="ALL">📏 ${label}</option>${optionsHtml}
+                     <option value="ALL">${label}</option>${optionsHtml}
                   </select>`;
       };
 
@@ -2628,7 +2630,7 @@ function rebuildIndex(){
   _ensureSpecFilterRow();
 
   if($("#sortSel") && !$("#sortSel").querySelector('option[value="salesDesc"]')) {
-      const opt = document.createElement("option"); opt.value = "salesDesc"; opt.innerHTML = "🔥 전체 판매량순";
+      const opt = document.createElement("option"); opt.value = "salesDesc"; opt.innerHTML = "전체 판매량순";
       $("#sortSel").appendChild(opt);
   }
 
@@ -2648,8 +2650,8 @@ function rebuildIndex(){
           const _isPromoActive = window.tempPromoFilter === true;
           const _showSel = _isPromoActive ? '' : 'hidden';
           promoWrap.innerHTML = `
-              <select id="promoTypeSel" class="ipt text-sm font-bold bg-white border-purple-200 text-purple-700 rounded-lg px-3 py-1.5 ${_showSel} shrink-0 outline-none"><option value="ALL">기획전 전체보기</option><option value="weekly">🔥 위클리특가만</option><option value="general">🎟️ 쿠폰사용가능만</option><option value="PREVIEW">📅 시작 전 미리보기</option></select>
-              <select id="promoRateSel" class="ipt text-sm font-bold bg-white border-purple-200 text-purple-700 rounded-lg px-3 py-1.5 ${_showSel} shrink-0 outline-none"><option value="0">할인율 전체</option><option value="10">🔥 10% 할인</option><option value="20">🔥 20% 할인</option><option value="30">🔥 30% 할인</option></select>
+              <select id="promoTypeSel" class="ipt text-sm font-bold bg-white border-purple-200 text-purple-700 rounded-lg px-3 py-1.5 ${_showSel} shrink-0 outline-none"><option value="ALL">기획전 전체보기</option><option value="weekly">위클리특가만</option><option value="general">쿠폰사용가능만</option><option value="PREVIEW">시작 전 미리보기</option></select>
+              <select id="promoRateSel" class="ipt text-sm font-bold bg-white border-purple-200 text-purple-700 rounded-lg px-3 py-1.5 ${_showSel} shrink-0 outline-none"><option value="0">할인율 전체</option><option value="10">10% 할인</option><option value="20">20% 할인</option><option value="30">30% 할인</option></select>
           `;
           const _ptSel = $("#promoTypeSel"), _prSel = $("#promoRateSel");
           if(_ptSel) _ptSel.onchange = () => { const _wasPreview = window.promoPreviewMode; window.promoPreviewMode = (_ptSel.value === 'PREVIEW'); if(window.promoPreviewMode !== _wasPreview) reapplyPromoData(); saveHistoryState(); visibleCount=60; render(); };
@@ -3741,7 +3743,7 @@ return items.sort((a, b) => b.dashSales - a.dashSales);
                             <optgroup label="빠른 기간">
                                 <option value="1">어제/오늘</option><option value="7" selected>최근 7일</option><option value="30">최근 1개월</option>
                                 <option value="90">최근 3개월</option><option value="180">최근 6개월</option><option value="ALL">전체 누적</option>
-                                <option value="CUSTOM_INPUT">📅 직접 지정</option>
+                                <option value="CUSTOM_INPUT">직접 지정</option>
                             </optgroup>
                             ${generateDateOptions()}
                         </select>
@@ -4554,8 +4556,8 @@ function card(p){
   // 판매 속도 뱃지
   const _cardSales = getSalesSummary(p.품번);
   let salesSpeedBadge = "";
-  if(_cardSales.d7 >= 3)      salesSpeedBadge = `<span class="bg-red-50 text-red-500 border border-red-200 px-2 py-0.5 rounded-lg font-black text-[10px]">🔥 7일 ${_cardSales.d7}개</span>`;
-  else if(_cardSales.d7 >= 1) salesSpeedBadge = `<span class="bg-blue-50 text-blue-500 border border-blue-100 px-2 py-0.5 rounded-lg font-black text-[10px]">📈 7일 ${_cardSales.d7}개</span>`;
+  if(_cardSales.speed === 'hot')      salesSpeedBadge = `<span class="bg-red-50 text-red-500 border border-red-200 px-2 py-0.5 rounded-lg font-black text-[10px]">🔥 7일 ${_cardSales.d7}개</span>`;
+  else if(_cardSales.speed === 'normal') salesSpeedBadge = `<span class="bg-blue-50 text-blue-500 border border-blue-100 px-2 py-0.5 rounded-lg font-black text-[10px]">📈 7일 ${_cardSales.d7}개</span>`;
 
   // RT 추천 뱃지: 등급(긴급·보충·구색·신상·인기·참고)과 첫 사이즈 — '참고'는 RT 필터를 켰을 때만 (카드가 어지럽지 않게)
   let rtChanceBadge = "";
@@ -4738,6 +4740,7 @@ function card(p){
     if(_pills || _needPill) locHtml = `<div class="flex flex-wrap gap-1 mb-1.5">${_pills}${_needPill}</div>`;
   }
 
+  el.style.opacity = (_pt && _pt.kind === 'done' && getFilters().priceTag && (window._ptagKind || 'TODO') === 'CHG') ? '.55' : '';
   el.innerHTML = `
     <div class="flex flex-col flex-1">
         ${_badgesHtml ? `<div class="flex flex-wrap gap-1 text-[10px] font-bold text-gray-500 mb-1.5 items-center">${_badgesHtml}</div>` : ''}
@@ -4813,7 +4816,7 @@ function _ensureSpecFilterRow() {
     const sortSel = $("#sortSel");
     if (!sortSel) return;
     if (!sortSel.querySelector('option[value="weightAsc"]')) {
-        [["weightAsc","⚖️ 가벼운 순"],["weightDesc","⚖️ 무거운 순"],["dropAsc","↕️ 드롭 낮은 순"],["dropDesc","↕️ 드롭 높은 순"]].forEach(([v, t]) => {
+        [["weightAsc","가벼운 순"],["weightDesc","무거운 순"],["dropAsc","드롭 낮은 순"],["dropDesc","드롭 높은 순"]].forEach(([v, t]) => {
             const o = document.createElement("option"); o.value = v; o.textContent = t; sortSel.appendChild(o);
         });
     }
@@ -4824,10 +4827,10 @@ function _ensureSpecFilterRow() {
     specRow.innerHTML =
         `<span class="text-[10px] font-bold text-[color:var(--muted)] w-10 shrink-0">스펙</span>` +
         `<select id="weightSel" class="${cls}">` +
-          `<option value="ALL">⚖️ 무게</option><option value="-230">~229g</option><option value="230-260">230~259g</option><option value="260-290">260~289g</option><option value="290-">290g~</option>` +
+          `<option value="ALL">무게</option><option value="-230">~229g</option><option value="230-260">230~259g</option><option value="260-290">260~289g</option><option value="290-">290g~</option>` +
         `</select>` +
         `<select id="dropSel" class="${cls}">` +
-          `<option value="ALL">↕️ 드롭</option><option value="-4">~3mm</option><option value="4-8">4~7mm</option><option value="8-">8mm~</option>` +
+          `<option value="ALL">드롭</option><option value="-4">~3mm</option><option value="4-8">4~7mm</option><option value="8-">8mm~</option>` +
         `</select>` +
         `<span class="text-[10px] font-bold text-gray-500 shrink-0">출처 확인된 가이드 기준</span>`;
     const slot = $("#fpSizeSlot") || $("#filterDetails");
@@ -4885,9 +4888,9 @@ function renderSalesSummaryPanel(filteredList) {  // filteredList는 미사용 (
     const cat = p.카테고리;
     if (!grouped[cat]) return;
     const s = getSalesSummary(p.품번);
-    if (s.d7 >= 3) grouped[cat].hot.push({ p, d7: s.d7 });
-    else if (s.d7 >= 1) grouped[cat].normal.push({ p, d7: s.d7 });
-    else if (s.all > 0) grouped[cat].slow.push({ p, d7: s.d7 });
+    if (s.speed === 'hot') grouped[cat].hot.push({ p, d7: s.d7 });
+    else if (s.speed === 'normal') grouped[cat].normal.push({ p, d7: s.d7 });
+    else if (s.speed === 'slow') grouped[cat].slow.push({ p, d7: s.d7 });
   });
 
   // hot 내림차순 정렬
@@ -4985,10 +4988,22 @@ function _setFoldOpen(panelId, btnId, open){
   if(!panel) return;
   panel.classList.toggle('hidden', !open);
   panel.classList.toggle('flex', open);
-  if(btn){ btn.setAttribute('aria-expanded', String(open)); btn.dataset.active = open ? "1" : "0"; }
+  if(btn){ btn.setAttribute('aria-expanded', String(open)); btn.dataset.open = open ? "1" : "0"; }
+}
+// 할 일·더보기·점검은 한 번에 하나만 펼친다 — 셋이 같이 열려 폰 첫 화면이 필터로 꽉 찼음 (2026-12-17)
+function _closeOtherFolds(keep){
+  if(keep !== 'todo' && window._todoOpen){ window._todoOpen = false; $("#todoPanel")?.classList.add('hidden'); _paintTodoBtn(); }
+  if(keep !== 'filter' && !$("#filterPanel")?.classList.contains('hidden')){ _setFoldOpen("filterPanel", "filterPanelBtn", false); try { localStorage.setItem('_rcm_filterPanelOpen', '0'); } catch(e) {} }
+  if(keep !== 'admin' && $("#adminBoard") && !$("#adminBoard").classList.contains('hidden')) _setFoldOpen("adminBoard", "adminBoardBtn", false);
+}
+function _paintTodoBtn(){
+  const b = $("#todoBtn"); if(!b) return;
+  b.setAttribute('aria-expanded', window._todoOpen ? 'true' : 'false'); b.dataset.open = window._todoOpen ? '1' : '0';
+  const ar = $("#todoBtnArrow"); if(ar) ar.textContent = window._todoOpen ? '▴' : '▾';
 }
 window._toggleFilterPanel = () => {
   const open = $("#filterPanel")?.classList.contains('hidden');
+  if(open) _closeOtherFolds('filter');
   _setFoldOpen("filterPanel", "filterPanelBtn", open);
   renderActiveFilterBar();
   try { localStorage.setItem('_rcm_filterPanelOpen', open ? '1' : '0'); } catch(e) {}
@@ -5006,7 +5021,9 @@ window._onSalesSpeedSel = (v) => {
   if(target && target.dataset.active !== "1") target.click();
 };
 window._toggleAdminBoard = () => {
-  _setFoldOpen("adminBoard", "adminBoardBtn", $("#adminBoard")?.classList.contains('hidden'));
+  const open = $("#adminBoard")?.classList.contains('hidden');
+  if(open) _closeOtherFolds('admin');
+  _setFoldOpen("adminBoard", "adminBoardBtn", open);
   renderActiveFilterBar();
 };
 // 더보기 패널이 접혀 있어도 그 안에 켜진 조건이 몇 개인지 버튼에 표시
@@ -5310,7 +5327,10 @@ function render(){
     if(f.rtChance){ const _n = getRTNeed(p); if(_n.score <= 0) return false; if(f.rtGrade && f.rtGrade !== 'ALL' && !_n.items.some(x => x.grade === f.rtGrade)) return false; }
     if(f.hangerRec && !(_onHanger(p.품번) || getHangerRec(p).score > 0)) return false;
     if(f.newArrival && !_arrivalInfo(p)) return false;
-    if(f.priceTag){ const _t = getPriceTagStatus(p); if(!_t) return false; const k = f.ptagKind || 'TODO'; if(k === 'TODO' ? _t.kind === 'done' : (k !== 'ALL' && _t.kind !== k)) return false; }
+    if(f.priceTag){ const k = f.ptagKind || 'TODO';
+      // 'CHG' = 공홈 3일 변동: 할인 표시 대상 중 최근 3일 공홈 가격이 바뀐 상품(완료한 것 포함) — 예전 '가격변동' 칩을 여기로 합침 (12/17)
+      if(k === 'CHG'){ if(!_ptagInScope(p) || !_priceChgInfo(p)) return false; }
+      else { const _t = getPriceTagStatus(p); if(!_t) return false; if(k === 'TODO' ? _t.kind === 'done' : (k !== 'ALL' && _t.kind !== k)) return false; } }
     if(f.returnRec){ const _r = getReturnRec(p); if(!_r.total) return false; if(f.retTier && f.retTier !== 'ALL' && !_r.items.some(x => String(x.tier) === String(f.retTier))) return false; }
     if(f.priceChg){ const _c = _priceChgInfo(p); if(!_c) return false; if(f.pchgKind && f.pchgKind !== 'ALL' && _c.kind !== f.pchgKind) return false; }   // 행거에 걸린 것 + 추천 후보   // 사이즈 단위로 결품/소진임박이면서 가져올 재고가 있는 것만
     
@@ -5402,12 +5422,13 @@ function render(){
       if(!f.returnRec){ row.classList.add('hidden'); row.innerHTML = ''; }
       else {
         const base = (f.retTier && f.retTier !== 'ALL') ? PRODUCTS.filter(p => _matchAll(p, { ...f, retTier: 'ALL' })) : filteredList;
-        const cnt = { ALL: 0, 1: 0, 2: 0, 3: 0 };
-        base.forEach(p => { getReturnRec(p).items.forEach(x => { cnt[x.tier] += x.qty; cnt.ALL += x.qty; }); });
+        const cnt = { ALL: 0, 1: 0, 2: 0, 3: 0 }, cntP = { ALL: 0, 1: 0, 2: 0, 3: 0 };
+        base.forEach(p => { const its = getReturnRec(p).items; if(its.length) cntP.ALL++; new Set(its.map(x => x.tier)).forEach(t => cntP[t]++); its.forEach(x => { cnt[x.tier] += x.qty; cnt.ALL += x.qty; }); });
+        const _infoBtn = (t) => `<button type="button" class="chip" style="padding:.2rem .45rem" title="${escapeHtml(t)}" aria-label="설명 보기" onclick="showToast(this.title)">${_ico('info')}</button>`;
         const cur = String(f.retTier || 'ALL');
-        const chip = (k, label, color) => `<button type="button" class="chip" data-active="${cur === String(k) ? 1 : 0}" onclick="window._setRetTier('${k}')" style="${cur === String(k) && color ? 'background:' + color + ';border-color:' + color + ';color:#fff' : ''}">${label} <b>${cnt[k]}개</b></button>`;
+        const chip = (k, label, color) => `<button type="button" class="chip" data-active="${cur === String(k) ? 1 : 0}" onclick="window._setRetTier('${k}')" style="${cur === String(k) && color ? 'background:' + color + ';border-color:' + color + ';color:#fff' : ''}">${label} <b>${cntP[k]}</b><span style="opacity:.7"> · ${cnt[k]}개</span></button>`;
         row.innerHTML = `<span class="text-[10px] font-bold text-[color:var(--muted)] w-10 shrink-0">반납</span>` + chip('ALL', '전체', '') + [1, 2, 3].map(k => chip(k, RETURN_TIERS[k].label + ' · ' + RETURN_TIERS[k].why, RETURN_TIERS[k].color)).join('')
-          + `<span class="text-[10px] text-[color:var(--muted)]">사이즈마다 1개(전시 중 2개) 남김 · 최근 입고·들여온 것·매장 단독·행거 제외 · 상세의 '부산→물류'로 담기</span>`;
+          + _infoBtn("숫자 = 상품 수 · 반납할 낱개 수량 / 사이즈마다 1개(전시 중 2개) 남김 · 최근 입고·들여온 것·매장 단독·행거 제외 · 상세의 '부산→물류'로 담기");
         row.classList.remove('hidden');
       }
     }
@@ -5420,10 +5441,13 @@ function render(){
         const base = PRODUCTS.filter(p => _matchAll(p, { ...f, ptagKind: 'ALL' }));
         const cnt = { TODO: 0, new: 0, chg: 0, end: 0, done: 0 };
         base.forEach(p => { const t = getPriceTagStatus(p); if(!t) return; cnt[t.kind]++; if(t.kind !== 'done') cnt.TODO++; });
+        cnt.CHG = PRODUCTS.filter(p => _matchAll(p, { ...f, ptagKind: 'CHG' })).length;
+        const _infoBtn = (t) => `<button type="button" class="chip" style="padding:.2rem .45rem" title="${escapeHtml(t)}" aria-label="설명 보기" onclick="showToast(this.title)">${_ico('info')}</button>`;
         const cur = f.ptagKind || 'TODO';
         const chip = (k, label, color) => `<button type="button" class="chip" data-active="${cur === k ? 1 : 0}" onclick="window._setPtagKind('${k}')" style="${cur === k && color ? 'background:' + color + ';border-color:' + color + ';color:#fff' : ''}">${label} <b>${cnt[k]}</b></button>`;
-        row.innerHTML = `<span class="text-[10px] font-bold text-[color:var(--muted)] w-10 shrink-0">할인표시</span>` + chip('TODO', '할 일', '#A32D2D') + chip('new', '신규', '#A32D2D') + chip('chg', '변경', '#854F0B') + chip('end', '종료', '#5F5E5A') + chip('done', '완료', '#3B6D11')
-          + `<span class="text-[10px] text-[color:var(--muted)]">DP 중인 상품만 · 할인율이 바뀌면 체크가 저절로 풀려요</span>`
+        row.innerHTML = `<span class="text-[10px] font-bold text-[color:var(--muted)] shrink-0" style="padding-right:4px">할인 표시</span>` + chip('TODO', '할 일', '#A32D2D') + chip('new', '신규', '#A32D2D') + chip('chg', '변경', '#854F0B') + chip('end', '종료', '#5F5E5A') + chip('done', '완료', '#3B6D11')
+          + `<span aria-hidden="true" style="width:1px;align-self:stretch;background:var(--line);margin:0 4px"></span>` + chip('CHG', '공홈 3일 변동', '#374151')
+          + _infoBtn('DP 중이고 부산 재고 있는 할인 상품만 · 할인율이 바뀌면 체크가 저절로 풀려요 · 공홈 3일 변동 = 최근 ' + PRICE_CHG_DAYS + '일 공홈 가격이 바뀐 진열 상품(이미 표시한 것 포함)')
           + (checkAdminSession() && cnt.TODO > 0 ? `<button type="button" class="chip" onclick="window._ptagMarkAll()" title="처음 시작할 때 — 지금 매장 표시가 다 맞다면 할 일 전부를 완료로 기준 잡기">지금 상태로 ${cnt.TODO}개 한 번에 완료</button>` : '');
         row.classList.remove('hidden');
       }
@@ -5434,7 +5458,9 @@ function render(){
     const panel = $("#todoPanel");
     if(panel){
       const anyOn = !!(f.priceTag || f.returnRec || f.rtChance || f.priceChg || f.newArrival || f.hangerRec);
-      if(anyOn) window._todoOpen = true;
+      // 할 일이 새로 켜질 때만 펼친다 — 예전엔 켜져 있는 동안 그릴 때마다 다시 열려서 접을 수가 없었음 (12/17)
+      if(anyOn && !window._todoWasOn){ window._todoOpen = true; _closeOtherFolds('todo'); }
+      window._todoWasOn = anyOn;
       // 칩을 누르면 같은 줄의 다른 칩(재고있음·오늘 판매 등)이 꺼지므로, 개수도 그 상태로 센다 — 누르기 전 숫자 = 누른 뒤 목록 수
       const base = { ...f, priceTag: false, returnRec: false, rtChance: false, priceChg: false, newArrival: false, hangerRec: false,
                      stock: false, salesSpeed: 'ALL', busanOnly: false, sinsaOnly: false, centerOnly: false, todaySoldOnly: false };
@@ -5450,10 +5476,12 @@ function render(){
       }
       document.querySelectorAll('#todoPanel .todo-cnt').forEach(el => { const v = cnt[el.dataset.cnt]; el.textContent = v ? String(v) : ''; });
       panel.classList.toggle('hidden', !window._todoOpen);
-      const btn = $("#todoBtn"); if(btn){ btn.setAttribute('aria-expanded', window._todoOpen ? 'true' : 'false'); btn.dataset.active = anyOn ? '1' : '0'; }
+      const btn = $("#todoBtn"); if(btn) btn.dataset.active = anyOn ? '1' : '0';
       const lab = $("#todoBtnLabel");
-      if(lab){ const on = [...document.querySelectorAll('#todoPanel button.chip')].find(x => x.dataset.active === '1'); lab.textContent = on ? '오늘 할 일 · ' + on.textContent.replace(/\s*\d+\s*$/, '').trim() : '오늘 할 일'; }
-      const bc = $("#todoBtnCount"); if(bc){ const n = cnt.ptag; bc.textContent = n ? String(n) : ''; bc.classList.toggle('hidden', !n); bc.title = '할인 표시 할 일 ' + n + '개'; }
+      // 라벨은 고정 — 예전엔 고른 칩 이름이 붙어 "오늘 할 일·가격변동 1"의 1이 가격변동 건수처럼 읽혔다(실제는 할인 표시 건수). 고른 칩은 접으면 '적용된 필터'에 보인다 (12/17)
+      if(lab) lab.textContent = '오늘 할 일';
+      _paintTodoBtn();
+      const bc = $("#todoBtnCount"); if(bc){ const n = cnt.ptag; bc.textContent = n ? '할인 표시 ' + n : ''; bc.classList.toggle('hidden', !n); bc.title = '할인 표시 할 일 ' + n + '개'; }
     }
   }
   window._rtFilterOn = !!f.rtChance;
@@ -5468,8 +5496,9 @@ function render(){
         const cur = f.rtGrade || 'ALL';
         const chip = (g, label, color) => `<button type="button" class="chip" data-active="${cur === g ? 1 : 0}" onclick="window._setRtGrade('${g}')" style="${cur === g && color ? 'background:' + color + ';border-color:' + color + ';color:#fff' : ''}">${label} <b>${cnt[g]}</b></button>`;
         const _anc = _otherSalesAnchor();
+        const _infoBtn = (t) => `<button type="button" class="chip" style="padding:.2rem .45rem" title="${escapeHtml(t)}" aria-label="설명 보기" onclick="showToast(this.title)">${_ico('info')}</button>`;
         row.innerHTML = `<span class="text-[10px] font-bold text-[color:var(--muted)] w-10 shrink-0">RT 등급</span>` + chip('ALL', '전체', '') + RT_GRADE_ORDER.map(g => chip(g, RT_GRADES[g].label, RT_GRADES[g].color)).join('')
-          + `<span class="text-[10px] text-[color:var(--muted)]">요청 14일·반납 30일 안 사이즈는 뺌${_anc ? ' · 신사·온라인 판매 ~' + (_anc.getMonth() + 1) + '/' + _anc.getDate() + ' 기준' : ''}</span>`;
+          + _infoBtn('요청 14일·반납 30일 안 사이즈는 뺌' + (_anc ? ' · 신사·온라인 판매 ~' + (_anc.getMonth() + 1) + '/' + _anc.getDate() + ' 기준' : ''));
         row.classList.remove('hidden');
       }
     }
@@ -5480,7 +5509,19 @@ function render(){
   _refreshDpFilterCounts();
 
   // RT추천 필터 활성 시 30일 판매량 내림차순 자동 정렬
-  const sortMode = f.todaySoldOnly ? "todayDesc" : f.rtChance ? "rtDesc" : f.hangerRec ? "hangerDesc" : f.newArrival ? "newDesc" : f.priceChg ? "pchgDesc" : f.returnRec ? "retDesc" : f.priceTag ? "ptagDesc" : $("#sortSel").value;
+  const _ss = $("#sortSel");
+  if(_ss && _ss.value === '__auto') _ss.value = _ss.dataset.autoPrev || 'default';
+  const sortMode = f.todaySoldOnly ? "todayDesc" : f.rtChance ? "rtDesc" : f.hangerRec ? "hangerDesc" : f.newArrival ? "newDesc" : f.priceChg ? "pchgDesc" : f.returnRec ? "retDesc" : f.priceTag ? (f.ptagKind === 'CHG' ? "pchgDesc" : "ptagDesc") : (_ss ? _ss.value : 'default');
+  // 할 일·오늘 판매 목록은 정렬이 자동으로 바뀐다 — 선택상자에도 그대로 보여 준다(예전엔 '기본 정렬'로 남아 헷갈렸음, 12/17)
+  if(_ss){
+    const _AUTO = { todayDesc: '오늘 판매 많은 순', rtDesc: 'RT 급한 순', hangerDesc: '행거 추천순', newDesc: '최근 입고순', pchgDesc: '최근 변동순', retDesc: '반납 우선순', ptagDesc: '할 일 먼저' };
+    let _ao = _ss.querySelector('option[value="__auto"]');
+    if(_AUTO[sortMode] && sortMode !== _ss.value){
+      if(!_ao){ _ao = document.createElement('option'); _ao.value = '__auto'; _ss.appendChild(_ao); }
+      _ao.textContent = '자동: ' + _AUTO[sortMode];
+      _ss.dataset.autoPrev = _ss.value; _ss.value = '__auto'; _ss.disabled = true; _ss.title = '이 목록은 자동으로 정렬돼요';
+    } else { if(_ao) _ao.remove(); _ss.disabled = false; _ss.title = ''; }
+  }
   filteredList.sort((a,b) => {
     if(sortMode === "todayDesc") return (b.todaySold||0) - (a.todaySold||0) || String(a.품명).localeCompare(String(b.품명),"ko");
     if(sortMode === "salesDesc") return (getSalesSummary(b.품번).d30||0) - (getSalesSummary(a.품번).d30||0) || String(a.품명).localeCompare(String(b.품명),"ko");
@@ -6319,8 +6360,8 @@ function openDetail(p){
   const _totalStock = p.sizes.reduce((s, sz) => s + (sz.busan||0) + (sz.center||0) + (sz.sinsa||0), 0);
   const _daysLeft = _sales.avgDay > 0 ? Math.round(_totalStock / _sales.avgDay) : null;
   const _hasData = _sales.all > 0;
-  const _heatLabel = !_hasData ? '데이터 없음' : _sales.d7 >= 3 ? '🔥 핫셀러' : _sales.d7 >= 1 ? '📈 보통' : '📦 저조';
-  const _heatColor = !_hasData ? 'text-gray-500' : _sales.d7 >= 3 ? 'text-red-500' : _sales.d7 >= 1 ? 'text-blue-500' : 'text-gray-500';
+  const _heatLabel = !_hasData ? '데이터 없음' : _sales.speed === 'hot' ? '🔥 핫셀러' : _sales.speed === 'normal' ? '📈 보통' : '📦 저조';
+  const _heatColor = !_hasData ? 'text-gray-500' : _sales.speed === 'hot' ? 'text-red-500' : _sales.speed === 'normal' ? 'text-blue-500' : 'text-gray-500';
   // 같은 기준(누적 전체)으로 막대 비율 계산
   const _maxSales = Math.max(_sales.all, 1);
   const _bar7  = Math.min(100, Math.round((_sales.d7  / _maxSales) * 100));
@@ -6788,11 +6829,11 @@ function renderActiveFilterBar() {
     if (!bar) return;
     // 늘 보이는 칩(카테고리·성별·재고있음 등)과 검색어는 제자리에 보이므로 빼고,
     // 접혀 있는 더보기 패널·점검 보드 안에 숨은 조건만 필터 줄 끝에 보여 준다
-    const hiddenIn = el => { const box = el && el.closest('#filterPanel, #adminBoard'); return !!box && box.classList.contains('hidden'); };
+    const hiddenIn = el => { const box = el && el.closest('#filterPanel, #adminBoard, #todoPanel'); return !!box && box.classList.contains('hidden'); };
     const items = []; // {label, onClear}
     $$('button.chip[data-stock], button.chip[data-salesspeed], button.chip[data-rtchance], button.chip[data-hanger], button.chip[data-newarr], button.chip[data-pricechg], button.chip[data-retrec], button.chip[data-pricetag], button.chip[data-busanonly], button.chip[data-sinsaonly], button.chip[data-centeronly], button.chip[data-todaysold], button.chip[data-dp], button.chip[data-noimage], button.chip[data-nobarcode], button.chip[data-override], button.chip[data-noloc], button.chip[data-nolocdp], button.chip[data-hasloc]').forEach(btn => {
         if (btn.dataset.active === "1" && hiddenIn(btn)) {
-            items.push({ label: btn.textContent.trim(), onClear: () => {
+            items.push({ label: btn.textContent.trim().replace(/\s*[\d,]+\s*$/, ''), onClear: () => {
                 btn.dataset.active = "0";
                 [...btn.classList].filter(c => c.startsWith('ring-')).forEach(c => btn.classList.remove(c));
             }});
@@ -6812,7 +6853,7 @@ function renderActiveFilterBar() {
             if (sel && sel.value !== "ALL") items.push({ label: (sel.options[sel.selectedIndex] || {}).text || sel.value, onClear: () => { sel.value = "ALL"; }});
         });
         const lz = $("#locZoneSelect");
-        if (lz && lz.value) items.push({ label: `📍 ${(lz.options[lz.selectedIndex] || {}).text || lz.value}`, onClear: () => {
+        if (lz && lz.value) items.push({ label: `${(lz.options[lz.selectedIndex] || {}).text || lz.value}`, onClear: () => {
             lz.value = ""; lz.classList.remove('ring-2', 'ring-sky-400');
         }});
     }
@@ -6868,7 +6909,7 @@ $$('button.chip[data-cat], button.chip[data-gender], button.chip[data-stock], bu
 }));
 
 window._setRtGrade = (g) => { window._rtGrade = (window._rtGrade === g ? 'ALL' : g); visibleCount = 60; render(); };
-window._toggleTodo = () => { window._todoOpen = !window._todoOpen; const p = $("#todoPanel"); if(p) p.classList.toggle('hidden', !window._todoOpen); const b = $("#todoBtn"); if(b) b.setAttribute('aria-expanded', window._todoOpen ? 'true' : 'false'); };
+window._toggleTodo = () => { window._todoOpen = !window._todoOpen; if(window._todoOpen) _closeOtherFolds('todo'); const p = $("#todoPanel"); if(p) p.classList.toggle('hidden', !window._todoOpen); _paintTodoBtn(); renderActiveFilterBar(); };
 window._setPtagKind = (k) => { window._ptagKind = k; visibleCount = 60; render(); };
 window._setRetTier = (k) => { window._retTier = (String(window._retTier) === String(k) ? 'ALL' : String(k)); visibleCount = 60; render(); };
 window._setPchgKind = (k) => { window._pchgKind = (window._pchgKind === k ? 'ALL' : k); visibleCount = 60; render(); };
@@ -8336,7 +8377,7 @@ window.addEventListener('DOMContentLoaded', () => {
     // 오늘 판매 필터 버튼
     if(stockBtn && !$('button.chip[data-todaysold]')) {
         const todayBtn = document.createElement("button");
-        todayBtn.className = "chip !bg-orange-50 !text-orange-600 !border-orange-300 font-black";
+        todayBtn.className = "chip font-black";
         todayBtn.dataset.todaysold = "1";
         todayBtn.dataset.active = "0";
         todayBtn.innerHTML = _ico('shopping-bag') + '오늘 판매';
@@ -8357,9 +8398,9 @@ window.addEventListener('DOMContentLoaded', () => {
         dpFilterRow.classList.remove("hidden");
         // 숫자 배지는 칩을 다 만든 뒤 _refreshDpFilterCounts()가 한꺼번에 채운다
         const dpGroup = [
-            { key: 'dp',     label: _ico('tag') + 'DP 중', cls: '!bg-violet-50 !text-violet-700 !border-violet-300' },
-            { key: 'nodp',   label: _ico('square-dashed') + '미DP',    cls: '!bg-gray-50 !text-gray-600 !border-gray-300' },
-            { key: 'soldDP', label: _ico('triangle-alert') + '품절DP', cls: '!bg-orange-50 !text-orange-600 !border-orange-300' },
+            { key: 'dp',     label: _ico('tag') + 'DP 중', cls: '' },
+            { key: 'nodp',   label: _ico('square-dashed') + '미DP',    cls: '' },
+            { key: 'soldDP', label: _ico('triangle-alert') + '품절DP', cls: '' },
         ];
         dpGroup.forEach(({ key, label, cls }) => {
             const btn = document.createElement("button");
@@ -8564,7 +8605,7 @@ window.addEventListener('DOMContentLoaded', () => {
             const sel = document.createElement("select");
             sel.id = "locZoneSelect";
             sel.className = "chip !bg-white !text-gray-700 !border-gray-300 font-black";
-            sel.innerHTML = `<option value="">📍 위치로 찾기</option>` + _sorted.map(([val,label]) => `<option value="${escapeHtml(val)}">${escapeHtml(label)}</option>`).join('');
+            sel.innerHTML = `<option value="">위치로 찾기</option>` + _sorted.map(([val,label]) => `<option value="${escapeHtml(val)}">${escapeHtml(label)}</option>`).join('');
             const _locRow = $("#fpLocRow");
             if(_locRow){ _locRow.appendChild(sel); _locRow.classList.remove("hidden"); }
             else dpFilterRow.appendChild(sel);
