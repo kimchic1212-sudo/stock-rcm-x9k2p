@@ -407,14 +407,16 @@ async function main() {
 
   log(`완료! ${matched}개 품번 자동 할인가 반영됨`);
 
-  // 할인 표시 할 일 건수를 같은 채널에 한 줄로 알린다 (실패해도 동기화 결과에는 영향 없음)
+  // 할인 표시 할 일 건수를 price_tag_todo.json에 남긴다 (실패해도 동기화 결과에는 영향 없음)
   try {
     const { data: display } = await loadJsonFile('display_items.json');
     const { data: overrides } = await loadJsonFile('stock_overrides.json');
     const tc = computePriceTagCounts({ inv, promotions: nextPromotions, display: display || {}, overrides: overrides || {} });
     const todo = tc.new + tc.chg + tc.end;
     log(`할인 표시: 할 일 ${todo} (신규 ${tc.new} · 변경 ${tc.chg} · 종료 ${tc.end}), 완료 ${tc.done}`);
-    if (todo > 0) await broadcast(`🏷️ <b>할인 표시 할 일 ${todo}건</b>\n신규 ${tc.new} · 변경 ${tc.chg} · 종료(떼기) ${tc.end}\n재고조회 → 오늘 할 일 → 할인 표시에서 확인하세요.`);
+    // 슬랙에 따로 보내지 않고 파일로만 남긴다 — 10:05 아침 브리핑(매장관리 send-morning)이 읽어 한 통에 합쳐 보낸다 (2026-12-17 사용자 요청)
+    await saveJsonFile('price_tag_todo.json', { at: new Date().toISOString(), date: todayKst, new: tc.new, chg: tc.chg, end: tc.end, done: tc.done },
+      `price_tag_todo: 할 일 ${todo}`);
   } catch (e) { log('할인 표시 건수 계산 실패(무시): ' + e.message); }
   await writeStatus(true, `${matched}개 반영`, matched);
 }
