@@ -1,6 +1,7 @@
 name: POS Sync
 
 # 자체 schedule(24시간 15분마다) 제거 2026-10-23 — 영업시간에만 매장관리 서버(pg_cron → /api/tick-pos-sync)가 10분마다 실행시킨다.
+# 2026-12-22 신세계 클라우드POS가 해외 IP를 막아서 POS 접속은 서울 중계기(pos-relay.vercel.app, Vercel icn1)를 거친다 — pw_relay.js
 on:
   workflow_dispatch:
 
@@ -25,6 +26,14 @@ jobs:
       - name: Install Chromium
         run: npx playwright install chromium --with-deps
 
+      # POS 화면 파일(js·css) 저장본 — 중계량을 줄이려고 실행 사이에 재사용
+      - name: Restore POS screen-file cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .relay_cache
+          key: pos-relay-v1-${{ github.run_id }}
+          restore-keys: pos-relay-v1-
+
       - name: Run POS sync
         env:
           POS_ID: ${{ secrets.POS_ID }}
@@ -32,5 +41,14 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           DATA_REPO_PAT: ${{ secrets.DATA_REPO_PAT }}
           POS_PUSH_KEY: ${{ secrets.POS_PUSH_KEY }}
+          POS_RELAY_URL: ${{ secrets.POS_RELAY_URL }}
+          POS_RELAY_KEY: ${{ secrets.POS_RELAY_KEY }}
+          NODE_OPTIONS: --require ./pw_relay.js
         run: node sync_once.js
 
+      - name: Save POS screen-file cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .relay_cache
+          key: pos-relay-v1-${{ hashFiles('.relay_cache/*.meta') }}
