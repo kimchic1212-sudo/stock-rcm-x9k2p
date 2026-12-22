@@ -338,7 +338,8 @@ const HUB_DATA_API = 'https://racement-hub.vercel.app/api/inv-data';
 const HUB_AI_API = 'https://racement-hub.vercel.app/api/ai-guide';
 const INV_PASS_KEY = 'racement_inv_pass_v1';
 
-async function dataFetch(path){
+// extraHeaders: 판매내역처럼 큰 파일은 If-None-Match(지난번 버전)를 보내서, 안 바뀌었으면 304(본문 없음)만 받는다
+async function dataFetch(path, extraHeaders){
     const pass = (() => { try { return localStorage.getItem(INV_PASS_KEY); } catch(e){ return null; } })();
     // 옛 공개경로(./*.json)는 비공개 저장소 이전 때 삭제돼 폴백해도 항상 404 —
     // 토큰이 없거나 거절되면 공용 비밀번호 화면을 다시 띄우고, 호출부는 .ok로 실패를 판단한다.
@@ -347,9 +348,9 @@ async function dataFetch(path){
     for(let attempt = 0; attempt < 3; attempt++){
         try {
             const r = await fetch(`${HUB_DATA_API}?f=${encodeURIComponent(path)}`, {
-                headers: { Authorization: 'Bearer ' + pass }, cache: 'no-store'
+                headers: { Authorization: 'Bearer ' + pass, ...(extraHeaders || {}) }, cache: 'no-store'
             });
-            if(r.ok) return r;
+            if(r.ok || r.status === 304) return r;
             if(r.status === 401) {
                 try { localStorage.removeItem(INV_PASS_KEY); } catch(e){}
                 window._rcShowGate?.();
@@ -903,6 +904,7 @@ document.addEventListener("keydown", (e) => {
 
 // 판매 데이터 받기 실패는 loadSalesOnly의 catch에서 조용히 끝나므로, 마지막 성공 시각으로 끊김을 감지한다
 let _lastSalesSync = Date.now();
+let _salesEtag = '';   // 마지막으로 받은 판매내역 파일 버전(허브 ETag) — loadSalesOnly가 '바뀌었을 때만 받기'에 씀
 let _salesStaleShown = false;
 const SALES_STALE_MS = 10 * 60 * 1000;
 
@@ -1185,7 +1187,7 @@ async function loadData(force = false){
           dataFetch(SALES_HISTORY_PATH).catch(()=>null),
       ]).then(async ([sgRes2, shRes2]) => {
           if(sgRes2 && sgRes2.ok) SALES_GUIDES = await sgRes2.json();
-          if(shRes2 && shRes2.ok) { SALES_HISTORY = await shRes2.json(); _lastSalesSync = Date.now(); }
+          if(shRes2 && shRes2.ok) { SALES_HISTORY = await shRes2.json(); _salesEtag = shRes2.headers.get('ETag') || ''; _lastSalesSync = Date.now(); }
           try { const c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || '{}'); c.salesGuides = SALES_GUIDES; c.salesHistory = SALES_HISTORY; sessionStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch(e) {}
           // 판매이력이 이제 막 채워졌으니 오늘 판매분 재고 차감을 다시 계산해야 함
           // (첫 렌더 때는 SALES_HISTORY가 비어있어서 applyPosSalesDeductions가 아무것도 못 뺐음)
@@ -2022,9 +2024,15 @@ async function loadSalesOnly() {
   //    앞의 것 하나가 멈추거나 에러가 나면 판매내역은 아예 못 받고 화면엔 아무 표시도 없었다(에러를 조용히 삼킴).
   //    매장 노트북·패드·직원 휴대폰 모두 이 함수로 5분마다(그리고 화면을 다시 열 때) 판매내역을 받는다.
   try {
-    const res = await dataFetch(SALES_HISTORY_PATH);
-    if (res.ok) {
+    // 바뀌었을 때만 받기(2026-12-22): 지난번 받은 버전(ETag)을 보내면 허브가 안 바뀐 경우 304(본문 없음)만 준다.
+    // 예전엔 기기마다 5분마다 2.3MB를 통째로 다시 받았다. 지난번 반영이 실패했으면 버전 없이 새로 받는다.
+    const res = await dataFetch(SALES_HISTORY_PATH, (_salesEtag && !_salesApplyFailed) ? { 'If-None-Match': _salesEtag } : undefined);
+    if (res.status === 304) {
+      _lastSalesSync = Date.now();
+      if (_salesStaleShown) applyMeta(CURRENT_META);
+    } else if (res.ok) {
       const newHistory = await res.json();
+      _salesEtag = res.headers.get('ETag') || '';
       _lastSalesSync = Date.now();
       if (_salesStaleShown) applyMeta(CURRENT_META);
       // 변경된 경우에만 갱신 (단, 지난번 반영이 실패했으면 다시 그린다)
