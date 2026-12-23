@@ -191,26 +191,6 @@ style.innerHTML = `
     .stats .stat-secondary { font-size: 11px; font-weight: 500; color: #999; }
     .stats .stat-primary-rev { font-size: 14px; font-weight: 900; color: #dc2626; }
     .stats .stat-secondary-rev { font-size: 11px; font-weight: 600; color: #555; }
-    /* ── 다크모드 동적 요소 대응 ── */
-    body.dark-mode #searchSuggestions { background:#1E1E1E; border-color:#374151; }
-    body.dark-mode #searchSuggestions > div { background:#1E1E1E; color:#9CA3AF; }
-    body.dark-mode #searchSuggestions > div:hover { background:#2d2d2d; }
-    body.dark-mode .toast { background: #334155; }
-    body.dark-mode #analyticsDashboard { background: #121212; }
-    body.dark-mode #analyticsDashboard .bg-white,
-    body.dark-mode #analyticsDashboard article { background: #1E1E1E !important; border-color: #374151 !important; }
-    body.dark-mode #analyticsDashboard h1, body.dark-mode #analyticsDashboard h2 { color: #F3F4F6; }
-    body.dark-mode #erpSyncModal > div,
-    body.dark-mode #posSyncGuideModal > div > div { background: #1E1E1E !important; color: #F3F4F6; }
-    body.dark-mode .list-item { border-color: #374151; }
-    body.dark-mode .list-item:hover { background-color: #1a1a1a; }
-    body.dark-mode .product-name { color: #F3F4F6; }
-    body.dark-mode .brand-code { color: #6B7280; }
-    body.dark-mode #detailModal .bg-white, body.dark-mode #detailModal .card { background: #1E1E1E; }
-    body.dark-mode select.ipt, body.dark-mode input.ipt { background: #1E1E1E; color: #F3F4F6; border-color: #374151; }
-    /* 스켈레톤 다크모드 */
-    body.dark-mode .animate-pulse .bg-gray-200 { background: #374151; }
-    body.dark-mode .animate-pulse .bg-gray-100 { background: #2d2d2d; }
 `;
 document.head.appendChild(style);
 
@@ -308,13 +288,12 @@ function convertSizeLabel(sz, gender, brand) {
 window.setSizeUnit = function(unit) {
     window.sizeUnit = unit;
     try { sessionStorage.setItem('_rcm_sizeUnit', unit); } catch(e) {}
-    const isDark = document.documentElement.classList.contains('dark-mode');
     ['KR','EU','US'].forEach(u => {
         const btn = document.getElementById('sut-' + u);
         if(!btn) return;
         const on = u === unit;
-        btn.style.background = on ? (isDark ? '#3b1a10' : '#fff0e9') : 'transparent';
-        btn.style.color = on ? (isDark ? '#ff8a5c' : '#c2410c') : (isDark ? '#6b7280' : '#9ca3af');
+        btn.style.background = on ? '#fff0e9' : 'transparent';
+        btn.style.color = on ? '#c2410c' : '#9ca3af';
         btn.style.fontWeight = on ? '700' : '500';
     });
     render();
@@ -437,17 +416,23 @@ function getPromoList() {
 }
 // 기간 문자열 파싱 — 다양한 형식 지원:
 //   "06/19~06/22"  /  "5.25-6.14"  /  "06/19(목) ~ 06/22(일), 4일간"
-function _parsePromoPeriod(period) {
+// 연도는 글에 없으므로 등록한 날(id = 등록 시각)로 정한다 — 등록일 기준으로 아직 안 끝난 가장 가까운 해 (2026-12-23).
+//   예전엔 무조건 올해로 봐서 "12/28~1/5"는 아예 안 켜지고, "1/1~1/7"은 미리보기가 안 뜨고, 지난 행사가 이듬해 되살아날 수 있었다.
+//   같은 규칙: price_sync.js _periodRange, 매장관리 lib/promoDaily.ts, 허브 lib/promoPeriod.ts — 바꾸면 넷 다 바꿀 것.
+function _parsePromoPeriod(period, id, now = new Date()) {
   // .*? 비탐욕 매칭으로 날짜와 ~ 사이 임의 텍스트 허용
-  const m = (period||'').match(/(\d{1,2}[\/.]\d{1,2}).*?[~～\-–—].*?(\d{1,2}[\/.]\d{1,2})/);
+  const m = (period||'').match(/(\d{1,2})[\/.](\d{1,2}).*?[~～\-–—].*?(\d{1,2})[\/.](\d{1,2})/);
   if(!m) return null;
-  const toDate = s => { const [mo,d]=s.replace('.','/').split('/'); const yr=new Date().getFullYear(); return new Date(yr,parseInt(mo)-1,parseInt(d)); };
-  const start = toDate(m[1]);
-  const end   = toDate(m[2]); end.setHours(23,59,59,999);
-  return { start, end };
+  const [sm, sd, em, ed] = m.slice(1).map(Number);
+  const ms = Number(id);
+  const anchor = ms > 1.6e12 && ms < 4e12 ? ms - 7 * 86400000 : now.getTime() - 60 * 86400000;
+  for(let y = new Date(anchor).getFullYear() - 1; ; y++) {
+    const end = new Date(em < sm ? y + 1 : y, em - 1, ed, 23, 59, 59, 999);
+    if(end.getTime() >= anchor) return { start: new Date(y, sm - 1, sd), end };
+  }
 }
 function isPromoActive(pr) {
-  const range = _parsePromoPeriod(pr.meta?.period||'');
+  const range = _parsePromoPeriod(pr.meta?.period||'', pr.id);
   if(!range) return true; // 기간 정보 없으면 항상 활성
   const now = new Date();
   return now >= range.start && now <= range.end;
@@ -456,13 +441,13 @@ function isPromoActive(pr) {
 // 시작 전 기획전도 며칠 전부터 회색 '미리보기'로 보여 준다 — 시작 전에 택·POP을 준비해야 해서 (2026-11-06 사용자 요청)
 const PROMO_PREVIEW_DAYS = 3;
 function _promoUpcoming(pr) {
-  const r = _parsePromoPeriod(pr?.meta?.period || '');
+  const r = _parsePromoPeriod(pr?.meta?.period || '', pr?.id);
   if(!r) return false;
   const left = r.start - new Date();
   return left > 0 && left <= PROMO_PREVIEW_DAYS * 86400000;
 }
 function _promoStartLabel(pr) {
-  const r = _parsePromoPeriod(pr?.meta?.period || '');
+  const r = _parsePromoPeriod(pr?.meta?.period || '', pr?.id);
   return r ? (r.start.getMonth() + 1) + '/' + r.start.getDate() : '';
 }
 function _isStoreOnlyPromo(pr) {
@@ -1098,7 +1083,7 @@ async function loadData(force = false){
       // 위치 데이터 백그라운드 동기화 (다른 기기가 방금 태그한 위치 반영)
       fetchGithubJson(LOCATIONS_PATH).then(d=>{
           if(d && typeof d==='object' && Array.isArray(d.zones)) {
-              LOCATIONS = d;
+              LOCATIONS = d; _renderLocZoneSelect();
               try { const c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || '{}'); c.locations = d; sessionStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch(e) {}
               if(window.CURRENT_PRODUCT && window._locRenderFn) window._locRenderFn();
           }
@@ -1151,6 +1136,8 @@ async function loadData(force = false){
       ]);
       if(!invRes.ok) throw new Error(invRes.status === 401 ? '공용 비밀번호를 다시 입력해야 합니다' : `재고 데이터를 받지 못했습니다 (${invRes.status})`);
       const invData = await invRes.json(); RAW = invData.rows || []; CURRENT_META = invData.meta;
+      _invFreshAt = Date.now();
+      [[DATA_PATH, invRes], [PROMOTIONS_PATH, promoRes], [DISPLAY_PATH, diRes], [STOCK_OVERRIDES_PATH, soRes], [LOCATIONS_PATH, locRes]].forEach(([p, r]) => { if (r && r.ok) _fileVer[p] = _verOf(r); });
       if(imgRes && imgRes.ok) { const _img = await imgRes.json(); IMAGES = _img.images || _img; } else IMAGES = {};
       if(locRes && locRes.ok) { try { const _loc = await locRes.json(); if(_loc && Array.isArray(_loc.zones)) LOCATIONS = _loc; } catch(e) {} }
       // 기기 간 공유되고 자주 바뀌는 데이터(기획전·DP·RT·재고보정)는 GitHub API 우선 읽기.
@@ -1178,6 +1165,7 @@ async function loadData(force = false){
       else if(soRes && soRes.ok) { try { STOCK_OVERRIDES = await soRes.json(); } catch(e) { STOCK_OVERRIDES = {}; } }
       else STOCK_OVERRIDES = {};
 
+      _renderLocZoneSelect();
       _safeSessionCache({ rows: RAW, meta: CURRENT_META, images: IMAGES, transfers: TRANSFERS, promotions: PROMOTIONS, salesGuides: SALES_GUIDES, salesHistory: SALES_HISTORY, displayItems: DISPLAY_ITEMS, stockOverrides: STOCK_OVERRIDES, locations: LOCATIONS, _timestamp: Date.now() });
       applyMeta(CURRENT_META); rebuildIndex(); applyPosSalesDeductions(); applyStockOverrides(); applyDefects(); render(); _refreshDpFilterCounts(); setupSearchAutocomplete(); autoRemoveSoldDP().then(() => { _refreshDpFilterCounts(); render(); }).catch(()=>{}); autoRemoveSoldOutLocations().then(() => render()).catch(()=>{});
 
@@ -1567,6 +1555,8 @@ async function autoRemoveSoldOutLocations() {
   if (!PRODUCTS || !PRODUCTS.length) return;
   if (_autoLocRemoving) return;
   if (!getPat()) return; // 쓰기 권한(ADMIN 세션) 없는 기기에서는 건드리지 않음
+  // 오래 켜 둔 화면의 옛 재고로 '품절'이라 판단해 멀쩡한 위치를 지우지 않게, 최근 10분 안에 최신임을 확인한 재고일 때만 (2026-12-23)
+  if (Date.now() - _invFreshAt > 10 * 60 * 1000) return;
   const toRemove = [];
   PRODUCTS.forEach(p => {
     if (!LOCATIONS.assignments[p.품번]) return;
@@ -2019,11 +2009,57 @@ function getDPStatus(p) {
 // 판매내역이 계속 안 보이는 상태로 굳는다(2026-10-16). 실패했으면 같은 데이터라도 다시 그린다.
 let _salesApplyFailed = false;
 
+// ── 바뀐 파일만 자동으로 받기 (2026-12-23) ─────────────────────────────
+// 예전엔 재고 파일을 앱을 열 때만 받아서, 아침 엑셀 전에 켜 둔 폰은 종일 어제 재고를 봤다. 기획전·DP·보정도 관리자 로그인한 기기만 갱신됐다.
+// 허브에 파일 버전 목록을 한 번 물어보고(작은 요청 1번), 달라진 파일만 받는다.
+let _fileVer = {}, _verRetryAt = 0, _invFreshAt = 0;
+const _verOf = res => (res && res.headers && res.headers.get('ETag') || '').replace(/"/g, '');
+async function _fetchVersions() {
+  if (Date.now() < _verRetryAt) return null;
+  try {
+    const r = await dataFetch('_versions');
+    if (r.ok) return await r.json();
+  } catch (e) {}
+  _verRetryAt = Date.now() + 30 * 60 * 1000;   // 허브가 아직 모르는 요청이면(옛 버전) 30분 쉬고 예전 방식으로
+  return null;
+}
+async function _refreshChanged(ver) {
+  const changed = p => ver[p] && ver[p] !== _fileVer[p];
+  const get = async p => {
+    if (!changed(p)) return null;
+    const r = await dataFetch(p); if (!r.ok) return null;
+    const d = await r.json(); _fileVer[p] = _verOf(r) || ver[p];
+    return d;
+  };
+  const [inv, promo, dp, so, loc] = await Promise.all([DATA_PATH, PROMOTIONS_PATH, DISPLAY_PATH, STOCK_OVERRIDES_PATH, LOCATIONS_PATH].map(p => get(p).catch(() => null)));
+  const isObj = v => v && typeof v === 'object';
+  let stock = false, any = false;
+  if (inv && Array.isArray(inv.rows) && inv.rows.length) {
+    if (inv.meta?.uploadedMs !== CURRENT_META?.uploadedMs) stock = true;
+    RAW = inv.rows; CURRENT_META = inv.meta;
+  }
+  if (!changed(DATA_PATH)) _invFreshAt = Date.now();
+  if (isObj(promo)) { PROMOTIONS = promo; any = true; }
+  if (isObj(dp) && JSON.stringify(dp) !== JSON.stringify(DISPLAY_ITEMS)) { DISPLAY_ITEMS = dp; any = true; }
+  if (isObj(so) && JSON.stringify(so) !== JSON.stringify(STOCK_OVERRIDES)) { STOCK_OVERRIDES = so; any = true; }
+  if (isObj(loc) && Array.isArray(loc.zones)) { LOCATIONS = loc; any = true; _renderLocZoneSelect(); }
+  if (!stock && !any) return;
+  if (stock) { applyMeta(CURRENT_META); _recomputeStock(); }
+  else { rebuildIndex(); applyPosSalesDeductions(); applyStockOverrides(); applyDefects(); _refreshDpFilterCounts(); }
+  try { const c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || '{}'); Object.assign(c, { promotions: PROMOTIONS, displayItems: DISPLAY_ITEMS, stockOverrides: STOCK_OVERRIDES, locations: LOCATIONS }, stock ? { rows: RAW, meta: CURRENT_META } : {}); sessionStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch (e) {}
+  if (window.CURRENT_PRODUCT && window._dpRenderFn) window._dpRenderFn();
+  render();
+}
+
 async function loadSalesOnly() {
+  const ver = await _fetchVersions();
   // ① 판매내역을 먼저, 따로 받는다 (2026-10-16) — 예전엔 기획전·DP·재고보정 3개를 먼저 받고 그 뒤에 판매를 받아서,
   //    앞의 것 하나가 멈추거나 에러가 나면 판매내역은 아예 못 받고 화면엔 아무 표시도 없었다(에러를 조용히 삼킴).
   //    매장 노트북·패드·직원 휴대폰 모두 이 함수로 5분마다(그리고 화면을 다시 열 때) 판매내역을 받는다.
-  try {
+  if (ver && !_salesApplyFailed && _salesEtag && ver[SALES_HISTORY_PATH] === _salesEtag.replace(/"/g, '')) {
+    _lastSalesSync = Date.now();   // 판매내역도 그대로 — 따로 물어볼 필요 없음
+    if (_salesStaleShown) applyMeta(CURRENT_META);
+  } else try {
     // 바뀌었을 때만 받기(2026-12-22): 지난번 받은 버전(ETag)을 보내면 허브가 안 바뀐 경우 304(본문 없음)만 준다.
     // 예전엔 기기마다 5분마다 2.3MB를 통째로 다시 받았다. 지난번 반영이 실패했으면 버전 없이 새로 받는다.
     const res = await dataFetch(SALES_HISTORY_PATH, (_salesEtag && !_salesApplyFailed) ? { 'If-None-Match': _salesEtag } : undefined);
@@ -2061,7 +2097,10 @@ async function loadSalesOnly() {
     console.error('[판매동기화] 판매내역 받기 실패:', e);
   }
 
-  // ② 기획전·DP·재고보정: API에서 직접 읽어 즉시 반영 (앱을 켜둔 기기도 자동 동기화)
+  // ② 재고·기획전·DP·보정·위치: 바뀐 것만 받는다 (모든 기기)
+  if (ver) { try { await _refreshChanged(ver); } catch (e) { console.error('[동기화] 바뀐 파일 반영 실패:', e); } return; }
+
+  // 버전 목록을 못 받으면 예전 방식 — 관리자 로그인한 기기만 API에서 직접 읽는다
   try {
     const [promoFresh, _dpFresh, _soFresh] = await Promise.all([
         fetchGithubJson(PROMOTIONS_PATH),
@@ -2102,45 +2141,11 @@ setInterval(() => {
   if (stale || stale !== _salesStaleShown) applyMeta(CURRENT_META);
 }, 60 * 1000);
 
-// ── POS 동기화 자동 트리거 ──────────────────────────────────
-// GitHub Actions cron이 throttle 되는 문제 보완:
-// 앱이 열려있는 동안 10분마다 workflow_dispatch로 직접 트리거
-let _lastPosTrigger = 0;
-const _POS_TRIGGER_KEY = 'rcm_pos_last_trigger';
-// 영업시간(평일 12~20시, 주말 11~19시)의 시작 10분 전~마감 30분 뒤에만 — 화면을 밤새 열어 둬도 새벽에 POS 로그인하지 않게 (2026-10-23)
-// 영업시간 동기화는 매장관리 서버(pg_cron → /api/tick-pos-sync)가 10분마다 맡으므로 이 앱이 꺼져 있어도 멈추지 않는다.
-function _inPosSyncHours() {
-    const k = new Date(Date.now() + 9 * 3600 * 1000);
-    const dow = k.getUTCDay(), min = k.getUTCHours() * 60 + k.getUTCMinutes();
-    const [open, close] = (dow === 0 || dow === 6) ? [11 * 60, 19 * 60] : [12 * 60, 20 * 60];
-    return min >= open - 10 && min <= close + 30;
-}
-async function autoTriggerPosSync() {
-    if (!getPat()) return; // PAT 없으면 skip
-    if (!_inPosSyncHours()) return;
-    const now = Date.now();
-    // localStorage로 탭 간 공유 — 어느 탭에서든 9분 내 트리거했으면 skip
-    const sharedLast = parseInt(localStorage.getItem(_POS_TRIGGER_KEY) || '0');
-    if (now - Math.max(_lastPosTrigger, sharedLast) < 9 * 60 * 1000) return;
-    _lastPosTrigger = now;
-    localStorage.setItem(_POS_TRIGGER_KEY, String(now));
-    try {
-        const r = await fetch(
-            // pos_sync.yml 워크플로우는 앱 코드 저장소(stock-rcm-x9k2p)에 있음 — GH.repo(데이터 저장소)와 다름
-            `https://api.github.com/repos/${GH.owner}/stock-rcm-x9k2p/actions/workflows/pos_sync.yml/dispatches`,
-            { method: 'POST', headers: { Authorization: 'Bearer ' + getPat(), 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: GH.branch }) }
-        );
-        if (r.status === 204) console.log('[POS AutoSync] triggered at', new Date().toLocaleTimeString());
-    } catch(e) { console.log('[POS AutoSync] failed:', e.message); }
-}
-// 기기별 자동 트리거는 끔(2026-11-29) — 영업시간 동기화는 매장관리 서버(pg_cron → /api/tick-pos-sync)가 10분마다 이미 돌린다.
-// 기기마다 10분씩 따로 요청해 허브(Vercel) CPU와 GitHub 실행이 중복으로 쓰였음(14분에 8번). 수동 '연동' 버튼은 그대로.
-let _posIntervalId = null;
+// POS 동기화는 매장관리 서버(pg_cron → /api/tick-pos-sync)가 10분마다 맡는다. 앱은 '연동' 버튼을 눌렀을 때만 요청한다 (기기별 자동 요청 제거 2026-12-23)
 
 // 탭 닫힐 때 interval 정리
 window.addEventListener('beforeunload', () => {
     if(_salesIntervalId) clearInterval(_salesIntervalId);
-    if(_posIntervalId)   clearInterval(_posIntervalId);
 });
 
 // ── AI 세일즈 가이드: 웹 조사 방식 (2026-09 재구축, v4 2026-09-29) ──────────────────
@@ -2307,32 +2312,39 @@ async function _saveGuideEntries(entries, models) {
     return codes.length;
 }
 
-// ── POS 오늘 판매 차감 (5분마다 갱신) ─────────────────────────────────
-// 아침 ERP 재고 - 오늘 POS 판매 = 실시간 부산 잔여 재고
+// ── POS 판매 차감 (5분마다 갱신) ─────────────────────────────────────
+// 올린 엑셀은 '전날 마감 재고'다. 그래서 엑셀을 올린 날부터 오늘까지의 부산 판매를 모두 뺀다 (2026-12-23).
+// 예전엔 오늘 판매만 빼서, 그날 엑셀을 올리기 전까지 어제 판 상품이 재고로 남아 보였다.
+// 마감 뒤(20시~)에 올린 엑셀은 그날 판매가 이미 빠져 있다고 보고 다음 날부터 뺀다. 오늘 판매는 예전처럼 항상 뺀다.
+function _salesDeductDates(uploadedMs, now = new Date()) {
+    const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const today = ymd(now), out = [today];
+    if (!(uploadedMs > 0)) return out;
+    const d = new Date(uploadedMs);
+    if (d.getHours() >= 20) d.setDate(d.getDate() + 1);
+    for (let i = 0; i < 60 && ymd(d) < today; i++) { out.push(ymd(d)); d.setDate(d.getDate() + 1); }
+    return out;
+}
 function applyPosSalesDeductions() {
     if (!SALES_HISTORY || !SALES_HISTORY.items) return;
-    const d = new Date();
-    const todayStr = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const dates = _salesDeductDates(Number(CURRENT_META?.uploadedMs) || 0);
 
     for (const p of PRODUCTS) {
-        const todaySales = SALES_HISTORY.items[p.품번]?.[todayStr];
-        if (!todaySales) continue;
-
+        const hist = SALES_HISTORY.items[p.품번];
+        if (!hist) continue;
         let changed = false;
-        for (const s of p.sizes) {
-            const sizeKey = String(s.size).trim();
-            const saleEntry = todaySales[sizeKey];
-            if (!saleEntry) continue;
-            // 부산 판매 수량: '부산(김종훈)' 또는 '부산' 키 (중복 방지: 최대값)
-            const sold = Math.max(saleEntry['부산(김종훈)'] || 0, saleEntry['부산'] || 0);
-            if (sold > 0) {
-                s.busan = Math.max(0, s.busan - sold);
-                changed = true;
+        for (const date of dates) {
+            const daySales = hist[date];
+            if (!daySales) continue;
+            for (const s of p.sizes) {
+                const saleEntry = daySales[String(s.size).trim()];
+                if (!saleEntry) continue;
+                // 부산 판매 수량: '부산(김종훈)' 또는 '부산' 키 (중복 방지: 최대값)
+                const sold = Math.max(saleEntry['부산(김종훈)'] || 0, saleEntry['부산'] || 0);
+                if (sold > 0) { s.busan = Math.max(0, s.busan - sold); changed = true; }
             }
         }
-        if (changed) {
-            p.busanTotal = p.sizes.reduce((a, b) => a + b.busan, 0);
-        }
+        if (changed) p.busanTotal = p.sizes.reduce((a, b) => a + b.busan, 0);
     }
 }
 
@@ -2509,6 +2521,18 @@ function parseInventorySheet(sheet, XLSXLib) {
     }
     console.warn(`[재고 업로드] 헤더가 ${headerRowIdx}행 밀려있어 자동 보정함 (제목행 등 추정)`);
     return rows;
+}
+// 올리기 전 확인 — 다른 엑셀을 고르면 0건으로 저장돼 전 직원 화면이 비는 것을 막는다 (2026-12-23)
+// 돌려주는 값: { stop: 막는 이유 } | { ask: 물어볼 말 } | {}
+function _checkInventoryRows(rows, prevRows) {
+    if (!rows.length) return { stop: "상품이 한 줄도 없습니다. '품번' 열이 있는 재고 엑셀인지 확인하세요." };
+    const has = (...names) => rows.some(r => names.some(n => n in r));
+    if (!has('매장 (부산)', '매장(부산)')) return { stop: "'매장 (부산)' 열이 없습니다. 창고별 시즌재고조회 엑셀인지 확인하세요." };
+    const sum = list => (list || []).reduce((a, r) => a + (Number(r['매장 (부산)'] ?? r['매장(부산)']) || 0), 0);
+    const a = sum(prevRows), b = sum(rows), pn = (prevRows || []).length;
+    if (a > 0 && b < a * 0.7) return { ask: `부산 재고가 ${a.toLocaleString()}개에서 ${b.toLocaleString()}개로 크게 줄었습니다.` };
+    if (pn > 0 && rows.length < pn * 0.7) return { ask: `상품 줄 수가 ${pn.toLocaleString()}줄에서 ${rows.length.toLocaleString()}줄로 크게 줄었습니다.` };
+    return {};
 }
 function rebuildIndex(){
   const map = new Map();
@@ -3129,6 +3153,36 @@ async function loadChartJS() {
 // ── 위치찾기: locations.json 안전 저장 ──────────────────────────────
 // 서버 최신본을 읽어 mutateFn으로 변형한 뒤 저장 (다른 기기의 구역/배정 변경을 보존).
 // 로드 실패 시 저장 중단(빈 데이터로 덮어쓰기 방지), 409/422는 최신본 재조회 후 재시도.
+// '위치로 찾기' 목록 — 위치 자료를 받은 뒤·저장한 뒤마다 다시 만든다.
+// 예전엔 화면을 처음 그릴 때(자료가 오기 전) 한 번만 만들어서 목록이 거의 안 나왔다 (2026-12-23)
+function _renderLocZoneSelect() {
+    const row = $("#fpLocRow"); if (!row) return;
+    const opts = new Map(); // value("zoneId::slot") -> 라벨
+    Object.values(LOCATIONS.assignments || {}).forEach(arr => {
+        (Array.isArray(arr) ? arr : (arr ? [arr] : [])).forEach(a => {
+            const z = a && a.zoneId && (LOCATIONS.zones || []).find(zz => zz.id === a.zoneId);
+            if (z) opts.set(`${a.zoneId}::${a.slot || ''}`, zoneAddress(z, a.slot));
+        });
+    });
+    let sel = $("#locZoneSelect");
+    if (!opts.size && !sel) return;
+    if (!sel) {
+        sel = document.createElement("select");
+        sel.id = "locZoneSelect";
+        sel.className = "chip !bg-white !text-gray-700 !border-gray-300 font-black";
+        sel.setAttribute('aria-label', '위치로 찾기');
+        row.appendChild(sel); row.classList.remove("hidden");
+        sel.addEventListener("change", () => {
+            saveHistoryState();
+            sel.classList.toggle('ring-2', !!sel.value);
+            sel.classList.toggle('ring-sky-400', !!sel.value);
+            visibleCount = 60; render();
+        });
+    }
+    const keep = sel.value;
+    sel.innerHTML = `<option value="">위치로 찾기</option>` + [...opts].sort((a, b) => a[1].localeCompare(b[1], 'ko', { numeric: true })).map(([v, l]) => `<option value="${escapeHtml(v)}">${escapeHtml(l)}</option>`).join('');
+    if (opts.has(keep)) sel.value = keep;
+}
 async function saveLocations(mutateFn) {
     const apiUrl = `https://api.github.com/repos/${GH.owner}/${GH.repo}/contents/${LOCATIONS_PATH}`;
     for (let attempt = 0; attempt < 3; attempt++) {
@@ -3150,7 +3204,7 @@ async function saveLocations(mutateFn) {
             const put = await fetch(apiUrl, { method: "PUT", headers: { Authorization: "Bearer " + getPat(), "Content-Type": "application/json" }, body: JSON.stringify(body) });
             if (put.status === 409 || put.status === 422) continue; // 최신 sha로 재시도
             if (!put.ok) throw new Error('PUT ' + put.status);
-            LOCATIONS = next;
+            LOCATIONS = next; _renderLocZoneSelect();
             try { const c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || '{}'); c.locations = next; sessionStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch (e) {}
             return true;
         } catch (err) {
@@ -4767,7 +4821,7 @@ function card(p){
               ${salesHtml}
            </div>
            <div class="card-img-wrap">
-               ${imgSrc ? `<img src="${imgSrc}" alt="" loading="lazy" onload="this.classList.add('loaded')" class="w-full h-full object-contain mix-blend-multiply dark:mix-blend-normal">` : `<div class="w-full h-full bg-gray-50 flex items-center justify-center flex-col gap-1"><span style="font-size:32px;opacity:.35">${p.카테고리==='신발'?'👟':p.카테고리==='의류'?'👕':'🎒'}</span></div>`}
+               ${imgSrc ? `<img src="${imgSrc}" alt="" loading="lazy" onload="this.classList.add('loaded')" class="w-full h-full object-contain mix-blend-multiply">` : `<div class="w-full h-full bg-gray-50 flex items-center justify-center flex-col gap-1"><span style="font-size:32px;opacity:.35">${p.카테고리==='신발'?'👟':p.카테고리==='의류'?'👕':'🎒'}</span></div>`}
                ${BULK_LOC_MODE ? `<div class="bulk-check" style="position:absolute;top:6px;left:6px;z-index:25;width:22px;height:22px;border-radius:50%;border:2px solid ${BULK_LOC_SEL.has(p.품번)?'#ff5a1f':'#cbd5e1'};background:${BULK_LOC_SEL.has(p.품번)?'#ff5a1f':'rgba(255,255,255,.9)'};color:#fff;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;">${BULK_LOC_SEL.has(p.품번)?'✓':''}</div>` : ''}
            </div>
         </div>
@@ -4784,7 +4838,7 @@ function card(p){
 
               const _dfTag = s.defect ? `<span class="block text-center font-black leading-none" style="font-size:10px;margin-top:1px;color:#A32D2D" title="${escapeHtml((s.defectInfo && s.defectInfo.reason || '') + ' ' + s.defect + '개 — 판매 불가')}">불량${s.defect}</span>` : '';
               const _noBcTag = (q > 0 && !s.barcode) ? `<span class="block text-center text-red-600 font-black leading-none" style="font-size:10px;margin-top:1px">🔖누락</span>` : '';
-              return `<div class="${cls} ${soldToday>0?'!border-orange-300':''} ${s._override?'!border-amber-400':''} ${(q>0 && !s.barcode)?'!border-red-400':''}"><span class="sz">${_szLabel}</span><span class="qty real-qty">${q}</span>${_dfTag}${_ovTag}${todayTag}${_noBcTag}<span class="qty showroom-qty hidden">${q>0?'O':'X'}</span></div>`;
+              return `<div class="${cls} ${soldToday>0?'!border-orange-300':''} ${s._override?'!border-amber-400':''} ${(q>0 && !s.barcode)?'!border-red-400':''}"><span class="sz">${_szLabel}</span><span class="qty">${q}</span>${_dfTag}${_ovTag}${todayTag}${_noBcTag}</div>`;
           }).join("")}
         </div>
     </div>
@@ -6054,7 +6108,7 @@ function getHangerRec(p){
             let q = 0;
             for(const size in day){ const sd = day[size]; if(typeof sd === 'object' && sd) { for(const mgr in sd) if(_rtStoreOf(mgr) === 'busan') q += (sd[mgr] || 0); } else q += (sd || 0); }
             if(q <= 0) continue;
-            if(Math.floor((today - new Date(date)) / 86400000) <= 60) last60 += q;
+            if(Math.floor((today - new Date(date + 'T00:00:00')) / 86400000) < 60) last60 += q;
             if(date > lastDate) lastDate = date;
         }
     }
@@ -6084,7 +6138,7 @@ function getSalesSummary(code) {
   const today = new Date(); today.setHours(0,0,0,0);
   let d7=0, d30=0, all=0;
   for(let date in history) {
-    const diffDays = Math.floor((today - new Date(date)) / 86400000);
+    const diffDays = Math.floor((today - new Date(date + 'T00:00:00')) / 86400000);   // T00:00:00 없이는 오전 9시로 읽혀 하루씩 밀린다
     const dayData = history[date];
     let qty = 0;
     if(typeof dayData === 'number') { qty = dayData; }
@@ -6099,8 +6153,8 @@ function getSalesSummary(code) {
       }
     }
     all += qty;
-    if(diffDays <= 30) d30 += qty;
-    if(diffDays <= 7) d7 += qty;
+    if(diffDays < 30) d30 += qty;
+    if(diffDays < 7) d7 += qty;
   }
   const avgDay = Math.round((d30/30)*10)/10;
   const speed = d7 >= 3 ? 'hot' : d7 >= 1 ? 'normal' : all > 0 ? 'slow' : 'none';
@@ -6263,10 +6317,10 @@ function openDetail(p){
     const _todayKey = `${_today.getFullYear()}-${String(_today.getMonth()+1).padStart(2,'0')}-${String(_today.getDate()).padStart(2,'0')}`;
     const _anc = _otherSalesAnchor();
     for (let date in _sh) {
-      const diffDays = Math.floor((_today - new Date(date)) / 86400000);
+      const diffDays = Math.floor((_today - new Date(date + 'T00:00:00')) / 86400000);
       // 신사·온라인은 월 1회 엑셀이라 '마지막으로 올린 날 기준 30일'로 센다 (오늘 기준이면 월말엔 거의 0)
       const _aDiff = _anc ? Math.floor((_anc - new Date(date + 'T00:00:00')) / 86400000) : diffDays;
-      const _inBusan = diffDays >= 0 && diffDays <= 30, _inEtc = _aDiff >= 0 && _aDiff <= 30;
+      const _inBusan = diffDays >= 0 && diffDays < 30, _inEtc = _aDiff >= 0 && _aDiff < 30;
       if (!_inBusan && !_inEtc) continue;
       const dayData = _sh[date];
       if (typeof dayData === 'object') {
@@ -6365,8 +6419,8 @@ function openDetail(p){
 
   // ── 판매 현황 패널 (detailBody 아래에 append) ──────────────
   const _sales = getSalesSummary(p.품번);
-  const _totalStock = p.sizes.reduce((s, sz) => s + (sz.busan||0) + (sz.center||0) + (sz.sinsa||0), 0);
-  const _daysLeft = _sales.avgDay > 0 ? Math.round(_totalStock / _sales.avgDay) : null;
+  // 부산 재고 ÷ 부산 판매 속도 — 예전엔 물류·신사 재고까지 나눠 '420일'처럼 부풀었다 (2026-12-23)
+  const _daysLeft = _sales.d30 > 0 ? Math.round((p.busanTotal || 0) / (_sales.d30 / 30)) : null;
   const _hasData = _sales.all > 0;
   const _heatLabel = !_hasData ? '데이터 없음' : _sales.speed === 'hot' ? '🔥 핫셀러' : _sales.speed === 'normal' ? '📈 보통' : '📦 저조';
   const _heatColor = !_hasData ? 'text-gray-500' : _sales.speed === 'hot' ? 'text-red-500' : _sales.speed === 'normal' ? 'text-blue-500' : 'text-gray-500';
@@ -6407,7 +6461,7 @@ function openDetail(p){
             <div class="flex justify-between items-center pt-1.5 border-t border-indigo-100 mt-0.5 flex-wrap gap-y-1">
               <span class="text-[10px] text-gray-500 font-bold">일평균 <strong class="text-gray-800">${_sales.avgDay}개</strong></span>
               <span class="text-[10px] text-gray-500 font-bold">누적 <strong class="text-gray-800">${_sales.all}개</strong></span>
-              ${_daysLeft !== null ? `<span class="text-[10px] font-black ${_daysColor}">소진까지 약 <strong>${_daysLeft}일</strong></span>` : ''}
+              ${_daysLeft !== null ? `<span class="text-[10px] font-black ${_daysColor}">부산 재고 약 <strong>${_daysLeft}일치</strong></span>` : ''}
             </div>
           </div>`
       }
@@ -6988,8 +7042,6 @@ window._searchWithoutFilters = () => {
 $("#q").oninput=()=>{ clearTimeout(qTimer); qTimer=setTimeout(()=>{ visibleCount=60; render(); },120); };
 $("#clearQ").onclick=()=>{ saveHistoryState(); $("#q").value=""; visibleCount=60; render(); $("#q").focus(); };
 $("#refreshBtn").onclick=()=>loadData(true);
-$("#darkModeBtn").onclick=()=>{ document.documentElement.classList.toggle("dark-mode"); localStorage.setItem("theme", document.documentElement.classList.contains("dark-mode") ? "dark" : "light"); };
-$("#showroomBtn").onclick=()=>{ document.body.classList.toggle("showroom-mode"); $("#showroomBtn").classList.toggle("bg-orange-500"); };
 
 $("#file").onchange = async (e) => {
     if(!checkPat()) { e.target.value = ""; return; }
@@ -8326,8 +8378,6 @@ window.renderSalesAdmin = () => {
 };
 
 window.addEventListener('DOMContentLoaded', () => {
-    // 다크모드 / 쇼룸모드 상태 복원
-    if(localStorage.getItem("theme") === "dark") document.documentElement.classList.add("dark-mode");
     // 사이즈 단위 토글 초기 상태 복원
     window.setSizeUnit(window.sizeUnit);
 
@@ -8596,35 +8646,7 @@ window.addEventListener('DOMContentLoaded', () => {
     _refreshDpFilterCounts();
 
     // ── 위치별 검색 (배정된 위치 목록에서 골라 그 자리 상품만 보기) ──────────
-    if(dpFilterRow && !$('#locZoneSelect')) {
-        const _zoneOpts = new Map(); // value("zoneId::slot") -> 라벨
-        Object.values(LOCATIONS.assignments || {}).forEach(arr => {
-            const items = Array.isArray(arr) ? arr : (arr ? [arr] : []);
-            items.forEach(a => {
-                if(!a || !a.zoneId) return;
-                const z = (LOCATIONS.zones || []).find(zz => zz.id === a.zoneId);
-                if(!z) return;
-                const val = `${a.zoneId}::${a.slot || ''}`;
-                if(!_zoneOpts.has(val)) _zoneOpts.set(val, zoneAddress(z, a.slot));
-            });
-        });
-        const _sorted = [..._zoneOpts.entries()].sort((a,b) => a[1].localeCompare(b[1], 'ko'));
-        if(_sorted.length) {
-            const sel = document.createElement("select");
-            sel.id = "locZoneSelect";
-            sel.className = "chip !bg-white !text-gray-700 !border-gray-300 font-black";
-            sel.innerHTML = `<option value="">위치로 찾기</option>` + _sorted.map(([val,label]) => `<option value="${escapeHtml(val)}">${escapeHtml(label)}</option>`).join('');
-            const _locRow = $("#fpLocRow");
-            if(_locRow){ _locRow.appendChild(sel); _locRow.classList.remove("hidden"); }
-            else dpFilterRow.appendChild(sel);
-            sel.addEventListener("change", () => {
-                saveHistoryState();
-                sel.classList.toggle('ring-2', !!sel.value);
-                sel.classList.toggle('ring-sky-400', !!sel.value);
-                visibleCount=60; render();
-            });
-        }
-    }
+    _renderLocZoneSelect();
 
     // ── 여러개 선택 모드 진입 칩 (ADMIN 전용) ──────────────────────────────
     if(dpFilterRow && !$('button.chip[data-bulkloc]')) {
@@ -9054,20 +9076,26 @@ window.addEventListener('DOMContentLoaded', () => {
             reader.onload = async (ev) => {
                 // XLSX 라이브러리가 로드되어 있어야 함 (기존 글로벌 window.XLSX 사용)
                 await _loadXlsx().catch(() => {}); if(!window.XLSX) { _notice("엑셀 파서 로딩 중입니다. 잠시 후 시도해주세요."); return; }
-                const wb = window.XLSX.read(new Uint8Array(ev.target.result), {type:"array"});
-                let rows = parseInventorySheet(wb.Sheets[wb.SheetNames[0]], window.XLSX);
+                let rows;
+                try {
+                    const wb = window.XLSX.read(new Uint8Array(ev.target.result), {type:"array"});
+                    rows = parseInventorySheet(wb.Sheets[wb.SheetNames[0]], window.XLSX);
+                } catch(err) { document.getElementById("file").value = ""; _notice("엑셀을 읽지 못했습니다. 파일이 깨졌거나 엑셀 형식이 아닙니다.\n\n저장하지 않았습니다."); return; }
+                const _chk = _checkInventoryRows(rows, RAW);
+                if (_chk.stop) { document.getElementById("file").value = ""; _notice(_chk.stop + "\n\n저장하지 않았습니다."); return; }
+                if (_chk.ask && !confirm(_chk.ask + "\n\n맞는 파일이면 [확인], 다시 고르려면 [취소]를 누르세요.")) { document.getElementById("file").value = ""; return; }
                 const meta = { fileName:f.name, uploadedAt: dateStr, uploadedMs: Date.now() };
                 try {
                     // 기존에 정의하신 commitInventoryToGitHub 함수 실행
                     const _ovBefore = _overrideViewMaps().eff;   // 올리기 직전 보정 화면 값
                     await window.commitInventoryToGitHub(rows, meta);
-                    RAW = rows; CURRENT_META = meta;
+                    RAW = rows; CURRENT_META = meta; _invFreshAt = Date.now();
                     _safeSessionCache({rows, meta, images:IMAGES, transfers:TRANSFERS, promotions:PROMOTIONS, salesGuides:SALES_GUIDES, salesHistory:SALES_HISTORY, displayItems:DISPLAY_ITEMS, stockOverrides:STOCK_OVERRIDES, locations:LOCATIONS, _timestamp: Date.now()});
                     applyMeta(CURRENT_META); _recomputeStock(); render(); setupSearchAutocomplete(); setupQuickActionBar();
                     document.getElementById("adminModal").classList.add("hidden");
                     await _rebaseOverridesAfterUpload(_ovBefore);
             _notice("업로드 성공! 데이터가 즉시 반영되었습니다.");
-                } catch(err) { _notice("업로드 실패!\n\n원인: " + (err?.message || err) + "\n\n→ ADMIN > API 설정에서 PAT 토큰과 저장소 정보를 확인하세요."); console.error("Upload error:", err); }
+                } catch(err) { _notice("업로드 실패!\n\n원인: " + (err?.message || err) + "\n\n→ ADMIN에서 나갔다가 다시 로그인한 뒤 올려 주세요."); console.error("Upload error:", err); }
                 document.getElementById("file").value = "";
             };
             reader.readAsArrayBuffer(f);
