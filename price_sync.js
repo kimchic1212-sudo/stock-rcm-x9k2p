@@ -229,16 +229,21 @@ async function getClearanceProductNos() {
 
 // ── 할인 표시 할 일 건수 (2026-12-17) — 재고조회 '오늘 할 일 → 할인 표시'와 같은 판정(app.js getPriceTagStatus·findPromoForCode 이식).
 //    DP(전시) 중이고 부산 재고가 있는 상품만, 지금 적용 할인율과 직원이 체크해 둔 할인율(__priceTags)을 비교해 신규·변경·종료를 센다. 품번은 싣지 않고 건수만.
-function _periodRange(period, nowKst) {
-  const m = (period || '').match(/(\d{1,2}[\/.]\d{1,2}).*?[~～\-–—].*?(\d{1,2}[\/.]\d{1,2})/);
+// 연도는 등록한 날(id = 등록 시각) 기준으로 아직 안 끝난 가장 가까운 해 — app.js _parsePromoPeriod와 같은 규칙 (2026-12-23)
+function _periodRange(period, nowKst, id) {
+  const m = (period || '').match(/(\d{1,2})[\/.](\d{1,2}).*?[~～\-–—].*?(\d{1,2})[\/.](\d{1,2})/);
   if (!m) return null;
-  const yr = nowKst.getUTCFullYear();
-  const toDate = (t, end) => { const [mo, d] = t.replace('.', '/').split('/'); return Date.UTC(yr, parseInt(mo) - 1, parseInt(d), end ? 23 : 0, end ? 59 : 0, end ? 59 : 0, end ? 999 : 0); };
-  return { start: toDate(m[1], false), end: toDate(m[2], true) };
+  const [sm, sd, em, ed] = m.slice(1).map(Number);
+  const ms = Number(id);
+  const anchor = ms > 1.6e12 && ms < 4e12 ? ms + 9 * 3600e3 - 7 * 864e5 : nowKst.getTime() - 60 * 864e5;
+  for (let y = new Date(anchor).getUTCFullYear() - 1; ; y++) {
+    const end = Date.UTC(em < sm ? y + 1 : y, em - 1, ed, 23, 59, 59, 999);
+    if (end >= anchor) return { start: Date.UTC(y, sm - 1, sd), end };
+  }
 }
 function computePriceTagCounts({ inv, promotions, display, overrides }) {
   const nowKst = new Date(Date.now() + 9 * 3600e3), nowMs = nowKst.getTime();
-  const active = pr => { const r = _periodRange(pr.meta && pr.meta.period, nowKst); return !r || (nowMs >= r.start && nowMs <= r.end); };
+  const active = pr => { const r = _periodRange(pr.meta && pr.meta.period, nowKst, pr.id); return !r || (nowMs >= r.start && nowMs <= r.end); };
   const weeklyCat = (promotions.find(pr => pr.meta && pr.meta.weeklyCategory) || { meta: {} }).meta.weeklyCategory || null;
   const storeOnly = pr => /오프라인|매장\s*(단독|전용|온리|only)/i.test(String((pr.meta && pr.meta.name) || '') + ' ' + String((pr.meta && pr.meta.period) || ''));
   const priceFor = (code, rrp) => {
