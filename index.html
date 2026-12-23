@@ -13,9 +13,6 @@
     --ink:#0A0A0A; --ink-2:#3D3D3D; --muted:#6B7280;
     --line:#e8eaef; --accent:#ff5a1f;
   }
-  :root.dark-mode {
-    --bg: #121212; --surface: #1E1E1E; --ink: #F3F4F6; --ink-2: #9CA3AF; --muted: #6B7280; --line: #374151; --accent:#ff5a1f;
-  }
   *{ -webkit-tap-highlight-color: transparent; }
   html,body{ background:var(--bg); color:var(--ink); transition: background 0.2s, color 0.2s;}
   body{ font-family:'Pretendard Variable',Pretendard,-apple-system,sans-serif; }
@@ -61,32 +58,18 @@
   .loc-simple b { font-weight: 700; color: var(--ink); }
   .price-clean { font-family: sans-serif; font-weight: 600; color: var(--ink); font-size: 15px; letter-spacing: -0.01em; }
   .size-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; border-radius: 6px; background: #FFFFFF; border: 1px solid #E0E0E0; color: #333333; }
-  body.dark-mode .size-cell { background: #1E1E1E; border-color: #374151; color: #F3F4F6; }
   .size-cell .sz { font-size: 0.68rem; font-weight: 600; color: #666; }
-  body.dark-mode .size-cell .sz { color: #9CA3AF; }
   .size-cell .qty { font-size: 0.95rem; font-weight: 800; }
   .size-cell.zero { background: #F5F5F5; border-color: #EEEEEE; color: #BDBDBD; }
-  body.dark-mode .size-cell.zero { background: #121212; border-color: #1F2937; color: #4B5563; }
   .size-cell.zero .qty, .size-cell.zero .sz { color: inherit; text-decoration: line-through; }
   .size-cell.danger { background: #FEF2F2; border-color: #FECDD3; color: #E11D48; }
-  body.dark-mode .size-cell.danger { background: #4c0519; border-color: #881337; color: #fecdd3; }
   .size-cell.danger .qty, .size-cell.danger .sz { color: inherit; }
   .size-cell.warn { background: #FFF7ED; border-color: #FED7AA; color: #D97706; }
-  body.dark-mode .size-cell.warn { background: #451a03; border-color: #78350f; color: #fde68a; }
   .size-cell.warn .qty, .size-cell.warn .sz { color: inherit; }
   .copyable { cursor: pointer; transition: opacity 0.1s; display:inline-flex; align-items:center; gap:4px; padding: 2px 6px -ml-1; border-radius: 6px; }
   .copyable:active { opacity: 0.5; background: #eee; }
   .copyable:hover { color: #c2410c; background: #fff0e9; }
   .modal-backdrop{ background:rgba(10,10,10,.55); backdrop-filter:blur(2px); }
-  /* 쇼룸 모드 켤 때 메모 가리기 추가 */
-  body.showroom-mode .real-qty { display: none !important; }
-  body.showroom-mode .showroom-qty { display: inline !important; }
-  body.showroom-mode .loc-simple { display: none !important; }
-  body.showroom-mode .showroom-hide { display: none !important; }
-  body.showroom-mode .detail-grid table th:nth-child(3),
-  body.showroom-mode .detail-grid table td:nth-child(3),
-  body.showroom-mode .detail-grid table th:nth-child(4),
-  body.showroom-mode .detail-grid table td:nth-child(4) { display: none !important; }
   .logo-symbol{ display:block; height:38px; width:auto; }
   .logo-symbol-lg{ display:block; height:64px; width:auto; margin:0 auto; }
   /* #dashboard 팝업 모드 — 재고앱 본체를 숨기고 로딩화면만 보여줘 대시보드로 바로 전환되게 함 */
@@ -142,8 +125,6 @@
     <div id="headerStatusSlot" class="hidden xl:flex flex-1 min-w-0 justify-center"></div>
     <div class="flex items-center gap-1 sm:gap-2 shrink-0">
       <button id="allTransfersBtn" aria-label="이동요청 목록" class="chip mono text-[11px] bg-blue-50 text-blue-700 border-blue-200" onclick="window.renderTransfers()"><i data-lucide="truck" class="w-3.5 h-3.5 inline-block align-[-2px] mr-1" aria-hidden="true"></i><span class="hidden sm:inline"> 이동요청 목록</span></button>
-      <button id="showroomBtn" aria-label="쇼룸 모드" class="chip mono text-[11px]"><i data-lucide="eye" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">쇼룸</span></button>
-      <button id="darkModeBtn" aria-label="다크 모드 전환" class="chip mono text-[11px]"><i data-lucide="moon" class="w-3.5 h-3.5 inline-block align-[-2px]" aria-hidden="true"></i></button>
       <button id="refreshBtn" aria-label="새로고침" class="chip mono text-xs"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i></button>
       <button id="adminBtn" class="brutal mono font-black px-2.5 sm:px-3 py-2 text-sm bg-[color:var(--surface)]">ADMIN</button>
     </div>
@@ -343,7 +324,7 @@
       <div id="uploadPanel" class="hidden">
         <button id="openSettings" class="text-xs mb-3 border px-2 py-1 bg-gray-100 rounded-lg">⚙️ 깃허브 설정 / 토큰 관리</button>
         <button id="openZoneManager" class="text-xs mb-3 ml-1.5 border px-2 py-1 rounded-lg" style="background:#fff0e9;color:#c2410c;border-color:#ffd8c4;">📍 창고 위치 관리</button>
-        <div id="drop" class="border-2 border-dashed border-gray-400 p-10 text-center cursor-pointer bg-gray-50 dark:bg-gray-800 rounded-xl">
+        <div id="drop" class="border-2 border-dashed border-gray-400 p-10 text-center cursor-pointer bg-gray-50 rounded-xl">
             <i data-lucide="upload-cloud" class="w-8 h-8 mx-auto text-gray-500 mb-2"></i>
             <div class="font-bold">엑셀 파일 클릭 또는 드래그</div>
             <div class="text-xs text-gray-500 mt-1">업로드 시 재고 변동량 자동 계산</div>
@@ -429,6 +410,6 @@
 <style>
 @keyframes fpv-pulse { 0%,100%{ box-shadow:0 0 0 4px rgba(255,90,31,.35);} 50%{ box-shadow:0 0 0 10px rgba(255,90,31,.12);} }
 </style>
-<script src="./app.js?v=2612222047"></script>
+<script src="./app.js?v=2612231049"></script>
 </body>
 </html>
