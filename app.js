@@ -80,10 +80,10 @@ style.innerHTML = `
     .chip[data-active="1"] { background-color:var(--ink) !important; color:#fff !important; border-color:var(--ink) !important; font-weight:600 !important; }
     .brand-hidden { display: none !important; }
     .card-img-wrap { position: relative; width: 88px; height: 88px; flex-shrink: 0; border-radius: 4px; background: var(--sunk); overflow: hidden; }
-    .loc-pill { display:inline-flex; align-items:center; gap:3px; max-width:100%; min-height:28px; color:var(--ink); font-size:14px; font-weight:600; cursor:pointer; }
-    span.loc-pill { cursor:default; }
-    .loc-pill.need { color:#8f2c06; }
-    .loc-pill svg { color:var(--ink-2); flex-shrink:0; }
+    .loc-pill { display:inline-flex; align-items:center; gap:3px; max-width:100%; min-height:28px; padding:0 8px 0 6px; border-radius:4px; background:var(--here); color:#fff; font-size:14px; font-weight:600; cursor:pointer; }
+    span.loc-pill { cursor:default; padding-left:8px; background:var(--dp-tint); color:var(--dp); }
+    span.loc-pill.need { background:var(--accent); color:var(--ink); }
+    .loc-pill svg { color:inherit; flex-shrink:0; }
     button.loc-pill:hover > span { text-decoration:underline; text-underline-offset:3px; }
     .size-wrap { display:flex; flex-wrap:wrap; gap:4px; margin:10px 0 8px; }
     .loc-pill > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -3964,7 +3964,7 @@ return items.sort((a, b) => b.dashSales - a.dashSales);
         const mixBar = `<div class="flex h-1.5 w-16 rounded-full overflow-hidden bg-gray-100" title="남 ${mPct}% · 여 ${wPct}%">${seg(mPct, 'bg-sky-400')}${seg(wPct, 'bg-pink-400')}${seg(uPct, 'bg-purple-300')}</div>`;
         const mixTxt = [g.mSales > 0 ? `남 ${mPct}%` : '', g.wSales > 0 ? `여 ${wPct}%` : ''].filter(Boolean).join(' · ');
         const revPct = totalRev > 0 ? (g.dashRev / totalRev * 100).toFixed(1) : '0.0';
-        const revPctBadge = `<span class="text-[12px] font-black text-red-500">${revPct}%</span>`;
+        const revPctBadge = `<span class="text-[12px] font-black text-gray-500">${revPct}%</span>`;
         const statsHtml = currentDashSort === 'rev'
             ? `<div class="stats"><div class="stat-primary-rev">${krw(g.dashRev)} ${revPctBadge}</div><div class="stat-secondary-rev">${fmt(g.dashSales)}개</div></div>`
             : `<div class="stats"><div class="stat-primary">${fmt(g.dashSales)}개</div><div class="stat-secondary">${krw(g.dashRev)} ${revPctBadge}</div></div>`;
@@ -4049,7 +4049,7 @@ return items.sort((a, b) => b.dashSales - a.dashSales);
 
             const rankClass = idx < 3 ? "rank top3" : "rank";
             const _revPct = totalRev > 0 ? (p.dashRev / totalRev * 100).toFixed(1) : '0.0';
-            const _revPctBadge = `<span class="text-[12px] font-black text-red-500">${_revPct}%</span>`;
+            const _revPctBadge = `<span class="text-[12px] font-black text-gray-500">${_revPct}%</span>`;
             const statsHtml = currentDashSort === 'rev'
                 ? `<div class="stats"><div class="stat-primary-rev">${krw(p.dashRev)} ${_revPctBadge}</div><div class="stat-secondary-rev">${fmt(p.dashSales)}개</div></div>`
                 : `<div class="stats"><div class="stat-primary">${fmt(p.dashSales)}개</div><div class="stat-secondary">${krw(p.dashRev)} ${_revPctBadge}</div></div>`;
@@ -4082,7 +4082,7 @@ return items.sort((a, b) => b.dashSales - a.dashSales);
             const total = Object.values(dataObj).reduce((a,b)=>a+b,0);
             return new Chart(ctx, {
                 type: 'bar',   // 도넛보다 순위를 견주기 쉽다. 가장 많은 것만 진하게
-                data: { labels: Object.keys(dataObj), datasets: [{ data: Object.values(dataObj), backgroundColor: Object.values(dataObj).map((v, i, all) => v === Math.max(...all) ? '#16181d' : '#a9afb8'), borderRadius: 3, maxBarThickness: 20 }] },
+                data: { labels: Object.keys(dataObj), datasets: [{ data: Object.values(dataObj), backgroundColor: Object.values(dataObj).map((v, i, all) => v === Math.max(...all) ? '#1a56c4' : '#9dbdf0'), borderRadius: 3, maxBarThickness: 20 }] },
                 options: {
                     indexAxis: 'y', responsive: true, maintainAspectRatio: false,
                     layout: { padding: { right: 78 } },
@@ -4598,21 +4598,21 @@ function card(p){
 
   let busanOnlyBadge = "";
   if (p.busanTotal > 0 && p.sinsaTotal === 0 && p.centerTotal === 0) {
-      busanOnlyBadge = `<span class="bdg">부산에만 있음</span>`;
+      busanOnlyBadge = `<span class="bdg here">부산에만 있음</span>`;
   }
   let otherBranchOnlyBadge = "";
   if (p.busanTotal === 0 && p.sinsaTotal > 0 && p.centerTotal === 0) {
-      otherBranchOnlyBadge = `<span class="bdg">신사에만 있음</span>`;
+      otherBranchOnlyBadge = `<span class="bdg warn">신사에만 있음</span>`;
   } else if (p.busanTotal === 0 && p.centerTotal > 0 && p.sinsaTotal === 0) {
-      otherBranchOnlyBadge = `<span class="bdg">물류에만 있음</span>`;
+      otherBranchOnlyBadge = `<span class="bdg warn">물류에만 있음</span>`;
   } else if (p.busanTotal === 0 && p.sinsaTotal > 0 && p.centerTotal > 0) {
-      otherBranchOnlyBadge = `<span class="bdg">신사·물류에만 있음</span>`;
+      otherBranchOnlyBadge = `<span class="bdg warn">신사·물류에만 있음</span>`;
   }
 
   // 판매 속도 뱃지
   const _cardSales = getSalesSummary(p.품번);
   let salesSpeedBadge = "";
-  if(_cardSales.speed === 'hot')      salesSpeedBadge = `<span class="bdg">7일에 ${_cardSales.d7}개 판매</span>`;
+  if(_cardSales.speed === 'hot')      salesSpeedBadge = `<span class="bdg warn">7일에 ${_cardSales.d7}개 판매</span>`;
   else if(_cardSales.speed === 'normal') salesSpeedBadge = `<span class="bdg">7일에 ${_cardSales.d7}개 판매</span>`;
 
   // RT 추천 뱃지: 등급(긴급·보충·구색·신상·인기·참고)과 첫 사이즈 — '참고'는 RT 필터를 켰을 때만 (카드가 어지럽지 않게)
@@ -4633,7 +4633,7 @@ function card(p){
   // 오늘 POS 판매 뱃지
   let todaySoldBadge = "";
   if ((p.todaySold || 0) > 0) {
-    todaySoldBadge = `<span class="bdg ink">오늘 ${p.todaySold}개 판매</span>`;
+    todaySoldBadge = `<span class="bdg sold">오늘 ${p.todaySold}개 판매</span>`;
   }
 
   // DP 배지
@@ -4645,7 +4645,7 @@ function card(p){
     if (_dpSt === 'soldDP') {
       dpBadge = `<span class="bdg act">품절DP ${_dpSizeLabel}</span>`;
     } else {
-      dpBadge = `<span class="bdg">DP ${_dpSizeLabel}</span>`;
+      dpBadge = `<span class="bdg dp">DP ${_dpSizeLabel}</span>`;
     }
   }
 
@@ -4698,11 +4698,11 @@ function card(p){
       const _pnLabel = p.promoName ? `<span class="opacity-75 text-[12px] font-bold">[${escapeHtml(p.promoName)}]</span> ` : '';
       const _previewLabel = p.promoIsPreview ? `<span class="text-[12px] font-bold text-gray-500 ml-0.5">미리보기</span>` : '';
       if (p.promoType === 'weekly') {
-          promoBadge = `<span class="bdg${p.promoIsPreview ? '' : ' ink'}">${_pnLabel}위클리특가 ${rateLabel}${p.promoEndDate?', '+p.promoEndDate+'까지':''}${_previewLabel}</span>`;
+          promoBadge = `<span class="bdg${p.promoIsPreview ? '' : ' sale'}">${_pnLabel}위클리특가 ${rateLabel}${p.promoEndDate?', '+p.promoEndDate+'까지':''}${_previewLabel}</span>`;
           priceDisplay = `
             <div class="flex flex-col items-end leading-tight">
                 <span class="text-xs text-gray-500 line-through mb-0.5">${krw(p.소비자가)}</span>
-                <span class="text-lg sm:text-[20px] font-black ${p.promoIsPreview ? 'text-gray-500' : ''}">${krw(p.currentPromoPrice)}</span>
+                <span class="text-lg sm:text-[20px] font-black ${p.promoIsPreview ? 'text-gray-500' : 'text-purple-700'}">${krw(p.currentPromoPrice)}</span>
             </div>`;
       } else {
           const _erInt = Math.round((p.promoEventRate||0)*100);
@@ -4723,12 +4723,12 @@ function card(p){
           if(_isGray) _steps.push(p.promoStartLabel ? `${p.promoStartLabel}부터` : '미리보기');
           const _tip = (p.promoName ? `[${p.promoName}] ` : '') + [(_erInt > 0 && p.promoEventPrice) ? `기획전가 ${krw(p.promoEventPrice)}` : '', `최종 ${rateInt}% ${krw(p.currentPromoPrice)}`].filter(Boolean).join(' → ');
           // 좁은 카드(태블릿 3열)에서는 '·' 자리에서만 줄이 바뀌게 항목마다 묶는다
-          if(_steps.length) promoSummary = `<div class="${_isGray ? 'text-gray-500' : 'text-[color:var(--ink)]'}" title="${escapeHtml(_tip)}">${_steps.map(s => `<span class="whitespace-nowrap">${s}</span>`).join(', ')}</div>`;
+          if(_steps.length) promoSummary = `<div class="${_isGray ? 'text-gray-500' : 'text-purple-700'}" title="${escapeHtml(_tip)}">${_steps.map(s => `<span class="whitespace-nowrap">${s}</span>`).join(', ')}</div>`;
           if(p.promoNext) promoSummary += `<div class="text-gray-500" title="${escapeHtml(p.promoNext.name)}"><span class="whitespace-nowrap">${p.promoNext.start}부터 ${p.promoNext.storeOnly ? '매장 단독 ' : ''}${Math.round(p.promoNext.rate * 100)}% ${krw(p.promoNext.price)}</span></div>`;
           priceDisplay = `
             <div class="flex flex-col items-end leading-tight">
-                <span class="text-xs mb-0.5"><b class="mr-1" style="color:${_isGray ? 'var(--muted)' : 'var(--accent-ink)'}">${rateInt}%</b><span class="text-gray-500 line-through">${krw(p.소비자가)}</span></span>
-                <span class="text-[17px] sm:text-lg font-black ${_isGray ? 'text-gray-500' : ''}">${krw(p.currentPromoPrice)}</span>
+                <span class="text-xs mb-0.5"><b class="bdg ${_isGray ? '' : 'sale'} mr-1">${rateInt}%</b><span class="text-gray-500 line-through">${krw(p.소비자가)}</span></span>
+                <span class="text-[17px] sm:text-lg font-black ${_isGray ? 'text-gray-500' : 'text-purple-700'}">${krw(p.currentPromoPrice)}</span>
             </div>`;
       }
   }
@@ -4823,7 +4823,7 @@ function card(p){
               const _szWide = window.sizeUnit !== 'KR' && _szLabel.length > 3;
               let cls = "size-cell tnum shrink-0 " + (_szWide ? "w-[52px] " : "w-[42px] ");
               if(q===0) cls+="zero";
-              const todayTag = soldToday > 0 ? `<span class="tag">오늘 ${soldToday}</span>` : '';
+              const todayTag = soldToday > 0 ? `<span class="tag sold">오늘 ${soldToday}</span>` : '';
               const _ovTag = s._override ? `<span class='tag' title="보정값 ${s._override.actual}개(${s._override.at||''}) · 이후 판매 반영해 현재 ${s._override.effective}개">보정${s._overrideStale?'?':''}</span>` : '';
 
               const _dfTag = s.defect ? `<span class="tag bad" title="${escapeHtml((s.defectInfo && s.defectInfo.reason || '') + ' ' + s.defect + '개 — 판매 불가')}">불량 ${s.defect}</span>` : '';
@@ -4836,7 +4836,7 @@ function card(p){
     ${_bcBtnHtml}
     <div class="flex items-end justify-between gap-2 border-t border-gray-100 pt-2 mt-auto shrink-0">
         <div class="min-w-0 text-[13px] text-gray-500 leading-snug">
-            <div>부산 <b class="text-gray-900">${p.busanTotal}</b>, 신사 ${p.sinsaTotal}, 물류 ${p.centerTotal}</div>
+            <div>부산 <b class="text-[15px] ${p.busanTotal > 0 ? 'text-blue-700' : 'text-red-600'}">${p.busanTotal}</b>, 신사 ${p.sinsaTotal}, 물류 ${p.centerTotal}</div>
             ${promoSummary}
         </div>
         <div class="shrink-0">${priceDisplay}</div>
@@ -5842,8 +5842,8 @@ const RT_RECENT_RET_DAYS = 30;   // 반납한 사이즈는 이 기간 동안 다
 const RT_GRADES = {
     urgent: { label: '긴급',     base: 400, color: '#b3211c', bg: '#fdeceb', bd: '#efc4c1' },
     refill: { label: '보충',     base: 300, color: '#14703a', bg: '#eef6f0', bd: '#bfd8c8' },
-    size:   { label: '구색',     base: 200, color: '#16181d', bg: '#f4f5f6', bd: '#e2e4e8' },
-    hot:    { label: '신상·인기', base: 150, color: '#16181d', bg: '#f4f5f6', bd: '#b9bec6' },
+    size:   { label: '구색',     base: 200, color: '#1a56c4', bg: '#eaf2ff', bd: '#a9c8f7' },
+    hot:    { label: '신상·인기', base: 150, color: '#8a5200', bg: '#ffedc2', bd: '#efcf88' },
     ref:    { label: '참고',     base: 50,  color: '#5d636d', bg: '#f4f5f6', bd: '#e2e4e8' },
 };
 const RT_GRADE_ORDER = ['urgent', 'refill', 'size', 'hot', 'ref'];
@@ -6376,10 +6376,10 @@ function openDetail(p){
                 : `<span class="text-gray-400 text-sm">-</span>`;
 
             let centerRtBtn = s.center > 0
-                ? `<button onclick="quickRT('${p.품번}','${s.size}','물류',1,this)" class="bg-gray-700 hover:bg-black text-white py-1 px-1 rounded-lg flex items-center justify-center w-full transition-colors gap-1 text-xs font-black"><i data-lucide="arrow-left-right" class="w-3 h-3 shrink-0"></i>${s.center}</button>`
+                ? `<button onclick="quickRT('${p.품번}','${s.size}','물류',1,this)" class="bg-green-700 hover:bg-black text-white py-1 px-1 rounded-lg flex items-center justify-center w-full transition-colors gap-1 text-xs font-black"><i data-lucide="arrow-left-right" class="w-3 h-3 shrink-0"></i>${s.center}</button>`
                 : `<span class="text-gray-400 text-sm">-</span>`;
             let sinsaRtBtn = s.sinsa > 0
-                ? `<button onclick="quickRT('${p.품번}','${s.size}','신사',1,this)" class="bg-white hover:bg-gray-100 text-gray-900 border border-gray-900 py-1 px-1 rounded-lg flex items-center justify-center w-full transition-colors gap-1 text-xs font-black"><i data-lucide="arrow-left-right" class="w-3 h-3 shrink-0"></i>${s.sinsa}</button>`
+                ? `<button onclick="quickRT('${p.품번}','${s.size}','신사',1,this)" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 py-1 px-1 rounded-lg flex items-center justify-center w-full transition-colors gap-1 text-xs font-black"><i data-lucide="arrow-left-right" class="w-3 h-3 shrink-0"></i>${s.sinsa}</button>`
                 : `<span class="text-gray-400 text-sm">-</span>`;
             return `<tr class="border-b border-gray-100 last:border-0 hover:bg-gray-50/50 ${s.busan===0?'bg-amber-50/60':''}">
                 <td class="py-1.5 px-1 font-black text-center border-r border-gray-100 text-sm whitespace-nowrap">${s.size}${(s.busan>0 && !s.barcode) ? `<span title="바코드 없음" style="color:#b3211c;font-size:12px;margin-left:4px;">바코드 없음</span>` : ''}</td>
@@ -6504,7 +6504,7 @@ function openDetail(p){
 
     let html = `<div class="rounded-xl border p-3" style="border-color:var(--line);">
       <div class="flex items-center justify-between mb-2">
-        <span class="text-xs font-black flex items-center gap-1.5" style="color:#8f2c06;">위치${shownLocs.length > 1 ? ` (${shownLocs.length})` : ''}</span>
+        <span class="text-xs font-black flex items-center gap-1.5" style="color:var(--here);">위치${shownLocs.length > 1 ? ` (${shownLocs.length})` : ''}</span>
         ${isAdmin ? `<button onclick="window.openZoneManager()" class="text-[12px] font-bold text-gray-500 hover:text-gray-700">구역 관리</button>` : ''}
       </div>`;
 
@@ -6532,7 +6532,7 @@ function openDetail(p){
                         ${storeMapSvg({ highlightZoneId: zone.id, compact: true })}
                     </div>
                     <div class="min-w-0 flex-1">
-                        <div class="group-hover:underline truncate" style="font-size:18px;line-height:1.2;font-weight:900;color:#8f2c06;letter-spacing:-0.5px;">${escapeHtml(zoneAddress(zone, asn.slot))}</div>
+                        <div class="group-hover:underline truncate" style="font-size:18px;line-height:1.2;font-weight:900;color:var(--here);letter-spacing:-0.5px;">${escapeHtml(zoneAddress(zone, asn.slot))}</div>
                         <div class="text-xs font-bold text-gray-500 mt-0.5 truncate">${escapeHtml(zone.label)}</div>
                     </div>
                 </div>

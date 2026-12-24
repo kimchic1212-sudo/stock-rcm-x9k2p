@@ -12,7 +12,8 @@
     --bg:#fff; --surface:#fff; --sunk:#f4f5f6;
     --ink:#16181d; --ink-2:#535963; --muted:#5d636d;
     --line:#e2e4e8; --line-2:#b9bec6; --accent:#ff5a1f; --accent-ink:#b83a0b; --accent-tint:#ffe3d8;
-    --pos:#14703a; --warn:#8a5200; --neg:#b3211c;
+    --pos:#14703a; --pos-tint:#e3f4e9; --warn:#8a5200; --warn-tint:#ffedc2; --neg:#c21f1a; --neg-tint:#fdeceb;
+    --here:#1a56c4; --here-tint:#eaf2ff; --here-line:#a9c8f7; --sale:#7430c4; --sale-tint:#f4ecfd; --dp:#0f6b70; --dp-tint:#e4f5f5;
   }
   *{ -webkit-tap-highlight-color: transparent; }
   html,body{ background:var(--bg); color:var(--ink); transition: background 0.2s, color 0.2s;}
@@ -74,17 +75,23 @@
   .loc-simple { font-size: 13px; color: #666; margin-top: auto; padding-top:12px; border-top: 1px solid var(--line); display:flex; justify-content:space-between; align-items:center;}
   .loc-simple b { font-weight: 700; color: var(--ink); }
   .price-clean { font-family: sans-serif; font-weight: 600; color: var(--ink); font-size: 15px; letter-spacing: -0.01em; }
-  .size-cell { display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:42px; min-height:46px; border-radius:4px; background:#fff; border:1px solid var(--line-2); color:var(--ink); padding:3px 2px; }
-  .size-cell .sz { font-size:12px; font-weight:500; line-height:1.2; color:var(--ink-2); }
+  .size-cell { display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:42px; min-height:46px; border-radius:4px; background:var(--here-tint); border:1px solid var(--here-line); color:var(--here); padding:3px 2px; }
+  .size-cell .sz { font-size:12px; font-weight:600; line-height:1.2; color:var(--ink); }
   .size-cell .qty { font-size:17px; font-weight:700; line-height:1.15; }
-  .size-cell.zero { background:var(--sunk); border-color:transparent; }
-  .size-cell.zero .sz { font-size:13px; }
+  .size-cell.zero { background:var(--sunk); border-color:transparent; color:var(--muted); }
+  .size-cell.zero .sz { font-size:13px; font-weight:400; color:var(--muted); }
   .size-cell .tag { font-size:12px; font-weight:600; line-height:1.2; margin-top:2px; color:var(--accent-ink); white-space:nowrap; }
+  .size-cell .tag.sold { color:var(--pos); }
   .size-cell .tag.bad { color:var(--neg); }
-  /* 상태 배지 — 손이 가야 하는 것만 색(.act·.bad), 알려 주기만 하는 것은 회색 */
-  .bdg { display:inline-flex; align-items:center; border-radius:4px; padding:1px 6px; font-size:12px; font-weight:600; line-height:1.55; background:var(--sunk); color:var(--ink-2); }
-  .bdg.act { background:var(--accent-tint); color:#8f2c06; }
-  .bdg.bad { background:#fdeceb; color:var(--neg); }
+  /* 상태 배지 — 색마다 뜻이 하나 (DESIGN.md). 꽉 찬 색은 지금 손이 가야 하거나 오늘 일어난 것만 */
+  .bdg { display:inline-flex; align-items:center; border-radius:4px; padding:1px 7px; font-size:12px; font-weight:600; line-height:1.6; background:var(--sunk); color:var(--ink-2); }
+  .bdg.act { background:var(--accent); color:var(--ink); }
+  .bdg.bad { background:var(--neg); color:#fff; }
+  .bdg.warn { background:var(--warn-tint); color:var(--warn); }
+  .bdg.here { background:var(--here-tint); color:var(--here); }
+  .bdg.dp { background:var(--dp-tint); color:var(--dp); }
+  .bdg.sale { background:var(--sale); color:#fff; }
+  .bdg.sold { background:var(--pos); color:#fff; }
   .bdg.ink { background:var(--ink); color:#fff; }
   .copyable { cursor: pointer; transition: opacity 0.1s; display:inline-flex; align-items:center; gap:4px; padding: 2px 6px -ml-1; border-radius: 6px; }
   .copyable:active { opacity: 0.5; background: #eee; }
@@ -118,7 +125,7 @@
   button[data-cart] { position: relative; }
   button[data-cart]::after { content: attr(data-cart); position: absolute; top: -7px; right: -7px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: var(--ink); font-size: 12px; font-weight: 700; line-height: 19px; text-align: center; box-shadow: 0 0 0 2px #fff; pointer-events: none; }
 </style>
-<link rel="stylesheet" href="./libs/tailwind.css?v=2612241219">
+<link rel="stylesheet" href="./libs/tailwind.css?v=2612241320">
 </head>
 <body class="min-h-screen pb-20">
 <script>
@@ -426,6 +433,6 @@
 <style>
 @keyframes fpv-pulse { 0%,100%{ box-shadow:0 0 0 4px rgba(255,90,31,.35);} 50%{ box-shadow:0 0 0 10px rgba(255,90,31,.12);} }
 </style>
-<script src="./app.js?v=2612241219"></script>
+<script src="./app.js?v=2612241320"></script>
 </body>
 </html>
