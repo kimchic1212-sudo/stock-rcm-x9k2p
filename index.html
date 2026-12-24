@@ -78,6 +78,8 @@
   .size-cell { display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:42px; min-height:46px; border-radius:4px; background:var(--here-tint); border:1px solid var(--here-line); color:var(--here); padding:3px 2px; }
   .size-cell .sz { font-size:12px; font-weight:700; line-height:1.2; color:var(--ink); }
   .size-cell .qty { font-size:17px; font-weight:800; line-height:1.15; }
+  .size-cell.one { background:var(--neg-tint); border-color:#f3b9b4; color:var(--neg); }
+  .size-cell.two { background:var(--warn-tint); border-color:#f0cf86; color:var(--warn); }
   .size-cell.zero { background:var(--sunk); border-color:transparent; color:var(--muted); }
   .size-cell.zero .sz { font-size:13px; font-weight:400; color:var(--muted); }
   .size-cell .tag { font-size:12px; font-weight:600; line-height:1.2; margin-top:2px; color:var(--accent-ink); white-space:nowrap; }
@@ -125,7 +127,7 @@
   button[data-cart] { position: relative; }
   button[data-cart]::after { content: attr(data-cart); position: absolute; top: -7px; right: -7px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: var(--ink); font-size: 12px; font-weight: 700; line-height: 19px; text-align: center; box-shadow: 0 0 0 2px #fff; pointer-events: none; }
 </style>
-<link rel="stylesheet" href="./libs/tailwind.css?v=2612241500">
+<link rel="stylesheet" href="./libs/tailwind.css?v=2612241630">
 </head>
 <body class="min-h-screen pb-20">
 <script>
@@ -433,6 +435,6 @@
 <style>
 @keyframes fpv-pulse { 0%,100%{ box-shadow:0 0 0 4px rgba(255,90,31,.35);} 50%{ box-shadow:0 0 0 10px rgba(255,90,31,.12);} }
 </style>
-<script src="./app.js?v=2612241500"></script>
+<script src="./app.js?v=2612241630"></script>
 </body>
 </html>

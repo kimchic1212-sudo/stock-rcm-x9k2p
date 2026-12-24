@@ -4822,7 +4822,7 @@ function card(p){
               const _szLabel = convertSizeLabel(s.size, p.gender||p.성별||'', p.브랜드||'');
               const _szWide = window.sizeUnit !== 'KR' && _szLabel.length > 3;
               let cls = "size-cell tnum shrink-0 " + (_szWide ? "w-[52px] " : "w-[42px] ");
-              if(q===0) cls+="zero";
+              if(q===0) cls+="zero"; else if(q===1) cls+="one"; else if(q===2) cls+="two";   // 얼마 안 남은 사이즈는 색으로 (2026-12-24)
               const todayTag = soldToday > 0 ? `<span class="tag sold">오늘 ${soldToday}</span>` : '';
               const _ovTag = s._override ? `<span class='tag' title="보정값 ${s._override.actual}개(${s._override.at||''}) · 이후 판매 반영해 현재 ${s._override.effective}개">보정${s._overrideStale?'?':''}</span>` : '';
 
