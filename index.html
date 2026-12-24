@@ -9,20 +9,21 @@
 <script src="./libs/lucide.min.js"></script>
 <style>
   :root{
-    --bg:#f2f3f5; --surface:#FFFFFF;
-    --ink:#0A0A0A; --ink-2:#3D3D3D; --muted:#6B7280;
-    --line:#e8eaef; --accent:#ff5a1f;
+    --bg:#fff; --surface:#fff; --sunk:#f4f5f6;
+    --ink:#16181d; --ink-2:#535963; --muted:#5d636d;
+    --line:#e2e4e8; --line-2:#b9bec6; --accent:#ff5a1f; --accent-ink:#b83a0b; --accent-tint:#ffe3d8;
+    --pos:#14703a; --warn:#8a5200; --neg:#b3211c;
   }
   *{ -webkit-tap-highlight-color: transparent; }
   html,body{ background:var(--bg); color:var(--ink); transition: background 0.2s, color 0.2s;}
   body{ font-family:'Pretendard Variable',Pretendard,-apple-system,sans-serif; }
-  .mono{ font-family:ui-monospace,monospace; font-feature-settings:"tnum","zero"; letter-spacing:-.005em; }
+  .mono{ font-variant-numeric:tabular-nums; }
   .tnum{ font-variant-numeric:tabular-nums; }
-  .card{ background:var(--surface); border:1px solid var(--line); border-radius:10px; position:relative; }
-  .card-hover:hover{ border-color:#0A0A0A; }
-  .ipt{ border:1px solid var(--line); background:var(--surface); padding:.6rem .8rem; border-radius:10px; color:var(--ink); font-weight:600;}
-  .brutal{ border:2px solid var(--ink); border-radius:10px; box-shadow:3px 3px 0 0 var(--ink); }
-  .chip{ display:inline-flex; align-items:center; gap:.32rem; padding:.32rem .6rem; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--ink-2); font-weight:600; font-size:.76rem; cursor:pointer; }
+  .card{ background:var(--surface); border:1px solid var(--line); border-radius:6px; position:relative; }
+  .card-hover:hover{ border-color:var(--line-2); }
+  .ipt{ border:1px solid var(--line); background:var(--surface); padding:.6rem .8rem; border-radius:6px; color:var(--ink); font-weight:500;}
+  .brutal{ border:1px solid var(--line-2); border-radius:6px; min-height:40px; }
+  .chip{ display:inline-flex; align-items:center; gap:.32rem; padding:.32rem .6rem; min-height:36px; border-radius:6px; border:1px solid var(--line); background:var(--surface); color:var(--ink-2); font-weight:500; font-size:13px; cursor:pointer; }
   .chip[data-active="1"]{ background:var(--ink); color:#fff; border-color:var(--ink); }
   /* 펼친 패널 버튼은 검정(=조건 켜짐) 대신 굵은 테두리 (12/17) */
   .chip[data-open="1"]:not([data-active="1"]){ border-color:var(--ink); color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink); }
@@ -54,22 +55,41 @@
   @media (pointer: coarse){
     #filterDetails .chip, #filterDetails select, #activeFilterBar button, #scanBtn{ min-height:44px; }
   }
+  /* 기본값(전체·재고있음)은 검게 칠하지 않는다 — 검은 단추는 직접 건 조건만 */
+  .chip[data-cat="ALL"][data-active="1"], .chip[data-gender="ALL"][data-active="1"], .chip[data-stock][data-active="1"]{ background:var(--sunk) !important; color:var(--ink) !important; border-color:var(--line-2) !important; }
+  /* 휴대폰: 검색 한 줄, 분류 한 줄, 조건 한 줄(옆으로 민다), 개수·정렬 한 줄 */
+  @media (max-width:639px){
+    #statusCard{ border:0; padding:0; } #statusCard > div:first-child, #statusCard [data-sales-db]{ display:none; }
+    #statusSection{ margin-top:8px; } section.sticky{ margin-top:4px; } section.sticky > .card{ border-width:0 0 1px; border-radius:0; padding:4px 0 8px; }
+    #catRow{ display:contents; } #filterDetails > *, #countGroup{ order:3; } #filterDetails > #fltRow{ order:2; } #countGroup{ order:9; margin-left:0; } #resultCount{ margin-right:auto; }
+    #catGroup, #fltRow{ order:1; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin-right:-16px; padding-right:16px; }
+    #catGroup::-webkit-scrollbar, #fltRow::-webkit-scrollbar{ display:none; }
+    #catGroup > *, #fltRow > *{ flex-shrink:0; } #catGroup > div{ flex-wrap:nowrap; border-left:1px solid var(--line); padding-left:8px; margin-left:2px; }
+    #catGroup .flbl, #fltRow > .flbl, .chip[data-cat="ALL"], .chip[data-gender="ALL"]{ display:none; }
+    #activeFilterBar{ flex-wrap:nowrap; }
+  }
+  #q::-webkit-search-cancel-button{ display:none; } #q:placeholder-shown ~ #clearQ{ display:none; }
+  .flbl{ white-space:nowrap; }
+  .brand-sort-btn[data-active="1"], .dash-view-btn[data-active="1"], .size-unit-btn[data-active="1"]{ background:var(--ink) !important; color:#fff !important; }
   .loc-simple { font-size: 13px; color: #666; margin-top: auto; padding-top:12px; border-top: 1px solid var(--line); display:flex; justify-content:space-between; align-items:center;}
   .loc-simple b { font-weight: 700; color: var(--ink); }
   .price-clean { font-family: sans-serif; font-weight: 600; color: var(--ink); font-size: 15px; letter-spacing: -0.01em; }
-  .size-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; border-radius: 6px; background: #FFFFFF; border: 1px solid #E0E0E0; color: #333333; }
-  .size-cell .sz { font-size: 0.68rem; font-weight: 600; color: #666; }
-  .size-cell .qty { font-size: 0.95rem; font-weight: 800; }
-  .size-cell.zero { background: #F5F5F5; border-color: #EEEEEE; color: #BDBDBD; }
-  .size-cell.zero .qty, .size-cell.zero .sz { color: inherit; text-decoration: line-through; }
-  .size-cell.danger { background: #FEF2F2; border-color: #FECDD3; color: #E11D48; }
-  .size-cell.danger .qty, .size-cell.danger .sz { color: inherit; }
-  .size-cell.warn { background: #FFF7ED; border-color: #FED7AA; color: #D97706; }
-  .size-cell.warn .qty, .size-cell.warn .sz { color: inherit; }
+  .size-cell { display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:42px; min-height:46px; border-radius:4px; background:#fff; border:1px solid var(--line-2); color:var(--ink); padding:3px 2px; }
+  .size-cell .sz { font-size:12px; font-weight:500; line-height:1.2; color:var(--ink-2); }
+  .size-cell .qty { font-size:17px; font-weight:700; line-height:1.15; }
+  .size-cell.zero { background:var(--sunk); border-color:transparent; }
+  .size-cell.zero .sz { font-size:13px; }
+  .size-cell .tag { font-size:12px; font-weight:600; line-height:1.2; margin-top:2px; color:var(--accent-ink); white-space:nowrap; }
+  .size-cell .tag.bad { color:var(--neg); }
+  /* 상태 배지 — 손이 가야 하는 것만 색(.act·.bad), 알려 주기만 하는 것은 회색 */
+  .bdg { display:inline-flex; align-items:center; border-radius:4px; padding:1px 6px; font-size:12px; font-weight:600; line-height:1.55; background:var(--sunk); color:var(--ink-2); }
+  .bdg.act { background:var(--accent-tint); color:#8f2c06; }
+  .bdg.bad { background:#fdeceb; color:var(--neg); }
+  .bdg.ink { background:var(--ink); color:#fff; }
   .copyable { cursor: pointer; transition: opacity 0.1s; display:inline-flex; align-items:center; gap:4px; padding: 2px 6px -ml-1; border-radius: 6px; }
   .copyable:active { opacity: 0.5; background: #eee; }
-  .copyable:hover { color: #c2410c; background: #fff0e9; }
-  .modal-backdrop{ background:rgba(10,10,10,.55); backdrop-filter:blur(2px); }
+  .copyable:hover { background: var(--sunk); }
+  .modal-backdrop{ background:rgba(22,24,29,.5); }
   .logo-symbol{ display:block; height:38px; width:auto; }
   .logo-symbol-lg{ display:block; height:64px; width:auto; margin:0 auto; }
   /* #dashboard 팝업 모드 — 재고앱 본체를 숨기고 로딩화면만 보여줘 대시보드로 바로 전환되게 함 */
@@ -91,14 +111,14 @@
 </style>
 <style>
   /* RT 담기(2026-09-30): 아래 막대와 버튼 모서리 뱃지 */
-  #rtCartBar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 9990; display: flex; gap: 6px; align-items: center; background: var(--ink); color: #fff; border-radius: 999px; padding: 5px 5px 5px 14px; box-shadow: 0 6px 20px rgba(10,10,10,.25); font-size: 13px; font-weight: 700; white-space: nowrap; }
+  #rtCartBar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 9990; display: flex; gap: 6px; align-items: center; background: var(--ink); color: #fff; border-radius: 8px; padding: 5px 5px 5px 14px; font-size: 13px; font-weight: 700; white-space: nowrap; }
   #rtCartBar .rt-open { color: #fff; display: flex; align-items: center; gap: 2px; min-height: 38px; }
-  #rtCartBar .rt-send { background: var(--accent); color: #fff; border-radius: 999px; padding: 0 16px; min-height: 38px; font-weight: 900; }
+  #rtCartBar .rt-send { background: var(--accent); color: var(--ink); border-radius: 6px; padding: 0 16px; min-height: 38px; font-weight: 900; }
   #rtCartBar .rt-send:disabled { opacity: .6; }
   button[data-cart] { position: relative; }
-  button[data-cart]::after { content: attr(data-cart); position: absolute; top: -7px; right: -7px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 900; line-height: 19px; text-align: center; box-shadow: 0 0 0 2px #fff; pointer-events: none; }
+  button[data-cart]::after { content: attr(data-cart); position: absolute; top: -7px; right: -7px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: var(--ink); font-size: 12px; font-weight: 700; line-height: 19px; text-align: center; box-shadow: 0 0 0 2px #fff; pointer-events: none; }
 </style>
-<link rel="stylesheet" href="./libs/tailwind.css?v=2609301432">
+<link rel="stylesheet" href="./libs/tailwind.css?v=2612241219">
 </head>
 <body class="min-h-screen pb-20">
 <script>
@@ -109,24 +129,20 @@
     document.body.insertAdjacentHTML('beforeend', '<div id="dashOnlyLoading"><div class="spin"></div><span>판매 데이터 불러오는 중…</span></div>');
   }
 </script>
-<svg style="display:none" xmlns="http://www.w3.org/2000/svg"><symbol id="rcm-logo" viewBox="0 0 649 250"><path d="M 112.640625 108.160156 C 112.640625 102.378906 107.171875 101.089844 100.03125 101.089844 L 90.070312 101.089844 L 90.070312 115.230469 L 100.03125 115.230469 C 107.179688 115.230469 112.640625 114.019531 112.640625 108.160156 "/><path d="M 158.878906 128.089844 L 175.359375 128.089844 L 167.160156 104.261719 Z M 158.878906 128.089844 "/><path d="M 564.710938 101.601562 L 564.710938 151.210938 L 549.558594 151.210938 L 549.558594 101.601562 L 529.128906 101.601562 L 529.128906 88.671875 L 585.25 88.671875 L 585.25 101.601562 Z M 523.859375 151.210938 L 505.539062 151.210938 L 479.921875 108.050781 L 479.921875 151.210938 L 465.390625 151.210938 L 465.390625 88.628906 L 483.710938 88.628906 L 509.328125 131.789062 L 509.328125 88.628906 L 523.859375 88.628906 Z M 456.800781 101.601562 L 422.898438 101.601562 L 422.898438 112.582031 L 454.96875 112.582031 L 454.96875 125.628906 L 422.898438 125.628906 L 422.898438 138.25 L 456.800781 138.25 L 456.800781 151.300781 L 407.820312 151.300781 L 407.820312 88.640625 L 456.800781 88.640625 L 456.800781 101.609375 Z M 397.160156 151.210938 L 382.550781 151.210938 L 382.550781 101.089844 L 368.289062 151.25 L 354.109375 151.25 L 339.738281 101.171875 L 339.738281 151.25 L 325.128906 151.25 L 325.128906 88.628906 L 348.921875 88.628906 L 361.179688 133.511719 L 373.679688 88.628906 L 397.191406 88.628906 L 397.191406 151.210938 L 397.148438 151.210938 Z M 316.550781 101.601562 L 282.648438 101.601562 L 282.648438 112.582031 L 314.71875 112.582031 L 314.71875 125.628906 L 282.648438 125.628906 L 282.648438 138.25 L 316.550781 138.25 L 316.550781 151.300781 L 267.570312 151.300781 L 267.570312 88.640625 L 316.550781 88.640625 L 316.550781 101.609375 Z M 230.511719 152.339844 C 210.589844 152.339844 198.519531 139.921875 198.519531 119.878906 C 198.519531 99.839844 211.019531 87.609375 230.941406 87.609375 C 246.988281 87.609375 258.238281 97.808594 260.46875 112.019531 L 245.671875 112.019531 C 243.988281 103.46875 237.578125 99.75 230.441406 99.75 C 221.460938 99.75 214.511719 107.089844 214.511719 119.871094 C 214.511719 132.648438 221.460938 140.140625 230.640625 140.140625 C 237.160156 140.140625 244.390625 137.371094 246.148438 127.871094 L 260.949219 127.871094 C 258.609375 142.398438 246.648438 152.320312 230.519531 152.320312 L 230.519531 152.339844 Z M 183.289062 151.210938 L 179.421875 140.082031 L 154.738281 140.082031 L 150.949219 151.210938 L 134.898438 151.210938 L 158.960938 88.628906 L 175.519531 88.628906 L 199.660156 151.210938 Z M 512.609375 0 L 100.71875 88.671875 C 116.730469 88.832031 128.570312 92.808594 128.570312 108.011719 C 128.570312 117.230469 123.378906 122.5 116.070312 125.269531 L 131.851562 151.25 L 114.121094 151.25 L 100.289062 127.691406 L 90.058594 127.691406 L 90.058594 151.25 L 74.980469 151.25 L 74.980469 94.21875 L 0 110.351562 L 135.679688 250 L 648.289062 139.648438 Z M 512.609375 0 "/></symbol></svg>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg"><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21Z M12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5Z" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"/></symbol><symbol id="rcm-logo" viewBox="0 0 649 250"><path d="M 112.640625 108.160156 C 112.640625 102.378906 107.171875 101.089844 100.03125 101.089844 L 90.070312 101.089844 L 90.070312 115.230469 L 100.03125 115.230469 C 107.179688 115.230469 112.640625 114.019531 112.640625 108.160156 "/><path d="M 158.878906 128.089844 L 175.359375 128.089844 L 167.160156 104.261719 Z M 158.878906 128.089844 "/><path d="M 564.710938 101.601562 L 564.710938 151.210938 L 549.558594 151.210938 L 549.558594 101.601562 L 529.128906 101.601562 L 529.128906 88.671875 L 585.25 88.671875 L 585.25 101.601562 Z M 523.859375 151.210938 L 505.539062 151.210938 L 479.921875 108.050781 L 479.921875 151.210938 L 465.390625 151.210938 L 465.390625 88.628906 L 483.710938 88.628906 L 509.328125 131.789062 L 509.328125 88.628906 L 523.859375 88.628906 Z M 456.800781 101.601562 L 422.898438 101.601562 L 422.898438 112.582031 L 454.96875 112.582031 L 454.96875 125.628906 L 422.898438 125.628906 L 422.898438 138.25 L 456.800781 138.25 L 456.800781 151.300781 L 407.820312 151.300781 L 407.820312 88.640625 L 456.800781 88.640625 L 456.800781 101.609375 Z M 397.160156 151.210938 L 382.550781 151.210938 L 382.550781 101.089844 L 368.289062 151.25 L 354.109375 151.25 L 339.738281 101.171875 L 339.738281 151.25 L 325.128906 151.25 L 325.128906 88.628906 L 348.921875 88.628906 L 361.179688 133.511719 L 373.679688 88.628906 L 397.191406 88.628906 L 397.191406 151.210938 L 397.148438 151.210938 Z M 316.550781 101.601562 L 282.648438 101.601562 L 282.648438 112.582031 L 314.71875 112.582031 L 314.71875 125.628906 L 282.648438 125.628906 L 282.648438 138.25 L 316.550781 138.25 L 316.550781 151.300781 L 267.570312 151.300781 L 267.570312 88.640625 L 316.550781 88.640625 L 316.550781 101.609375 Z M 230.511719 152.339844 C 210.589844 152.339844 198.519531 139.921875 198.519531 119.878906 C 198.519531 99.839844 211.019531 87.609375 230.941406 87.609375 C 246.988281 87.609375 258.238281 97.808594 260.46875 112.019531 L 245.671875 112.019531 C 243.988281 103.46875 237.578125 99.75 230.441406 99.75 C 221.460938 99.75 214.511719 107.089844 214.511719 119.871094 C 214.511719 132.648438 221.460938 140.140625 230.640625 140.140625 C 237.160156 140.140625 244.390625 137.371094 246.148438 127.871094 L 260.949219 127.871094 C 258.609375 142.398438 246.648438 152.320312 230.519531 152.320312 L 230.519531 152.339844 Z M 183.289062 151.210938 L 179.421875 140.082031 L 154.738281 140.082031 L 150.949219 151.210938 L 134.898438 151.210938 L 158.960938 88.628906 L 175.519531 88.628906 L 199.660156 151.210938 Z M 512.609375 0 L 100.71875 88.671875 C 116.730469 88.832031 128.570312 92.808594 128.570312 108.011719 C 128.570312 117.230469 123.378906 122.5 116.070312 125.269531 L 131.851562 151.25 L 114.121094 151.25 L 100.289062 127.691406 L 90.058594 127.691406 L 90.058594 151.25 L 74.980469 151.25 L 74.980469 94.21875 L 0 110.351562 L 135.679688 250 L 648.289062 139.648438 Z M 512.609375 0 "/></symbol></svg>
 <header class="sticky top-0 z-30 no-print" style="background:var(--bg); border-bottom:1px solid var(--line);">
   <div class="mx-auto max-w-7xl px-4 sm:px-6 py-3 flex items-center justify-between gap-2 sm:gap-3">
     <div class="flex items-center gap-2 sm:gap-3 min-w-0">
       <svg class="logo-symbol" viewBox="0 0 649 250" fill="currentColor" aria-label="RACEMENT"><use href="#rcm-logo"/></svg>
       <div class="min-w-0 leading-tight">
-        <div class="mono text-[10px] tracking-[.18em] text-[color:var(--muted)] hidden sm:flex items-center gap-2">
-          HAEUNDAE · INVENTORY
-          <span id="appVersionBadge" class="px-1.5 py-0.5 rounded-lg text-[10px] font-black" style="letter-spacing:0.05em;background:#fff0e9;color:#c2410c;"></span>
-        </div>
-        <h1 class="text-sm sm:text-lg font-extrabold truncate"><span class="sm:hidden">해운대</span><span class="hidden sm:inline">해운대 재고조회</span></h1>
+        <h1 class="text-[17px] sm:text-[19px] font-bold truncate"><span class="sm:hidden">재고조회</span><span class="hidden sm:inline">해운대 재고조회</span></h1>
       </div>
     </div>
     <div id="headerStatusSlot" class="hidden xl:flex flex-1 min-w-0 justify-center"></div>
     <div class="flex items-center gap-1 sm:gap-2 shrink-0">
-      <button id="allTransfersBtn" aria-label="이동요청 목록" class="chip mono text-[11px] bg-blue-50 text-blue-700 border-blue-200" onclick="window.renderTransfers()"><i data-lucide="truck" class="w-3.5 h-3.5 inline-block align-[-2px] mr-1" aria-hidden="true"></i><span class="hidden sm:inline"> 이동요청 목록</span></button>
+      <button id="allTransfersBtn" aria-label="이동요청 목록" class="chip" onclick="window.renderTransfers()"><i data-lucide="truck" class="w-3.5 h-3.5 inline-block align-[-2px] mr-1" aria-hidden="true"></i><span class="hidden sm:inline">이동요청</span></button>
       <button id="refreshBtn" aria-label="새로고침" class="chip mono text-xs"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i></button>
-      <button id="adminBtn" class="brutal mono font-black px-2.5 sm:px-3 py-2 text-sm bg-[color:var(--surface)]">ADMIN</button>
+      <button id="adminBtn" class="chip"><i data-lucide="lock" class="w-3.5 h-3.5" aria-hidden="true"></i>관리자</button>
     </div>
   </div>
 </header>
@@ -134,12 +150,12 @@
     <div id="statusCard" class="card px-3 py-2 flex flex-wrap items-center gap-x-4 gap-y-2">
         <div class="flex items-baseline gap-4 shrink-0">
             <div class="flex items-baseline gap-1.5">
-                <span class="mono text-[10px] tracking-[.16em] text-[color:var(--muted)]">TOTAL ITEMS</span>
+                <span class="text-[13px] text-[color:var(--ink-2)]">전체 품목</span>
                 <span id="statItems" class="text-lg font-black tnum">0</span>
             </div>
             <div class="flex items-baseline gap-1.5">
-                <span class="mono text-[10px] tracking-[.16em] text-[color:var(--muted)]">BUSAN STOCK</span>
-                <span id="statBusan" class="text-lg font-black tnum" style="color:var(--accent)">0</span>
+                <span class="text-[13px] text-[color:var(--ink-2)]">부산 재고</span>
+                <span id="statBusan" class="text-lg font-black tnum">0</span>
             </div>
         </div>
         <div id="statSrc" class="flex-1 basis-[18rem] min-w-0">
@@ -161,27 +177,27 @@
       <div id="actionBtnsWrap" class="flex gap-1.5 items-center shrink-0"></div>
     </div>
     <!-- 필터 접기/펼치기 토글 (스크롤 시 자동 접힘) -->
-    <button id="filterToggleBtn" class="hidden w-full mt-1.5 py-1 text-[11px] font-bold text-[color:var(--muted)] flex items-center justify-center gap-1 hover:text-gray-700 transition-colors" onclick="window._toggleFilter()">
-      <span id="filterToggleLabel">▼ 필터 펼치기</span>
+    <button id="filterToggleBtn" class="hidden w-full mt-1.5 py-1 text-[12px] font-bold text-[color:var(--muted)] flex items-center justify-center gap-1 hover:text-gray-700 transition-colors" onclick="window._toggleFilter()">
+      <span id="filterToggleLabel">필터 펼치기</span>
     </button>
     <div id="filterDetails" class="mt-2 flex flex-col gap-1.5">
       <!-- 카테고리·성별 + 결과 개수·정렬·초기화 -->
-      <div class="flex flex-wrap gap-x-3 gap-y-1.5 items-center">
-        <div class="flex flex-wrap gap-1.5 items-center">
-          <span class="text-[10px] font-bold text-[color:var(--muted)] w-10 shrink-0">카테고리</span>
+      <div id="catRow" class="flex flex-wrap gap-x-3 gap-y-1.5 items-center">
+        <div id="catGroup" class="flex flex-wrap gap-1.5 items-center">
+          <span class="flbl text-[13px] text-[color:var(--ink-2)] w-12 shrink-0">카테고리</span>
           <button class="chip" data-cat="ALL" data-active="1">전체</button>
           <button class="chip" data-cat="신발">신발</button>
           <button class="chip" data-cat="의류">의류</button>
           <button class="chip" data-cat="용품">용품</button>
           <div class="flex flex-wrap gap-1.5 items-center">
-            <span class="text-[10px] font-bold text-[color:var(--muted)] shrink-0">성별</span>
+            <span class="flbl text-[13px] text-[color:var(--ink-2)] shrink-0">성별</span>
           <button class="chip" data-gender="ALL" data-active="1">전체</button>
           <button class="chip" data-gender="M">남성</button>
           <button class="chip" data-gender="W">여성</button>
           <button class="chip" data-gender="U">공용</button>
           </div>
         </div>
-        <div class="flex flex-wrap gap-1.5 items-center ml-auto">
+        <div id="countGroup" class="flex flex-wrap gap-1.5 items-center ml-auto">
           <span id="resultCount" class="text-xs font-bold text-[color:var(--muted)] tnum"></span>
           <select id="sortSel" class="ipt py-1 px-2.5 text-xs ml-1 shrink-0 max-w-[140px] sm:max-w-none">
           <option value="default">기본 정렬 (분류·재고순)</option>
@@ -202,21 +218,21 @@
         </div>
       </div>
       <!-- 자주 쓰는 필터 + 더보기 / 점검(ADMIN) -->
-      <div class="flex flex-wrap gap-1.5 items-center">
-        <span class="text-[10px] font-bold text-[color:var(--muted)] w-10 shrink-0">필터</span>
+      <div id="fltRow" class="flex flex-wrap gap-1.5 items-center">
+        <span class="flbl text-[13px] text-[color:var(--ink-2)] w-12 shrink-0">필터</span>
         <button class="chip" data-stock="1" data-active="1">재고있음</button>
-        <button id="todoBtn" type="button" class="chip font-black" aria-expanded="false" aria-controls="todoPanel" onclick="window._toggleTodo()" title="할인 표시·반납·RT·LAST CHANCE + NEW — 매장에서 챙길 일을 한 곳에"><i data-lucide="list-checks" class="w-3.5 h-3.5 inline-block align-[-2px] mr-1" aria-hidden="true"></i><span id="todoBtnLabel">오늘 할 일</span> <span id="todoBtnCount" class="hidden ml-0.5 rounded-full px-1.5 text-[10px] text-white" style="background:#A32D2D"></span> <span id="todoBtnArrow">▾</span></button>
-        <button id="filterPanelBtn" type="button" class="chip font-black" aria-expanded="false" aria-controls="filterPanel" onclick="window._toggleFilterPanel()">＋ 더보기 <span id="filterPanelCount" class="hidden ml-0.5 rounded-full px-1.5 text-[10px] text-white" style="background:var(--accent)"></span></button>
-        <button id="adminBoardBtn" type="button" class="chip font-black hidden" aria-expanded="false" aria-controls="adminBoard" onclick="window._toggleAdminBoard()"><i data-lucide="wrench" class="w-3.5 h-3.5 inline-block align-[-2px] mr-1" aria-hidden="true"></i>점검 <span id="adminBoardCount" class="hidden ml-0.5 bg-gray-700 text-white rounded-full px-1.5 text-[10px]"></span></button>
+        <button id="todoBtn" type="button" class="chip font-black" aria-expanded="false" aria-controls="todoPanel" onclick="window._toggleTodo()" title="할인 표시·반납·RT·LAST CHANCE + NEW — 매장에서 챙길 일을 한 곳에"><i data-lucide="list-checks" class="w-3.5 h-3.5 inline-block align-[-2px] mr-1" aria-hidden="true"></i><span id="todoBtnLabel">오늘 할 일</span> <span id="todoBtnCount" class="hidden ml-0.5 rounded-lg px-1.5 text-[12px]" style="background:var(--accent);color:var(--ink)"></span> <span id="todoBtnArrow">▾</span></button>
+        <button id="filterPanelBtn" type="button" class="chip font-black" aria-expanded="false" aria-controls="filterPanel" onclick="window._toggleFilterPanel()">필터 더보기 <span id="filterPanelCount" class="hidden ml-0.5 rounded-lg px-1.5 text-[12px]" style="background:var(--accent);color:var(--ink)"></span></button>
+        <button id="adminBoardBtn" type="button" class="chip font-black hidden" aria-expanded="false" aria-controls="adminBoard" onclick="window._toggleAdminBoard()"><i data-lucide="wrench" class="w-3.5 h-3.5 inline-block align-[-2px] mr-1" aria-hidden="true"></i>점검 <span id="adminBoardCount" class="hidden ml-0.5 bg-gray-100 text-gray-700 rounded-lg px-1.5 text-[12px]"></span></button>
         <div id="activeFilterBar" class="hidden flex flex-wrap gap-1.5 items-center border-l border-[color:var(--line)] pl-2 ml-1"></div>
       </div>
       <div id="todoPanel" class="hidden flex flex-wrap gap-1.5 items-center">
-        <span class="text-[10px] font-bold text-[color:var(--muted)] w-10 shrink-0">할 일</span>
+        <span class="flbl text-[13px] text-[color:var(--ink-2)] w-12 shrink-0">할 일</span>
         <button class="chip" data-pricetag="1" title="DP 중인 할인 상품에 할인 표시를 했는지 — 새 할인·할인율 변경·할인 종료면 다시 할 일로"><i data-lucide="badge-percent" class="w-3.5 h-3.5 inline-block align-[-2px] mr-1" aria-hidden="true"></i>할인 표시 <b class="todo-cnt ml-0.5" data-cnt="ptag"></b></button>
         <button class="chip" data-retrec="1" title="부산에 많이 쌓였는데 잘 안 팔리는 사이즈 — 1개(전시 중 2개)는 남기고 물류로 반납"><i data-lucide="package-minus" class="w-3.5 h-3.5 inline-block align-[-2px] mr-1" aria-hidden="true"></i>반납 추천 <b class="todo-cnt ml-0.5" data-cnt="ret"></b></button>
         <button class="chip" data-rtchance="1"><i data-lucide="repeat" class="w-3.5 h-3.5 inline-block align-[-2px] mr-1" aria-hidden="true"></i>RT 추천 <b class="todo-cnt ml-0.5" data-cnt="rt"></b></button>
         <button class="chip" data-hanger="1" title="LAST CHANCE 행거 — 행거에 걸린 것 먼저, 그다음 추천 점수순(의류)"><i data-lucide="tag" class="w-3.5 h-3.5 inline-block align-[-2px] mr-1" aria-hidden="true"></i>LAST CHANCE <b class="todo-cnt ml-0.5" data-cnt="hanger"></b></button>
-        <span class="inline-flex items-center gap-1.5"><span class="text-[10px] font-bold text-[color:var(--muted)] shrink-0" style="border-left:1px solid var(--line);padding-left:8px;margin-left:2px">정보</span><button class="chip" data-newarr="1" title="부산에 최근 14일 안에 처음 들어온 상품(NEW)과 0개였다가 다시 들어온 상품(재입고) — 최근 순"><i data-lucide="sparkles" class="w-3.5 h-3.5 inline-block align-[-2px] mr-1" aria-hidden="true"></i>NEW <b class="todo-cnt ml-0.5" data-cnt="new"></b></button></span>
+        <span class="inline-flex items-center gap-1.5"><span class="text-[12px] font-bold text-[color:var(--muted)] shrink-0" style="border-left:1px solid var(--line);padding-left:8px;margin-left:2px">정보</span><button class="chip" data-newarr="1" title="부산에 최근 14일 안에 처음 들어온 상품(NEW)과 0개였다가 다시 들어온 상품(재입고) — 최근 순"><i data-lucide="sparkles" class="w-3.5 h-3.5 inline-block align-[-2px] mr-1" aria-hidden="true"></i>NEW <b class="todo-cnt ml-0.5" data-cnt="new"></b></button></span>
         <button class="chip" data-pricechg="1" style="display:none" title="최근 3일 안에 공홈 할인가가 바뀐 상품 — 신규할인·할인↑·할인↓·할인종료 (매일 10시 공홈 가격 자동반영 기준)"><i data-lucide="tags" class="w-3.5 h-3.5 inline-block align-[-2px] mr-1" aria-hidden="true"></i>가격변동 <b class="todo-cnt ml-0.5" data-cnt="pchg"></b></button>
       </div>
       <div id="rtGradeRow" class="hidden flex flex-wrap gap-1.5 items-center"></div>
@@ -227,11 +243,11 @@
       <!-- 더보기 패널 (평소 접힘) -->
       <div id="filterPanel" class="hidden flex-col gap-1.5 pt-2 border-t border-dashed border-[color:var(--line)]">
         <div id="fpStockLoc" class="flex flex-wrap gap-1.5 items-center">
-          <span class="text-[10px] font-bold text-[color:var(--muted)] w-10 shrink-0">매장</span>
+          <span class="flbl text-[13px] text-[color:var(--ink-2)] w-12 shrink-0">매장</span>
           <select id="stockLocSel" class="ipt py-1 px-2.5 text-xs font-bold" aria-label="매장 재고 조건" onchange="window._onStockLocSel(this.value)"><option value="ALL">전체</option><option value="busan">부산점 ONLY</option><option value="sinsa">신사점 ONLY</option><option value="center">물류 ONLY</option></select>
       </div>
         <div id="fpSpeedRow" class="flex flex-wrap gap-1.5 items-center">
-          <span class="text-[10px] font-bold text-[color:var(--muted)] w-10 shrink-0">판매속도</span>
+          <span class="flbl text-[13px] text-[color:var(--ink-2)] w-12 shrink-0">판매속도</span>
           <select id="salesSpeedSel" class="ipt py-1 px-2.5 text-xs font-bold" aria-label="판매속도" onchange="window._onSalesSpeedSel(this.value)"><option value="ALL">전체</option><option value="hot">핫셀러</option><option value="normal">보통</option><option value="slow">저조</option></select>
           <button class="chip" data-salesspeed="hot"><i data-lucide="flame" class="w-3.5 h-3.5 inline-block align-[-2px] mr-1" aria-hidden="true"></i>핫셀러</button>
           <button class="chip" data-salesspeed="normal"><i data-lucide="trending-up" class="w-3.5 h-3.5 inline-block align-[-2px] mr-1" aria-hidden="true"></i>보통</button>
@@ -239,13 +255,13 @@
       </div>
         <div id="fpSizeSlot"></div>
         <div id="brandRow" class="flex gap-2 items-center">
-        <button onclick="window._toggleBrandPanel()" class="flex items-center gap-0.5 shrink-0 text-[10px] font-bold text-[color:var(--muted)] hover:text-[color:var(--ink)] transition-colors w-10">
+        <button onclick="window._toggleBrandPanel()" class="flex items-center gap-0.5 shrink-0 text-[12px] font-bold text-[color:var(--muted)] hover:text-[color:var(--ink)] transition-colors w-12 whitespace-nowrap">
           <span>브랜드</span>
           <i data-lucide="chevron-down" id="brandChevron" class="w-3 h-3 transition-transform duration-200"></i>
         </button>
         <!-- 접힌 상태: 인기 top5 칩 항상 표시 (JS가 채움) -->
         <div id="brandCollapsedPreview" class="flex gap-1 flex-wrap flex-1 min-w-0 items-center"></div>
-        <button onclick="window._toggleBrandPanel()" class="shrink-0 text-[10px] text-gray-500 hover:text-gray-700 font-bold transition-colors whitespace-nowrap" id="brandToggleLabel">전체보기</button>
+        <button onclick="window._toggleBrandPanel()" class="shrink-0 text-[12px] text-gray-500 hover:text-gray-700 font-bold transition-colors whitespace-nowrap" id="brandToggleLabel">전체보기</button>
       </div>
         <div id="brandExpandedPanel" class="hidden flex-col gap-1.5">
         <!-- 브랜드 칩 (인기순, 여러 줄) -->
@@ -258,30 +274,30 @@
             <i data-lucide="search" class="w-3 h-3 absolute left-2 top-1/2 -translate-y-1/2 text-[color:var(--muted)] pointer-events-none"></i>
             <input id="brandSearch" type="search" placeholder="브랜드 검색..." class="ipt text-xs py-1 pl-6 pr-2 w-32">
           </div>
-          <div class="flex shrink-0 text-[10px] font-bold rounded-lg overflow-hidden border border-[color:var(--line)]">
+          <div class="flex shrink-0 text-[12px] font-bold rounded-lg overflow-hidden border border-[color:var(--line)]">
             <button id="brandSortPop" class="brand-sort-btn px-2.5 py-1.5 transition-colors" data-active="1">인기순</button>
             <button id="brandSortAlpha" class="brand-sort-btn px-2.5 py-1.5 transition-colors border-l border-[color:var(--line)]" data-active="0">가나다순</button>
           </div>
         </div>
       </div>
         <div id="dpFilterRow" class="flex flex-wrap gap-1.5 items-center hidden">
-          <span class="text-[10px] font-bold text-[color:var(--muted)] w-10 shrink-0">DP</span>
+          <span class="flbl text-[13px] text-[color:var(--ink-2)] w-12 shrink-0">DP</span>
         </div>
         <div id="fpLocRow" class="flex flex-wrap gap-1.5 items-center hidden">
-          <span class="text-[10px] font-bold text-[color:var(--muted)] w-10 shrink-0">위치별</span>
+          <span class="flbl text-[13px] text-[color:var(--ink-2)] w-12 shrink-0">위치별</span>
         </div>
       </div>
       <!-- ADMIN 점검 보드 (평소 접힘) -->
       <div id="adminBoard" class="hidden flex-col gap-1.5 pt-2 border-t border-dashed border-[color:var(--line)]">
-        <div id="adminBoardSummary" class="text-[11px] font-bold text-[color:var(--muted)]" aria-live="polite"></div>
+        <div id="adminBoardSummary" class="text-[12px] font-bold text-[color:var(--muted)]" aria-live="polite"></div>
         <div id="adminCheckRow" class="flex flex-wrap gap-1.5 items-center">
-          <span class="text-[10px] font-bold text-[color:var(--muted)] w-10 shrink-0">점검</span>
+          <span class="flbl text-[13px] text-[color:var(--ink-2)] w-12 shrink-0">점검</span>
       </div>
         <div class="flex flex-wrap gap-1.5 items-center">
-          <span class="text-[10px] font-bold text-[color:var(--muted)] w-10 shrink-0"></span>
-          <button id="soldDpCleanBtn" type="button" class="chip font-black" onclick="window._openSoldDpCleanup()"><i data-lucide="eraser" class="w-3.5 h-3.5 inline-block align-[-2px] mr-1" aria-hidden="true"></i>품절DP 정리 <span id="soldDpCleanCount" class="ml-0.5 bg-orange-500 text-white rounded-full px-1.5 text-[10px]">0</span></button>
-          <button id="guideMissBtn" type="button" class="chip font-black" onclick="window._openGuideMiss()" title="재고 있는 신발 중 세일즈 가이드가 없는 모델 — 누르면 누락 목록이 열려요"><i data-lucide="book-open" class="w-3.5 h-3.5 inline-block align-[-2px] mr-1" aria-hidden="true"></i>가이드 없음 <span id="guideMissCount" class="ml-0.5 bg-indigo-500 text-white rounded-full px-1.5 text-[10px]">0</span></button>
-          <button id="dpSkipListBtn" type="button" class="chip font-black" onclick="window._openDpSkipList()"><i data-lucide="eye-off" class="w-3.5 h-3.5 inline-block align-[-2px] mr-1" aria-hidden="true"></i>미DP 제외 목록 <span id="dpSkipCount" class="ml-0.5 bg-gray-400 text-white rounded-full px-1.5 text-[10px]">0</span></button>
+          <span class="flbl text-[13px] text-[color:var(--ink-2)] w-12 shrink-0"></span>
+          <button id="soldDpCleanBtn" type="button" class="chip font-black" onclick="window._openSoldDpCleanup()"><i data-lucide="eraser" class="w-3.5 h-3.5 inline-block align-[-2px] mr-1" aria-hidden="true"></i>품절DP 정리 <span id="soldDpCleanCount" class="ml-0.5 bg-gray-100 text-gray-700 rounded-lg px-1.5 text-[12px]">0</span></button>
+          <button id="guideMissBtn" type="button" class="chip font-black" onclick="window._openGuideMiss()" title="재고 있는 신발 중 세일즈 가이드가 없는 모델 — 누르면 누락 목록이 열려요"><i data-lucide="book-open" class="w-3.5 h-3.5 inline-block align-[-2px] mr-1" aria-hidden="true"></i>가이드 없음 <span id="guideMissCount" class="ml-0.5 bg-indigo-500 text-white rounded-full px-1.5 text-[12px]">0</span></button>
+          <button id="dpSkipListBtn" type="button" class="chip font-black" onclick="window._openDpSkipList()"><i data-lucide="eye-off" class="w-3.5 h-3.5 inline-block align-[-2px] mr-1" aria-hidden="true"></i>미DP 제외 목록 <span id="dpSkipCount" class="ml-0.5 bg-gray-100 text-gray-700 rounded-lg px-1.5 text-[12px]">0</span></button>
       </div>
       </div>
     </div>
@@ -291,16 +307,16 @@
   <!-- 판매 현황 요약 패널 (JS가 채움) -->
   <div id="salesSummaryPanel" class="mb-3 hidden"></div>
   <div id="emptyState" class="card p-12 text-center hidden">
-    <div class="text-xl font-black mb-2">데이터 없음</div>
-    <div class="text-sm text-gray-500">우측 상단 ADMIN에서 엑셀을 업로드해주세요.</div>
+    <div class="text-xl font-black mb-2">아직 재고 자료가 없어요</div>
+    <div class="text-sm text-gray-500">오른쪽 위 관리자에서 엑셀을 올려 주세요.</div>
   </div>
   <div id="noMatch" class="hidden card p-10 text-center">
-      <div class="text-xl font-black">NO MATCH</div>
-      <div class="text-gray-500 text-sm mt-1">조건에 맞는 상품이 없습니다.</div>
+      <div class="text-xl font-black">맞는 상품이 없어요</div>
+      <div class="text-gray-500 text-sm mt-1">조건을 줄이거나 검색어를 바꿔 보세요.</div>
   </div>
   <div id="grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2"></div>
   <div id="moreWrap" class="mt-5 flex justify-center hidden">
-      <button id="moreBtn" class="brutal px-6 py-2.5 font-black bg-[color:var(--surface)] text-[color:var(--ink)]">더 보기 (+60)</button>
+      <button id="moreBtn" class="brutal px-6 py-2.5 font-bold bg-[color:var(--surface)] text-[color:var(--ink)]">60개 더 보기</button>
   </div>
 </main>
 <div id="detailModal" role="dialog" aria-modal="true" aria-label="상품 상세" tabindex="-1" class="hidden fixed inset-0 z-40 modal-backdrop no-print">
@@ -316,14 +332,14 @@
   <div class="modal-outer absolute inset-0 flex items-center justify-center p-3">
     <div class="card w-full max-w-lg p-6 relative">
       <svg class="logo-symbol-lg mb-3 mx-auto" viewBox="0 0 649 250" fill="currentColor"><use href="#rcm-logo"/></svg>
-      <h3 class="text-xl font-black mb-4 text-center">ADMIN PANEL</h3>
+      <h3 class="text-xl font-black mb-4 text-center">관리자 <span id="appVersionBadge" class="text-[12px] font-normal text-[color:var(--muted)]"></span></h3>
       <div id="authPanel">
         <input id="pwd" type="password" class="ipt w-full mb-2 text-center tracking-widest" placeholder="비밀번호 입력" />
-        <button id="pwdGo" class="brutal w-full py-2 bg-black text-white font-black">UNLOCK</button>
+        <button id="pwdGo" class="brutal w-full py-2 bg-black text-white font-black">들어가기</button>
       </div>
       <div id="uploadPanel" class="hidden">
-        <button id="openSettings" class="text-xs mb-3 border px-2 py-1 bg-gray-100 rounded-lg">⚙️ 깃허브 설정 / 토큰 관리</button>
-        <button id="openZoneManager" class="text-xs mb-3 ml-1.5 border px-2 py-1 rounded-lg" style="background:#fff0e9;color:#c2410c;border-color:#ffd8c4;">📍 창고 위치 관리</button>
+        <button id="openSettings" class="text-xs mb-3 border px-2 py-1 bg-gray-100 rounded-lg">저장소 설정과 토큰</button>
+        <button id="openZoneManager" class="text-xs mb-3 ml-1.5 border px-2 py-1 rounded-lg" >창고 위치 관리</button>
         <div id="drop" class="border-2 border-dashed border-gray-400 p-10 text-center cursor-pointer bg-gray-50 rounded-xl">
             <i data-lucide="upload-cloud" class="w-8 h-8 mx-auto text-gray-500 mb-2"></i>
             <div class="font-bold">엑셀 파일 클릭 또는 드래그</div>
@@ -346,8 +362,8 @@
   <div class="modal-outer absolute inset-0 flex items-center justify-center p-2 sm:p-4">
     <div class="card w-full max-w-4xl p-4 sm:p-5 relative bg-[color:var(--surface)]" style="max-height:94vh; overflow:auto;">
       <button id="closeZoneManager" aria-label="닫기" class="absolute top-3 right-3 p-2 z-10"><i data-lucide="x"></i></button>
-      <h3 class="text-base font-black mb-0.5">📍 창고 위치 관리</h3>
-      <div class="text-[11px] text-gray-500 mb-2">블록 <b>드래그</b>=이동 · 오른쪽아래 <b>모서리</b>=크기 · <b>클릭</b>=코드·이름·칸 수정/삭제</div>
+      <h3 class="text-base font-black mb-0.5">창고 위치 관리</h3>
+      <div class="text-[12px] text-gray-500 mb-2">블록 <b>드래그</b>=이동 · 오른쪽아래 <b>모서리</b>=크기 · <b>클릭</b>=코드·이름·칸 수정/삭제</div>
       <div class="flex items-center gap-2 mb-3">
         <button id="zmAddModeBtn" class="brutal px-3 py-1.5 text-xs font-black bg-[color:var(--surface)]">＋ 구역 추가 모드</button>
         <span id="zmAddModeHint" class="hidden text-xs font-bold" style="color:#c2410c;">지도의 빈 곳을 클릭해 새 구역을 놓으세요</span>
@@ -361,7 +377,7 @@
   <div class="modal-outer absolute inset-0 flex items-center justify-center p-2 sm:p-4">
     <div class="card w-full max-w-3xl lg:max-w-6xl p-4 sm:p-5 relative bg-[color:var(--surface)]" style="max-height:94vh; overflow:auto;">
       <button id="closeFloorPlanView" aria-label="닫기" class="absolute top-3 right-3 p-2 z-10"><i data-lucide="x"></i></button>
-      <h3 id="fpvTitle" class="text-lg font-black mb-3">📍 위치</h3>
+      <h3 id="fpvTitle" class="text-lg font-black mb-3">위치</h3>
       <div class="flex flex-col lg:flex-row gap-4 items-start"><div id="fpvMap" style="width:min(100%, 96vh); aspect-ratio:1000/720; margin:0 auto; background:#f8fafc; border-radius:12px; overflow:hidden; border:1px solid var(--line); flex:0 0 auto;"></div>
       <div id="fpvShelf" class="mt-4 lg:mt-0 flex-1 min-w-0 w-full"></div></div>
     </div>
@@ -372,10 +388,10 @@
   <div class="modal-outer absolute inset-0 flex items-center justify-center p-2 sm:p-4">
     <div class="card w-full max-w-3xl lg:max-w-6xl p-4 sm:p-5 relative bg-[color:var(--surface)]" style="max-height:94vh; overflow:auto;">
       <button id="closeBulkLoc" class="absolute top-3 right-3 p-2 z-10"><i data-lucide="x"></i></button>
-      <h3 id="bulkLocTitle" class="text-lg font-black mb-1">📍 위치 일괄 지정</h3>
+      <h3 id="bulkLocTitle" class="text-lg font-black mb-1">위치 일괄 지정</h3>
       <div id="bulkLocCount" class="text-xs font-bold mb-3" style="color:#c2410c;"></div>
       <div id="bulkLocModeRow" class="mb-3">
-        <span id="bulkLocModeLabel" class="chip text-xs font-black" data-active="1" style="cursor:default;">📍 위치지정 중 <span class="font-normal opacity-70">(기존 위치 유지+추가)</span></span>
+        <span id="bulkLocModeLabel" class="chip text-xs font-black" data-active="1" style="cursor:default;">위치지정 중 <span class="font-normal opacity-70">(기존 위치 유지+추가)</span></span>
       </div>
       <div class="text-xs text-gray-500 mb-2">지도에서 구역을 클릭해 선택하세요.</div>
       <div class="flex flex-col lg:flex-row gap-4 items-start">
@@ -402,14 +418,14 @@
 <div id="bulkBar" class="hidden no-print" style="position:fixed; left:50%; transform:translateX(-50%); bottom:18px; z-index:9995; background:#0f172a; color:#fff; border-radius:14px; box-shadow:0 10px 30px -5px rgba(0,0,0,.45); padding:10px 14px; display:none; align-items:center; gap:10px; max-width:94vw;">
   <span id="bulkBarCount" style="font-size:13px; font-weight:900; white-space:nowrap;">0개 선택</span>
   <button id="bulkBarAll" style="font-size:11px; font-weight:900; background:#1e293b; color:#fff; border-radius:8px; padding:6px 10px; white-space:nowrap;">전체선택</button>
-  <button id="bulkBarAssign" style="font-size:11px; font-weight:900; background:#ff5a1f; color:#fff; border-radius:8px; padding:6px 10px; white-space:nowrap;">📍 위치 지정</button>
-  <button id="bulkBarMove" style="font-size:11px; font-weight:900; background:#0891b2; color:#fff; border-radius:8px; padding:6px 10px; white-space:nowrap;">🔄 위치 이동</button>
-  <button id="bulkBarDp" style="font-size:11px; font-weight:900; background:#4338ca; color:#fff; border-radius:8px; padding:6px 10px; white-space:nowrap;">📺 DP로 표시</button>
+  <button id="bulkBarAssign" style="font-size:11px; font-weight:900; background:#ff5a1f; color:#fff; border-radius:8px; padding:6px 10px; white-space:nowrap;">위치 지정</button>
+  <button id="bulkBarMove" style="font-size:11px; font-weight:900; background:#0891b2; color:#fff; border-radius:8px; padding:6px 10px; white-space:nowrap;">위치 이동</button>
+  <button id="bulkBarDp" style="font-size:11px; font-weight:900; background:#4338ca; color:#fff; border-radius:8px; padding:6px 10px; white-space:nowrap;">DP로 표시</button>
   <button id="bulkBarExit" style="font-size:11px; font-weight:900; background:#334155; color:#fff; border-radius:8px; padding:6px 10px; white-space:nowrap;">종료</button>
 </div>
 <style>
 @keyframes fpv-pulse { 0%,100%{ box-shadow:0 0 0 4px rgba(255,90,31,.35);} 50%{ box-shadow:0 0 0 10px rgba(255,90,31,.12);} }
 </style>
-<script src="./app.js?v=2612231049"></script>
+<script src="./app.js?v=2612241219"></script>
 </body>
 </html>

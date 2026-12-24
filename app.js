@@ -69,46 +69,49 @@ style.innerHTML = `
     #zoneManagerModal, #floorPlanViewModal, #bulkLocModal { z-index: 10001 !important; }
     #bulkBar { z-index: 10002 !important; }
     .dash-scroll::-webkit-scrollbar { width: 8px; }
-    .dash-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 6px; border: 2px solid transparent; background-clip: padding-box; }
+    .dash-scroll::-webkit-scrollbar-thumb { background: #b9bec6; border-radius: 6px; border: 2px solid transparent; background-clip: padding-box; }
     .dash-scroll::-webkit-scrollbar-track { background: transparent; }
     #searchSuggestions { z-index: 999; max-height: 320px; overflow-y: auto; }
     /* 상품 이미지 페이드인 — 단, 도면(.floorplan-img)은 loaded 클래스를 붙여주는 로직이 없으므로 제외 */
     .card img:not(.floorplan-img) { opacity: 0; transition: opacity 0.3s ease-in-out; }
     .card img.loaded { opacity: 1 !important; }
     .card img.floorplan-img { opacity: 1 !important; }
-    .chip { background-color: #ffffff; border: 1px solid #e2e8f0; color: #1e293b; transition: background-color .2s ease-in-out, border-color .2s ease-in-out, color .2s ease-in-out, box-shadow .2s ease-in-out, transform .2s ease-in-out; cursor: pointer; }
-    .chip:hover { background-color: #f8fafc; }
-    .chip[data-active="1"] { background-color: #0f172a !important; color: #ffffff !important; border-color: #0f172a !important; font-weight: 900 !important; }
+    .chip:hover { border-color:var(--line-2); }
+    .chip[data-active="1"] { background-color:var(--ink) !important; color:#fff !important; border-color:var(--ink) !important; font-weight:600 !important; }
     .brand-hidden { display: none !important; }
-    .card-img-wrap { position: relative; width: 88px; height: 88px; flex-shrink: 0; border-radius: 8px; border: 1px solid #f1f5f9; background: #f8fafc; overflow: hidden; }
-    .loc-pill { display:inline-flex; align-items:center; gap:3px; max-width:100%; background:#fff0e9; color:#c2410c; border:1px solid #ffd8c4; border-radius:6px; padding:1px 6px; font-size:11px; font-weight:900; line-height:1.6; cursor:pointer; }
-    .loc-pill:hover { background:#ffe0cf; border-color:#ffbf9e; }
+    .card-img-wrap { position: relative; width: 88px; height: 88px; flex-shrink: 0; border-radius: 4px; background: var(--sunk); overflow: hidden; }
+    .loc-pill { display:inline-flex; align-items:center; gap:3px; max-width:100%; min-height:28px; color:var(--ink); font-size:14px; font-weight:600; cursor:pointer; }
+    span.loc-pill { cursor:default; }
+    .loc-pill.need { color:#8f2c06; }
+    .loc-pill svg { color:var(--ink-2); flex-shrink:0; }
+    button.loc-pill:hover > span { text-decoration:underline; text-underline-offset:3px; }
+    .size-wrap { display:flex; flex-wrap:wrap; gap:4px; margin:10px 0 8px; }
     .loc-pill > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .shelf-view { display:flex; flex-direction:column; gap:8px; }
-    .shelf-tier { display:flex; align-items:stretch; border:2px solid #e2e8f0; border-radius:10px; overflow:hidden; background:#fff; }
-    .shelf-tier-label { flex:0 0 52px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:900; color:#64748b; background:#f8fafc; border-right:1px solid #e2e8f0; }
+    .shelf-tier { display:flex; align-items:stretch; border:2px solid #e2e4e8; border-radius:10px; overflow:hidden; background:#fff; }
+    .shelf-tier-label { flex:0 0 52px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:900; color:#5d636d; background:#f4f5f6; border-right:1px solid #e2e4e8; }
     .shelf-tier-body { flex:1; display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:9px 10px; min-height:24px; }
-    .shelf-chip { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:800; background:#f1f5f9; color:#334155; border:1px solid #e2e8f0; border-radius:8px; padding:4px 8px; cursor:pointer; }
-    .shelf-chip:hover { background:#e2e8f0; }
-    .shelf-chip em { font-style:normal; font-weight:700; color:#94a3b8; }
-    .shelf-empty { font-size:11px; font-weight:700; color:#cbd5e1; }
+    .shelf-chip { display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:800; background:#e9ebee; color:#3a3f47; border:1px solid #e2e4e8; border-radius:8px; padding:4px 8px; cursor:pointer; }
+    .shelf-chip:hover { background:#e2e4e8; }
+    .shelf-chip em { font-style:normal; font-weight:700; color:#676d77; }
+    .shelf-empty { font-size:12px; font-weight:700; color:#b9bec6; }
     .shelf-tier-summary { cursor:pointer; }
     .shelf-tier-summary .shelf-tier-body { flex-direction:column; align-items:flex-start; gap:2px; }
     .shelf-tier-summary:hover { border-color:#ffbf9e; }
     .shelf-tier-summary.shelf-tier-open { border-color:#ff5a1f; background:#fff8f5; }
-    .shelf-tier.shelf-tier-target { border-color:#7c3aed !important; background:#f3e8ff !important; box-shadow:0 0 0 2px #ddd6fe; }
+    .shelf-tier.shelf-tier-target { border-color:#16181d !important; background:#f4f5f6 !important; box-shadow:0 0 0 2px #b9bec6; }
     .shelf-count-row { display:flex; align-items:center; gap:8px; width:100%; }
-    .shelf-count { font-size:13px; font-weight:900; color:#1e293b; }
-    .shelf-go { font-size:10px; font-weight:800; color:#c2410c; margin-left:auto; }
-    .shelf-sum { font-size:11px; font-weight:700; color:#64748b; }
+    .shelf-count { font-size:13px; font-weight:900; color:#16181d; }
+    .shelf-go { font-size:12px; font-weight:800; color:#8f2c06; margin-left:auto; }
+    .shelf-sum { font-size:12px; font-weight:700; color:#5d636d; }
     .shelf-item-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:10px; }
-    .shelf-rackmap { border:1px solid #e2e8f0; border-radius:12px; overflow:hidden; background:#f8fafc; max-width:420px; margin:0 auto; }
+    .shelf-rackmap { border:1px solid #e2e4e8; border-radius:12px; overflow:hidden; background:#f4f5f6; max-width:420px; margin:0 auto; }
     .shelf-rack { cursor:pointer; }
     .shelf-rack rect { transition:stroke-width .1s; }
     .shelf-rack:hover rect { stroke-width:3; }
     .shelf-rack.shelf-tier-open rect { stroke:#ff5a1f; stroke-width:4; fill:#ffe4d5; }
     .shelf-rack.shelf-rack-picked rect { stroke:#ff5a1f; stroke-width:4; fill:#ffe4d5; }
-    .shelf-rack.shelf-rack-target rect { stroke:#7c3aed !important; stroke-width:5 !important; fill:#f3e8ff !important; animation:shelf-target-pulse 1.4s ease-in-out infinite; }
+    .shelf-rack.shelf-rack-target rect { stroke:#16181d !important; stroke-width:5 !important; fill:#f4f5f6 !important; animation:shelf-target-pulse 1.4s ease-in-out infinite; }
     @keyframes shelf-target-pulse { 0%,100% { stroke-width:5; } 50% { stroke-width:8; } }
     @media (min-width: 1024px) {
         #bulkLocMap { width: 600px !important; }
@@ -118,23 +121,18 @@ style.innerHTML = `
     }
     .size-scroll-wrap { display: flex; overflow-x: auto; gap: 5px; padding-bottom: 4px; margin-top: 8px; margin-bottom: 4px; scroll-snap-type: x mandatory; }
     .size-scroll-wrap::-webkit-scrollbar { height: 5px; }
-    .size-scroll-wrap::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    .size-scroll-wrap::-webkit-scrollbar-thumb { background: #b9bec6; border-radius: 4px; }
     .size-scroll-wrap > div { scroll-snap-align: start; }
-    .size-cell.zero { opacity: 0.35; filter: grayscale(100%); text-decoration: line-through; border-color: #e2e8f0; background: #f8fafc; }
-    #toast-container { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); z-index: 100000; display: flex; flex-direction: column; gap: 12px; width: 90%; max-width: 420px; pointer-events: none; }
-    .toast { background: #1e293b; color: white; padding: 14px 20px; border-radius: 14px; font-size: 14px; font-weight: bold; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3); animation: toast-in 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; pointer-events: auto; }
+        #toast-container { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); z-index: 100000; display: flex; flex-direction: column; gap: 12px; width: 90%; max-width: 420px; pointer-events: none; }
+    .toast { background: var(--ink); color: #fff; padding: 14px 18px; border-radius: 6px; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; animation: toast-in 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; pointer-events: auto; }
     @keyframes toast-in { from { transform: translateY(150%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
     .toast > span { white-space: pre-line; }
-    .toast-undo { color: #facc15; cursor: pointer; padding-left: 14px; border-left: 1px solid #475569; margin-left: auto; flex-shrink: 0; font-weight: 900; }
-    .toast-undo:hover { color: #fef08a; }
+    .toast-undo { color: #ffb59a; cursor: pointer; padding-left: 14px; border-left: 1px solid #475569; margin-left: auto; flex-shrink: 0; font-weight: 900; }
+    .toast-undo:hover { color: #ffe3d8; }
     /* 🔥 Glassmorphism 모달 컨테이너 🔥 */
     .glass-modal {
         width: 100%; max-width: 800px; padding: 24px;
-        background: rgba(255, 255, 255, 0.25);
-        backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-        border: 1px solid rgba(255, 255, 255, 0.5);
-        border-radius: 16px;
-        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        background: #fff; border: 1px solid var(--line); border-radius: 8px;
         position: relative; box-sizing: border-box;
     }
     .close-btn {
@@ -153,30 +151,25 @@ style.innerHTML = `
     .upload-section:hover { background: rgba(255, 255, 255, 0.6); border-color: rgba(0, 0, 0, 0.3); }
     .upload-icon { font-size: 48px; margin-bottom: 16px; }
     .settings-section { display: flex; flex-direction: column; gap: 12px; }
-    .setting-card {
-        background: rgba(255, 255, 255, 0.5); border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 12px;
-        padding: 16px; display: flex; align-items: center; justify-content: space-between; transition: background-color .3s ease, border-color .3s ease, color .3s ease, box-shadow .3s ease, transform .3s ease; cursor: pointer;
-    }
-    .setting-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); background: rgba(255, 255, 255, 0.7); }
-    .card-orange { border-left: 4px solid #ff9a9e; }
-    .card-pink { border-left: 4px solid #e9d5ff; }   /* 기획전 = purple 계열 (DESIGN.md 3) */
-    .card-blue { border-left: 4px solid #a1c4fd; }
+    .setting-card { display:flex; align-items:center; justify-content:space-between; min-height:64px; padding:12px 14px; background:#fff; border:1px solid var(--line); border-radius:6px; cursor:pointer; }
+    .setting-card:hover { border-color: var(--line-2); }
+    @media (max-width:639px) { #dashTools { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin-right:-16px; padding-right:16px; } #dashTools > * { flex-shrink:0; } #dashPeriodSel { order:-1; } #closeDashboardBtn { position:absolute; top:6px; right:8px; } }
     /* 대시보드 리스트 스타일 */
-    .list-item { display: flex; align-items: center; padding: 9px 0; border-bottom: 1px solid #f0f0f0; transition: background-color 0.15s ease; cursor: pointer; }
+    .list-item { display: flex; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); transition: background-color 0.15s ease; cursor: pointer; }
     .list-item:last-child { border-bottom: none; }
     .list-item:hover { background-color: #fafafa; border-radius: 8px; padding-left: 8px; padding-right: 8px; margin-left: -8px; margin-right: -8px; }
-    .rank { width: 22px; font-weight: 800; color: #bbb; font-size: 11px; text-align: center; shrink: 0; }
+    .rank { width: 22px; font-weight: 800; color: #bbb; font-size: 12px; text-align: center; shrink: 0; }
     .rank.top3 { color: #f97316; }
     .thumbnail { width: 48px; height: 48px; background-color: #f8f9fa; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-right: 10px; overflow: hidden; border: 1px solid #eee; flex-shrink: 0; }
     .thumbnail img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
     .info { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .meta { display: flex; align-items: center; gap: 6px; }
-    .ui-badge { padding: 2px 6px; border-radius: 5px; font-size: 10px; font-weight: 700; letter-spacing: -0.5px; }
-    .ui-badge.women { background: #ffe4e6; color: #e11d48; }
-    .ui-badge.unisex { background: #f3e8ff; color: #9333ea; }
-    .ui-badge.men { background: #e0f2fe; color: #0284c7; }
-    .brand-code { font-size: 11px; color: #bbb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .product-name { font-size: 13px; font-weight: 700; color: #222; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ui-badge { font-size:12px; font-weight:500; }
+    .ui-badge.women { color:var(--ink-2); }
+    .ui-badge.unisex { color:var(--ink-2); }
+    .ui-badge.men { color:var(--ink-2); }
+    .brand-code { font-size:13px; color:var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .product-name { font-size:14px; font-weight:600; color:var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     /* 브랜드칩 영역 — 여러 줄 wrap */
     #brandChips { flex-wrap: wrap; }
     #brandExpandedPanel { display: none; flex-direction: column; gap: 6px; }
@@ -185,12 +178,12 @@ style.innerHTML = `
     .brand-sort-btn[data-active="1"] { background: var(--ink) !important; color: #fff !important; }
     .brand-sort-btn[data-active="0"] { background: var(--surface) !important; color: var(--muted) !important; }
     .dash-view-btn[data-active="1"] { background: #ff5a1f; color: #fff; }
-    .dash-view-btn[data-active="0"] { background: #fff; color: #9ca3af; }
+    .dash-view-btn[data-active="0"] { background: #fff; color: #676d77; }
     .stats { text-align: right; display: flex; flex-direction: column; gap: 1px; margin-left: 10px; flex-shrink: 0; min-width: 68px; }
     .stats .stat-primary { font-size: 15px; font-weight: 900; color: #111; }
-    .stats .stat-secondary { font-size: 11px; font-weight: 500; color: #999; }
-    .stats .stat-primary-rev { font-size: 14px; font-weight: 900; color: #dc2626; }
-    .stats .stat-secondary-rev { font-size: 11px; font-weight: 600; color: #555; }
+    .stats .stat-secondary { font-size: 12px; font-weight: 500; color: #999; }
+    .stats .stat-primary-rev { font-size: 14px; font-weight: 900; color: #b3211c; }
+    .stats .stat-secondary-rev { font-size: 12px; font-weight: 600; color: #555; }
 `;
 document.head.appendChild(style);
 
@@ -292,8 +285,8 @@ window.setSizeUnit = function(unit) {
         const btn = document.getElementById('sut-' + u);
         if(!btn) return;
         const on = u === unit;
-        btn.style.background = on ? '#fff0e9' : 'transparent';
-        btn.style.color = on ? '#c2410c' : '#9ca3af';
+        btn.style.background = on ? '#16181d' : 'transparent';
+        btn.style.color = on ? '#fff' : '#676d77';
         btn.style.fontWeight = on ? '700' : '500';
     });
     render();
@@ -800,7 +793,7 @@ function updateUndoBtnUI() {
         btn = document.createElement("button");
         btn.id = "mobileUndoBtn";
         btn.innerHTML = `<i data-lucide="undo-2" class="w-6 h-6"></i>`;
-        btn.style.cssText = "position:fixed; bottom:24px; right:24px; z-index:9990; background:#1e293b; color:white; width:56px; height:56px; border-radius:50%; display:none; align-items:center; justify-content:center; box-shadow:0 10px 15px -3px rgba(0,0,0,0.3); cursor:pointer;";
+        btn.style.cssText = "position:fixed; bottom:24px; right:24px; z-index:9990; background:#16181d; color:white; width:56px; height:56px; border-radius:50%; display:none; align-items:center; justify-content:center; box-shadow:0 10px 15px -3px rgba(0,0,0,0.3); cursor:pointer;";
         btn.onclick = restoreHistoryState;
         document.body.appendChild(btn);
         if(window.lucide) lucide.createIcons();
@@ -906,8 +899,8 @@ function applyMeta(meta){
 
         // 판매 DB 라벨
         let addInfo = SALES_HISTORY.meta?.name
-            ? `<div data-sales-db class="bg-orange-50 text-orange-700 px-2 py-1 rounded-lg text-[11px] font-black border border-orange-100 flex items-center gap-1 shrink-0" style="max-width:180px;" title="${escapeHtml(SALES_HISTORY.meta.name)}">
-                  📊 <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(SALES_HISTORY.meta.name)}</span>
+            ? `<div data-sales-db class="bg-orange-50 text-orange-700 px-2 py-1 rounded-lg text-[12px] font-black border border-orange-100 flex items-center gap-1 shrink-0" style="max-width:180px;" title="${escapeHtml(SALES_HISTORY.meta.name)}">
+                  <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(SALES_HISTORY.meta.name)}</span>
                </div>`
             : "";
 
@@ -922,7 +915,7 @@ function applyMeta(meta){
         const _staleMin = Math.floor((Date.now() - _lastSalesSync) / 60000);
         _salesStaleShown = Date.now() - _lastSalesSync >= SALES_STALE_MS;
         if (_salesStaleShown) {
-            posSyncInfo = `<div role="button" tabindex="0" onclick="location.reload()" title="이 화면이 ${_staleMin}분째 판매 데이터를 못 받고 있어요. 눌러서 새로고침" class="cursor-pointer bg-orange-50 text-orange-700 px-2 py-1 rounded-lg text-[11px] font-black border border-orange-300 flex items-center gap-1 shrink-0 hover:bg-orange-100 transition-colors">
+            posSyncInfo = `<div role="button" tabindex="0" onclick="location.reload()" title="이 화면이 ${_staleMin}분째 판매 데이터를 못 받고 있어요. 눌러서 새로고침" class="cursor-pointer bg-orange-50 text-orange-700 px-2 py-1 rounded-lg text-[12px] font-black border border-orange-300 flex items-center gap-1 shrink-0 hover:bg-orange-100 transition-colors">
                 <i data-lucide="refresh-cw" class="w-3.5 h-3.5 shrink-0"></i> POS판매 ${_staleMin}분째 끊김 · 새로고침
             </div>`;
         } else if (lastSynced) {
@@ -935,35 +928,35 @@ function applyMeta(meta){
             const min = String(d.getMinutes()).padStart(2,'0');
             if (isToday) {
                 // 오늘 데이터 → 초록 + 시간만
-                posSyncInfo = `<div role="button" tabindex="0" onclick="showPosSyncGuide('ok')" class="cursor-pointer bg-emerald-50 text-emerald-700 px-2 py-1 rounded-lg text-[11px] font-black border border-emerald-200 flex items-center gap-1 shrink-0 hover:bg-emerald-100 transition-colors">
-                    <i data-lucide="zap" class="w-3.5 h-3.5 shrink-0"></i> POS판매: ${hh}:${min}
+                posSyncInfo = `<div role="button" tabindex="0" onclick="showPosSyncGuide('ok')" class="cursor-pointer bg-emerald-50 text-emerald-700 px-2 py-1 rounded-lg text-[12px] font-black border border-emerald-200 flex items-center gap-1 shrink-0 hover:bg-emerald-100 transition-colors">
+                    <i data-lucide="zap" class="w-3.5 h-3.5 shrink-0"></i> 판매 ${hh}:${min}
                 </div>`;
             } else if (_posCheckedToday()) {
                 // 동기화는 오늘 정상으로 돌았는데 아직 판매가 없음(영업 전 등) → 노란 경고 대신 회색 안내
                 const _c = new Date(window._posLastCheckedAt);
                 const _ch = String(_c.getHours()).padStart(2,'0'), _cm = String(_c.getMinutes()).padStart(2,'0');
-                posSyncInfo = `<div role="button" tabindex="0" onclick="showPosSyncGuide('ok')" title="POS 동기화는 정상이고, 오늘 판매가 아직 없어요 (${_ch}:${_cm} 확인)" class="cursor-pointer bg-gray-50 text-gray-600 px-2 py-1 rounded-lg text-[11px] font-black border border-gray-200 flex items-center gap-1 shrink-0 hover:bg-gray-100 transition-colors">
-                    <i data-lucide="zap" class="w-3.5 h-3.5 shrink-0"></i> POS판매: 오늘 판매 없음 · ${_ch}:${_cm} 확인
+                posSyncInfo = `<div role="button" tabindex="0" onclick="showPosSyncGuide('ok')" title="POS 동기화는 정상이고, 오늘 판매가 아직 없어요 (${_ch}:${_cm} 확인)" class="cursor-pointer text-gray-600 text-[13px] flex items-center gap-1 shrink-0 hover:bg-gray-100 transition-colors">
+                    <i data-lucide="zap" class="w-3.5 h-3.5 shrink-0"></i> 판매 오늘 판매 없음 · ${_ch}:${_cm} 확인
                 </div>`;
             } else {
                 // 어제 이전 데이터 → 노란색 경고
                 const mm = String(d.getMonth()+1);
                 const dd = String(d.getDate());
-                posSyncInfo = `<div role="button" tabindex="0" onclick="showPosSyncGuide('stale')" class="cursor-pointer bg-yellow-50 text-yellow-700 px-2 py-1 rounded-lg text-[11px] font-black border border-yellow-300 flex items-center gap-1 shrink-0 hover:bg-yellow-100 transition-colors">
-                    <i data-lucide="zap-off" class="w-3.5 h-3.5 shrink-0"></i> POS판매: ${mm}/${dd} (미갱신)
+                posSyncInfo = `<div role="button" tabindex="0" onclick="showPosSyncGuide('stale')" class="cursor-pointer bg-yellow-50 text-yellow-700 px-2 py-1 rounded-lg text-[12px] font-black border border-yellow-300 flex items-center gap-1 shrink-0 hover:bg-yellow-100 transition-colors">
+                    <i data-lucide="zap-off" class="w-3.5 h-3.5 shrink-0"></i> 판매 ${mm}/${dd} (미갱신)
                 </div>`;
             }
         } else {
-            posSyncInfo = `<div role="button" tabindex="0" onclick="showPosSyncGuide('none')" class="cursor-pointer bg-gray-50 text-gray-500 px-2 py-1 rounded-lg text-[11px] font-black border border-gray-200 flex items-center gap-1 shrink-0 hover:bg-gray-100 transition-colors">
-                <i data-lucide="zap-off" class="w-3.5 h-3.5 shrink-0"></i> POS판매: 미연동
+            posSyncInfo = `<div role="button" tabindex="0" onclick="showPosSyncGuide('none')" class="cursor-pointer text-gray-600 text-[13px] flex items-center gap-1 shrink-0 hover:bg-gray-100 transition-colors">
+                <i data-lucide="zap-off" class="w-3.5 h-3.5 shrink-0"></i> 판매 미연동
             </div>`;
         }
 
         // flex-row 와 flex-wrap을 적용해 가로로 나란히, 넘치면 다음 줄로
         statSrcEl.innerHTML = `
             <div class="flex flex-row flex-wrap gap-2 w-full items-center">
-                <div class="bg-blue-50 text-blue-700 px-2 py-1 rounded-lg text-[11px] font-black border border-blue-100 flex items-center gap-1 shrink-0">
-                    <i data-lucide="clock" class="w-3.5 h-3.5 shrink-0"></i> 재고: ${meta.uploadedAt || ''}
+                <div class="text-gray-600 text-[13px] flex items-center gap-1 shrink-0">
+                    <i data-lucide="clock" class="w-3.5 h-3.5 shrink-0"></i> 재고 ${meta.uploadedAt || ''}
                 </div>
                 ${posSyncInfo}
                 ${addInfo}
@@ -980,9 +973,9 @@ function showPosSyncGuide(status) {
         gray:    'bg-gray-50 border-gray-200 text-gray-700'
     };
     const titles = {
-        ok:    '⚡ POS 판매 연동',
-        stale: '⚠️ POS 미갱신',
-        none:  '🔌 POS 판매 없음'
+        ok:    'POS 판매 연동',
+        stale: 'POS 미갱신',
+        none:  'POS 판매 없음'
     };
     const colors = { ok: 'emerald', stale: 'yellow', none: 'gray' };
     const g = { title: titles[status], color: colors[status] };
@@ -1024,7 +1017,7 @@ window.triggerPosSync = async () => {
             { method: 'POST', headers: { Authorization: 'Bearer ' + getPat(), 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: GH.branch }) }
         );
         if (r.status === 204) {
-            btn.innerHTML = '✅ 동기화 요청 완료!';
+            btn.innerHTML = '동기화 요청 완료!';
             btn.className = btn.className.replace('bg-blue-600 hover:bg-blue-700', 'bg-emerald-500');
             result.textContent = '약 2~3분 후 판매 데이터가 업데이트됩니다.';
         } else {
@@ -1111,7 +1104,7 @@ async function loadData(force = false){
           }
       }).catch(()=>{});
       // 사본의 판매내역이 비어 있으면(첫 화면 시점에 만든 사본이고, 큰 판매내역을 덧붙이는 건 iOS 저장공간 한도로 실패하기도 함)
-      // 5분 타이머를 기다리지 않고 바로 받는다 — 안 그러면 'POS판매: 미연동'이 한참 이어진다(2026-10-16)
+      // 5분 타이머를 기다리지 않고 바로 받는다 — 안 그러면 '판매 미연동'이 한참 이어진다(2026-10-16)
       if (!SALES_HISTORY || !SALES_HISTORY.meta || !SALES_HISTORY.meta.lastSynced) loadSalesOnly().catch(()=>{});
       const _bar1 = $("#actionBtnsWrap"); if(_bar1) _bar1.dataset.setup = "0";
       setupQuickActionBar();
@@ -1202,10 +1195,9 @@ async function loadData(force = false){
     const grid = document.getElementById("grid");
     if(grid) grid.innerHTML = `
       <div class="col-span-3 flex flex-col items-center justify-center py-20 gap-4">
-        <div class="text-4xl">⚠️</div>
         <div class="text-lg font-black text-gray-700">데이터 로드 실패</div>
         <div class="text-sm text-gray-500 font-bold">${e.message || '네트워크 오류'}</div>
-        <button onclick="loadData(true)" class="brutal px-5 py-2 bg-black text-white font-black text-sm mt-2">🔄 다시 시도</button>
+        <button onclick="loadData(true)" class="brutal px-5 py-2 bg-black text-white font-black text-sm mt-2">다시 시도</button>
       </div>`;
     const emptyState = document.getElementById("emptyState");
     if(emptyState) emptyState.classList.add("hidden");
@@ -1394,14 +1386,14 @@ window._openDefectDialog = (code, size) => {
     const maxQ = Math.max(1, Math.min(real, 6));
     wrap.innerHTML = `<div class="bg-white rounded-2xl p-4 w-full shadow-2xl" style="max-width:330px" role="dialog" aria-label="불량 재고">
         <div class="font-black text-sm mb-0.5">${escapeHtml(p.품명)} · ${escapeHtml(String(size))}</div>
-        <div class="text-[11px] text-gray-500 mb-3">부산 실물 ${real}개 중 팔 수 없는 수량 (재고 보정과 달라요)</div>
-        <div class="text-[11px] font-bold text-gray-500 mb-1">수량</div>
+        <div class="text-[12px] text-gray-500 mb-3">부산 실물 ${real}개 중 팔 수 없는 수량 (재고 보정과 달라요)</div>
+        <div class="text-[12px] font-bold text-gray-500 mb-1">수량</div>
         <div class="flex flex-wrap gap-1.5 mb-3" data-g="qty">${Array.from({ length: maxQ }, (_, i) => btn(String(i + 1), `data-v="${i + 1}"`, (cur ? cur.qty : 1) === i + 1)).join('')}</div>
-        <div class="text-[11px] font-bold text-gray-500 mb-1">사유</div>
+        <div class="text-[12px] font-bold text-gray-500 mb-1">사유</div>
         <div class="flex flex-wrap gap-1.5 mb-3" data-g="reason">${DEFECT_REASONS.map(r => btn(r, `data-v="${r}"`, (cur ? cur.reason : '짝발') === r)).join('')}</div>
-        <div class="text-[11px] font-bold text-gray-500 mb-1">메모 (선택)</div>
+        <div class="text-[12px] font-bold text-gray-500 mb-1">메모 (선택)</div>
         <input id="defectMemo" class="ipt w-full text-xs px-2 py-1.5 rounded-lg border border-gray-300 mb-3" placeholder="왼쪽 265 · 오른쪽 260" value="${escapeHtml(cur && cur.memo || '')}">
-        ${cur ? `<div class="border-t border-gray-100 pt-2 mb-2"><div class="text-[11px] font-bold text-gray-500 mb-1">처리 완료 ${isAdmin ? '' : '(관리자만)'}</div><div class="flex flex-wrap gap-1.5">${DEFECT_DONE_HOWS.map(h => `<button type="button" data-done="${h}" class="px-2 py-1 rounded-lg text-[11px] font-bold border border-gray-300 ${isAdmin ? 'bg-white' : 'bg-gray-50 text-gray-400'}">${h}</button>`).join('')}</div><div class="text-[10px] text-gray-400 mt-1">표시: ${escapeHtml(cur.at || '')} ${escapeHtml(cur.by || '')}</div></div>` : ''}
+        ${cur ? `<div class="border-t border-gray-100 pt-2 mb-2"><div class="text-[12px] font-bold text-gray-500 mb-1">처리 완료 ${isAdmin ? '' : '(관리자만)'}</div><div class="flex flex-wrap gap-1.5">${DEFECT_DONE_HOWS.map(h => `<button type="button" data-done="${h}" class="px-2 py-1 rounded-lg text-[12px] font-bold border border-gray-300 ${isAdmin ? 'bg-white' : 'bg-gray-50 text-gray-400'}">${h}</button>`).join('')}</div><div class="text-[12px] text-gray-400 mt-1">표시: ${escapeHtml(cur.at || '')} ${escapeHtml(cur.by || '')}</div></div>` : ''}
         <div class="flex justify-end gap-1.5">${btn('닫기', 'data-close', false)}<button type="button" data-save class="px-3 py-1.5 rounded-lg text-xs font-black bg-gray-900 text-white">${cur ? '수정 저장' : '저장'}</button></div>
     </div>`;
     document.body.appendChild(wrap);
@@ -1591,40 +1583,40 @@ function _refreshDpFilterCounts(){
             if(_dpFilterMatch('nodp', p)) cnt.nodp++;
             if(_dpFilterMatch('soldDP', p)) cnt.soldDP++;
         });
-        if(dpBtn) dpBtn.innerHTML = `${_ico('tag')}DP 중${cnt.dp > 0 ? ` <span class=\"ml-0.5 bg-violet-500 text-white rounded-full px-1.5 text-[10px]\">${cnt.dp}</span>` : ''}`;
-        if(nodpBtn) nodpBtn.innerHTML = `${_ico('square-dashed')}미DP${cnt.nodp > 0 ? ` <span class=\"ml-0.5 bg-gray-400 text-white rounded-full px-1.5 text-[10px]\">${cnt.nodp}</span>` : ''}`;
-        if(soldDpBtn) soldDpBtn.innerHTML = `${_ico('triangle-alert')}품절DP${cnt.soldDP > 0 ? ` <span class=\"ml-0.5 bg-orange-500 text-white rounded-full px-1.5 text-[10px]\">${cnt.soldDP}</span>` : ''}`;
+        if(dpBtn) dpBtn.innerHTML = `${_ico('tag')}DP 중${cnt.dp > 0 ? ` <span class=\"ml-0.5 bg-violet-500 text-white rounded-full px-1.5 text-[12px]\">${cnt.dp}</span>` : ''}`;
+        if(nodpBtn) nodpBtn.innerHTML = `${_ico('square-dashed')}미DP${cnt.nodp > 0 ? ` <span class=\"ml-0.5 bg-gray-400 text-white rounded-full px-1.5 text-[12px]\">${cnt.nodp}</span>` : ''}`;
+        if(soldDpBtn) soldDpBtn.innerHTML = `${_ico('triangle-alert')}품절DP${cnt.soldDP > 0 ? ` <span class=\"ml-0.5 bg-gray-100 text-gray-700 rounded-lg px-1.5 text-[12px]\">${cnt.soldDP}</span>` : ''}`;
     }
 
     const noImgBtn = $('button.chip[data-noimage]');
     if(noImgBtn){
         const n = PRODUCTS.filter(p => p.busanTotal > 0 && !IMAGES[p.shopNo || p.품번]).length;
-        noImgBtn.innerHTML = `${_ico('camera-off')}이미지없음${n > 0 ? ` <span class=\"ml-0.5 bg-gray-400 text-white rounded-full px-1.5 text-[10px]\">${n}</span>` : ''}`;
+        noImgBtn.innerHTML = `${_ico('camera-off')}이미지없음${n > 0 ? ` <span class=\"ml-0.5 bg-gray-400 text-white rounded-full px-1.5 text-[12px]\">${n}</span>` : ''}`;
     }
 
     const noBarcodeBtn = $('button.chip[data-nobarcode]');
     if(noBarcodeBtn){
         const n = PRODUCTS.filter(_bcMissing).length;
         if(window._paintBcList) window._paintBcList();
-        noBarcodeBtn.innerHTML = `${_ico('barcode')}바코드누락${n > 0 ? ` <span class=\"ml-0.5 bg-amber-400 text-white rounded-full px-1.5 text-[10px]\">${n}</span>` : ''}`;
+        noBarcodeBtn.innerHTML = `${_ico('barcode')}바코드누락${n > 0 ? ` <span class=\"ml-0.5 bg-amber-400 text-white rounded-full px-1.5 text-[12px]\">${n}</span>` : ''}`;
     }
 
     const ovBtn = $('button.chip[data-override]');
     if(ovBtn){
         const n = PRODUCTS.filter(p => p._hasOverride).length;
-        ovBtn.innerHTML = `${_ico('pencil')}재고보정${n > 0 ? ` <span class=\"ml-0.5 bg-amber-500 text-white rounded-full px-1.5 text-[10px]\">${n}</span>` : ''}`;
+        ovBtn.innerHTML = `${_ico('pencil')}재고보정${n > 0 ? ` <span class=\"ml-0.5 bg-amber-500 text-white rounded-full px-1.5 text-[12px]\">${n}</span>` : ''}`;
     }
 
     const noLocBtn = $('button.chip[data-noloc]');
     if(noLocBtn){
         const n = PRODUCTS.filter(p => p.busanTotal > 0 && !_hasRealLoc(p.품번) && _needsRealLocation(p) && getDPSizes(p.품번).length === 0).length;
-        noLocBtn.innerHTML = `${_ico('map-pin-off')}위치없음${n > 0 ? ` <span class=\"ml-0.5 bg-sky-500 text-white rounded-full px-1.5 text-[10px]\">${n}</span>` : ''}`;
+        noLocBtn.innerHTML = `${_ico('map-pin-off')}위치없음${n > 0 ? ` <span class=\"ml-0.5 bg-sky-500 text-white rounded-full px-1.5 text-[12px]\">${n}</span>` : ''}`;
     }
 
     const noLocDpBtn = $('button.chip[data-nolocdp]');
     if(noLocDpBtn){
         const n = PRODUCTS.filter(p => p.busanTotal > 0 && !_hasRealLoc(p.품번) && _needsRealLocation(p) && getDPSizes(p.품번).length > 0).length;
-        noLocDpBtn.innerHTML = `${_ico('map-pin-off')}DP 외 재고 위치없음${n > 0 ? ` <span class=\"ml-0.5 bg-sky-500 text-white rounded-full px-1.5 text-[10px]\">${n}</span>` : ''}`;
+        noLocDpBtn.innerHTML = `${_ico('map-pin-off')}DP 외 재고 위치없음${n > 0 ? ` <span class=\"ml-0.5 bg-sky-500 text-white rounded-full px-1.5 text-[12px]\">${n}</span>` : ''}`;
     }
 
     const _boardCount = $("#adminBoardCount");
@@ -1644,7 +1636,7 @@ function _refreshDpFilterCounts(){
     const hasLocBtn = $('button.chip[data-hasloc]');
     if(hasLocBtn){
         const n = PRODUCTS.filter(p => p.busanTotal > 0 && _hasRealLoc(p.품번)).length;
-        hasLocBtn.innerHTML = `${_ico('map-pin')}위치있음${n > 0 ? ` <span class=\"ml-0.5 bg-emerald-500 text-white rounded-full px-1.5 text-[10px]\">${n}</span>` : ''}`;
+        hasLocBtn.innerHTML = `${_ico('map-pin')}위치있음${n > 0 ? ` <span class=\"ml-0.5 bg-emerald-500 text-white rounded-full px-1.5 text-[12px]\">${n}</span>` : ''}`;
     }
 }
 
@@ -1759,10 +1751,10 @@ function getDPSizes(code) { return Object.keys(DISPLAY_ITEMS[code] || {}); }
 // 지금 카드에 보이는 할인율과 다르면 체크가 풀린 것으로 본다 → 신규(새 할인) · 변경(%가 바뀜) · 종료(할인 끝남, 표시 떼기).
 // 저장: STOCK_OVERRIDES.__priceTags = { 품번: { rate, price, at, by } }  (게이트웨이로 모든 기기에서 보임)
 const PTAG_KINDS = {
-    new:  { label: '신규',      color: '#791F1F', bg: '#FCEBEB', bd: '#F09595', act: '할인 표시 붙이기' },
-    chg:  { label: '변경',      color: '#633806', bg: '#FAEEDA', bd: '#EF9F27', act: '표시 바꾸기' },
-    end:  { label: '종료 → 떼기', color: '#4b5563', bg: '#f3f4f6', bd: '#d1d5db', act: '할인 표시 뗌' },
-    done: { label: '표시 완료',  color: '#27500A', bg: '#EAF3DE', bd: '#C0DD97', act: '' },
+    new:  { label: '신규',      color: '#b3211c', bg: '#fdeceb', bd: '#efc4c1', act: '할인 표시 붙이기' },
+    chg:  { label: '변경',      color: '#8a5200', bg: '#fbf3e6', bd: '#e5cfa8', act: '표시 바꾸기' },
+    end:  { label: '종료 → 떼기', color: '#535963', bg: '#f4f5f6', bd: '#b9bec6', act: '할인 표시 뗌' },
+    done: { label: '표시 완료',  color: '#14703a', bg: '#eef6f0', bd: '#bfd8c8', act: '' },
 };
 function _priceTags(){ return (STOCK_OVERRIDES && STOCK_OVERRIDES.__priceTags && typeof STOCK_OVERRIDES.__priceTags === 'object') ? STOCK_OVERRIDES.__priceTags : {}; }
 function _curPromoRate(p){ return (p.currentPromoPrice && !p.promoIsPreview && p.소비자가 > 0) ? Math.round((1 - p.currentPromoPrice / p.소비자가) * 100) : 0; }
@@ -1921,9 +1913,9 @@ function _renderBoardSummary() {
     if (prevDay) {
         const d = total - hist[prevDay];
         const label = prevDay.slice(5).replace("-", "/");
-        trend = d === 0 ? ` · ${label} 대비 그대로` : ` · ${label} 대비 <b style="color:${d < 0 ? '#15803d' : '#b45309'}">${d < 0 ? '−' : '+'}${Math.abs(d)}</b>`;
+        trend = d === 0 ? ` · ${label} 대비 그대로` : ` · ${label} 대비 <b style="color:${d < 0 ? '#14703a' : '#8a5200'}">${d < 0 ? '−' : '+'}${Math.abs(d)}</b>`;
     }
-    el.innerHTML = `정리할 것 <b style="color:var(--ink,#0a0a0a)">${total}개</b> (${parts.map(([k, n]) => `${k} ${n}`).join(" · ")})${trend}`;
+    el.innerHTML = `정리할 것 <b style="color:var(--ink,#16181d)">${total}개</b> (${parts.map(([k, n]) => `${k} ${n}`).join(" · ")})${trend}`;
 }
 // 점검 보드의 '가이드 없음' → ADMIN 창의 누락 목록을 바로 연다
 window._openGuideMiss = () => {
@@ -2369,10 +2361,10 @@ function _kstToday(){ return new Date(Date.now() + 9 * 3600 * 1000).toISOString(
 //    PRICE_CHG_DAYS 안에 바뀐 것만 카드 배지·'가격변동' 칩으로 보여 준다. 슬랙 알림과 같은 변화를 매장 화면에서 보게.
 const PRICE_CHG_DAYS = 3;
 const PRICE_CHG_KINDS = {
-    start: { label: '신규할인', color: '#be123c', bg: '#fff1f2', bd: '#fecdd3' },
-    up:    { label: '할인↑',   color: '#be123c', bg: '#fff1f2', bd: '#fecdd3' },
-    down:  { label: '할인↓',   color: '#b45309', bg: '#fffbeb', bd: '#fde68a' },
-    end:   { label: '할인종료', color: '#4b5563', bg: '#f3f4f6', bd: '#d1d5db' },
+    start: { label: '신규할인', color: '#b3211c', bg: '#fdeceb', bd: '#efc4c1' },
+    up:    { label: '할인↑',   color: '#b3211c', bg: '#fdeceb', bd: '#efc4c1' },
+    down:  { label: '할인↓',   color: '#8a5200', bg: '#fbf3e6', bd: '#e5cfa8' },
+    end:   { label: '할인종료', color: '#535963', bg: '#f4f5f6', bd: '#b9bec6' },
 };
 const PRICE_CHG_ORDER = ['start', 'up', 'down', 'end'];
 let _pchgFor = null, _pchgMap = null;
@@ -2629,14 +2621,14 @@ function rebuildIndex(){
       };
 
       container.innerHTML =
-          `<span class="text-[10px] font-bold text-[color:var(--muted)] w-10 shrink-0">사이즈</span>` +
+          `<span class="text-[12px] font-bold text-[color:var(--muted)] w-10 shrink-0">사이즈</span>` +
           createSel("sizeSelFw", "신발", generateSizeOptionsHtml(allSizesFw)) +
           createSel("sizeSelAp", "의류", generateSizeOptionsHtml(allSizesAp)) +
           createSel("sizeSelGear", "용품", generateSizeOptionsHtml(allSizesGear)) +
-          `<div class="flex shrink-0 rounded-lg overflow-hidden border border-gray-200 text-[11px] ml-auto">
-            <button id="sut-KR" onclick="window.setSizeUnit('KR')" style="padding:3px 8px;background:#fff0e9;color:#c2410c;font-weight:700;border:none;cursor:pointer;">KR</button>
-            <button id="sut-EU" onclick="window.setSizeUnit('EU')" style="padding:3px 8px;background:transparent;color:#9ca3af;font-weight:500;border:none;border-left:1px solid #e5e7eb;cursor:pointer;">EU</button>
-            <button id="sut-US" onclick="window.setSizeUnit('US')" style="padding:3px 8px;background:transparent;color:#9ca3af;font-weight:500;border:none;border-left:1px solid #e5e7eb;cursor:pointer;">US</button>
+          `<div class="flex shrink-0 rounded-lg overflow-hidden border border-gray-200 text-[12px] ml-auto">
+            <button id="sut-KR" onclick="window.setSizeUnit('KR')" style="padding:3px 8px;background:#16181d;color:#fff;font-weight:700;border:none;cursor:pointer;">KR</button>
+            <button id="sut-EU" onclick="window.setSizeUnit('EU')" style="padding:3px 8px;background:transparent;color:#676d77;font-weight:500;border:none;border-left:1px solid #e2e4e8;cursor:pointer;">EU</button>
+            <button id="sut-US" onclick="window.setSizeUnit('US')" style="padding:3px 8px;background:transparent;color:#676d77;font-weight:500;border:none;border-left:1px solid #e2e4e8;cursor:pointer;">US</button>
           </div>`;
 
       // 필터 row 다음, 브랜드 행 앞에 삽입
@@ -2763,10 +2755,10 @@ function rebuildIndex(){
       if(recents.length === 0) { rb.classList.add("hidden"); return; }
       rb.classList.remove("hidden");
       rb.style.display = "flex";
-      rb.innerHTML = '<span class="text-[10px] text-[color:var(--muted)] shrink-0 font-bold">최근:</span>';
+      rb.innerHTML = '<span class="text-[12px] text-[color:var(--muted)] shrink-0 font-bold">최근:</span>';
       recents.forEach(b => {
           const btn = document.createElement("button");
-          btn.className = "chip shrink-0 text-[10px]"; btn.dataset.brand = b; btn.textContent = b;
+          btn.className = "chip shrink-0 text-[12px]"; btn.dataset.brand = b; btn.textContent = b;
           btn.onclick = () => {
               _addRecentBrand(b);
               saveHistoryState();
@@ -2791,7 +2783,7 @@ function rebuildIndex(){
       // top 5 인기 브랜드를 항상 클릭 가능한 칩으로 표시
       top5.forEach(b => {
           const btn = document.createElement("button");
-          btn.className = "chip shrink-0 text-[11px]";
+          btn.className = "chip shrink-0 text-[12px]";
           btn.dataset.brand = b;
           btn.dataset.active = window._activeBrands.has(b) ? "1" : "0";
           btn.textContent = b;
@@ -2810,7 +2802,7 @@ function rebuildIndex(){
       const extraSelected = [...window._activeBrands].filter(b => !top5.includes(b));
       if (extraSelected.length > 0) {
           const span = document.createElement("span");
-          span.className = "text-[10px] font-black text-blue-600 shrink-0 px-1";
+          span.className = "text-[12px] font-black text-blue-600 shrink-0 px-1";
           span.textContent = `+${extraSelected.length}개 선택`;
           preview.appendChild(span);
       }
@@ -2873,17 +2865,18 @@ function setupQuickActionBar() {
     if(!wrap || wrap.dataset.setup === "1") return;
     wrap.dataset.setup = "1";
 
+    if(window.matchMedia('(max-width:639px)').matches) document.getElementById('fltRow')?.append(wrap);   // 폰은 줄 수를 줄이려고 조건 줄 끝에 이어 붙인다
     const hasPromo = getPromoList().length > 0;
     
     wrap.innerHTML = `
-<button id="dashBtn" onclick="window.openAnalyticsReport()" class="flex items-center gap-1.5 px-2.5 py-2 text-xs font-bold bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg text-gray-700 transition-colors whitespace-nowrap">
-            <i data-lucide="bar-chart-2" class="w-3.5 h-3.5"></i><span>분석 리포트</span>
+<button id="dashBtn" onclick="window.openAnalyticsReport()" class="chip whitespace-nowrap">
+            <i data-lucide="bar-chart-2" class="w-3.5 h-3.5"></i><span>판매 리포트</span>
         </button>
-        <button id="salesSummaryBtn" onclick="const _sp=document.getElementById('salesSummaryPanel');if(_sp&&!_sp.classList.contains('hidden')){window._salesSummaryDismissed=true;_sp.classList.add('hidden');}else{window._salesSummaryDismissed=false;renderSalesSummaryPanel();if(_sp){_sp.classList.remove('hidden');_sp.scrollIntoView({behavior:'smooth',block:'start'});}}" class="flex items-center gap-1.5 px-2.5 py-2 text-xs font-bold bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg text-red-600 transition-colors whitespace-nowrap">
-            <i data-lucide="flame" class="w-3.5 h-3.5"></i><span>핫셀러 현황</span>
+        <button id="salesSummaryBtn" onclick="const _sp=document.getElementById('salesSummaryPanel');if(_sp&&!_sp.classList.contains('hidden')){window._salesSummaryDismissed=true;_sp.classList.add('hidden');}else{window._salesSummaryDismissed=false;renderSalesSummaryPanel();if(_sp){_sp.classList.remove('hidden');_sp.scrollIntoView({behavior:'smooth',block:'start'});}}" class="chip whitespace-nowrap">
+            <i data-lucide="flame" class="w-3.5 h-3.5"></i><span>핫셀러</span>
         </button>
         ${hasPromo ? `
-        <button id="promoViewBtn" onclick="window.togglePromoView(this)" class="flex items-center gap-1.5 px-2.5 py-2 text-xs font-bold bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded-lg text-purple-700 transition-colors whitespace-nowrap" data-active="0">
+        <button id="promoViewBtn" onclick="window.togglePromoView(this)" class="chip whitespace-nowrap" data-active="0">
             ${_promoBtnIdleHtml()}
         </button>` : ''}
     `;
@@ -2894,7 +2887,7 @@ function setupQuickActionBar() {
 // 진행 중인 기획전은 상태 줄 대신 기획전 버튼에 개수로 보여 주고, 이름은 버튼 툴팁·드롭다운에서 확인
 function _promoBtnIdleHtml() {
     const n = (window._activePromoNames || []).length;
-    return `<i data-lucide="gift" class="w-3.5 h-3.5"></i><span>기획전</span>${n ? ` <span class="bg-purple-600 text-white rounded-full px-1.5 text-[10px] font-black">${n}</span>` : ''}`;
+    return `<i data-lucide="gift" class="w-3.5 h-3.5"></i><span>기획전</span>${n ? ` <span class="bg-purple-600 text-white rounded-full px-1.5 text-[12px] font-black">${n}</span>` : ''}`;
 }
 function _refreshPromoBtnIdle() {
     const btn = document.getElementById('promoViewBtn');
@@ -2935,26 +2928,26 @@ window.togglePromoView = (btn, bypassRender = false) => {
 
         const dd = document.createElement('div');
         dd.id = 'promoDropdown';
-        dd.style.cssText = 'position:fixed;z-index:99999;background:#fff;border:1.5px solid #e9d5ff;border-radius:14px;box-shadow:0 8px 28px rgba(88,28,135,0.18);overflow:hidden;min-width:190px;padding:6px 0;';
+        dd.style.cssText = 'position:fixed;z-index:99999;background:#fff;border:1px solid #b9bec6;border-radius:6px;box-shadow:0 8px 24px rgba(22,24,29,.12);overflow:hidden;min-width:190px;padding:6px 0;';
 
         const activePN = window._activePromoName || "ALL";
         const isFilterOn = window.tempPromoFilter === true;
 
         // 기획전 목록 아이템
         const ddItems = [
-            { pname: "ALL", label: "🎁 전체 기획전" },
-            ...(_clearanceSet().size ? [{ pname: CLEARANCE_PROMO, label: `🏷️ 클리어런스 <span style="opacity:.6;font-size:10px;">공홈 카테고리 · 재고 ${PRODUCTS.filter(p => _isClearance(p) && p.busanTotal > 0).length}</span>` }] : []),
+            { pname: "ALL", label: "전체 기획전" },
+            ...(_clearanceSet().size ? [{ pname: CLEARANCE_PROMO, label: `클리어런스 <span style="opacity:.6;font-size:12px;">공홈 카테고리 · 재고 ${PRODUCTS.filter(p => _isClearance(p) && p.busanTotal > 0).length}</span>` }] : []),
             ..._promos.map(pr => ({
                 pname: pr.meta?.name || '기획전',
-                label: `🎪 ${escapeHtml(pr.meta?.name || '기획전')}${pr.meta?.period ? '  <span style="opacity:.6;font-size:10px;">'+escapeHtml(pr.meta.period)+'</span>' : ''}`
+                label: `${escapeHtml(pr.meta?.name || '기획전')}${pr.meta?.period ? '  <span style="opacity:.6;font-size:12px;">'+escapeHtml(pr.meta.period)+'</span>' : ''}`
             }))
         ];
         ddItems.forEach(item => {
             const iBtn = document.createElement('button');
             const isSelected = isFilterOn && activePN === item.pname;
-            iBtn.style.cssText = `display:block;width:100%;padding:9px 16px;text-align:left;font-size:12px;font-weight:700;border:none;cursor:pointer;transition:background 0.12s;background:${isSelected?'#7c3aed':'#fff'};color:${isSelected?'#fff':'#6d28d9'};`;
+            iBtn.style.cssText = `display:block;width:100%;padding:9px 16px;text-align:left;font-size:12px;font-weight:700;border:none;cursor:pointer;transition:background 0.12s;background:${isSelected?'#16181d':'#fff'};color:${isSelected?'#fff':'#16181d'};`;
             iBtn.innerHTML = item.label;
-            iBtn.addEventListener('mouseover', () => { if(!isSelected) iBtn.style.background='#f5f3ff'; });
+            iBtn.addEventListener('mouseover', () => { if(!isSelected) iBtn.style.background='#f4f5f6'; });
             iBtn.addEventListener('mouseout', () => { if(!isSelected) iBtn.style.background='#fff'; });
             iBtn.addEventListener('click', e => { e.stopPropagation(); window._selectPromoItem(item.pname); dd.remove(); });
             dd.appendChild(iBtn);
@@ -2963,10 +2956,10 @@ window.togglePromoView = (btn, bypassRender = false) => {
         // 필터 활성 시 해제 버튼
         if(isFilterOn) {
             const sep = document.createElement('div');
-            sep.style.cssText = 'height:1px;background:#f3e8ff;margin:6px 8px;';
+            sep.style.cssText = 'height:1px;background:#f4f5f6;margin:6px 8px;';
             dd.appendChild(sep);
             const xBtn = document.createElement('button');
-            xBtn.style.cssText = 'display:block;width:100%;padding:8px 16px;text-align:left;font-size:11px;font-weight:700;color:#a855f7;background:#fff;border:none;cursor:pointer;';
+            xBtn.style.cssText = 'display:block;width:100%;padding:8px 16px;text-align:left;font-size:12px;font-weight:700;color:#5d636d;background:#fff;border:none;cursor:pointer;';
             xBtn.innerHTML = '✕ 기획전 필터 해제';
             xBtn.addEventListener('mouseover', () => xBtn.style.background='#fdf4ff');
             xBtn.addEventListener('mouseout', () => xBtn.style.background='#fff');
@@ -3051,7 +3044,7 @@ function setupSearchAutocomplete() {
         if(RECENT_SEARCHES.length === 0) { suggBox.classList.add("hidden"); return; }
         suggBox.innerHTML = `
             <div class="p-3 bg-gray-50 text-xs font-bold text-gray-500 border-b flex justify-between items-center">
-                <span>🕒 최근 검색어</span>
+                <span>최근 검색어</span>
                 <span role="button" tabindex="0" class="cursor-pointer hover:text-red-500 bg-white px-2 py-1 rounded-lg border shadow-sm" onclick="clearRecentSearches(event)">전체삭제</span>
             </div>
             ${RECENT_SEARCHES.map(t => `
@@ -3089,12 +3082,12 @@ function setupSearchAutocomplete() {
         if(matches.length === 0) { suggBox.classList.add("hidden"); return; }
 
         suggBox.innerHTML = `
-            <div class="p-3 bg-gray-50 text-xs font-bold text-gray-500 border-b">✨ 상품 자동완성</div>
+            <div class="p-3 bg-gray-50 text-xs font-bold text-gray-500 border-b">상품 자동완성</div>
             ${matches.map(p => {
                 const imgSrc = IMAGES[p.shopNo || p.품번] || null;
                 return `
             <div role="button" tabindex="0" class="p-3 border-b border-gray-50 hover:bg-blue-50 cursor-pointer flex gap-3 items-center" onclick="applySearch('${p.품번}')">
-                ${imgSrc ? `<img src="${imgSrc}" alt="" class="w-12 h-12 object-contain rounded-lg bg-white border border-gray-100 mix-blend-multiply">` : `<div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center text-[10px] text-gray-500 font-bold border border-gray-200">NO IMG</div>`}
+                ${imgSrc ? `<img src="${imgSrc}" alt="" class="w-12 h-12 object-contain rounded-lg bg-white border border-gray-100 mix-blend-multiply">` : `<div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center text-[12px] text-gray-500 font-bold border border-gray-200">NO IMG</div>`}
                 <div class="flex flex-col min-w-0">
                     <span class="text-xs font-bold text-gray-500 truncate">${p.브랜드} | ${p.품번}</span>
                     <span class="text-[15px] font-black text-gray-900 truncate">${escapeHtml(p.품명)}</span>
@@ -3566,7 +3559,7 @@ window.exportDashboardImage = async () => {
         document.body.appendChild(clone);
         await new Promise(r => setTimeout(r, 80));
         const isMobile = window.innerWidth < 768 || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
-        await _loadH2C(); const canvas = await html2canvas(clone, { backgroundColor: '#f9fafb', scale: isMobile ? 1.5 : 2, useCORS: true });
+        await _loadH2C(); const canvas = await html2canvas(clone, { backgroundColor: '#f4f5f6', scale: isMobile ? 1.5 : 2, useCORS: true });
         const now = new Date();
         const dateStr = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
         const fileName = `부산점_판매리포트_${dateStr}.png`;
@@ -3790,18 +3783,18 @@ return items.sort((a, b) => b.dashSales - a.dashSales);
             <header class="bg-white border-b border-gray-100 px-4 py-3 flex flex-col shrink-0 shadow-sm">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="shrink-0">
-                        <h1 class="text-base font-black text-gray-900 tracking-tight flex items-center gap-2">📈 부산점 판매 리포트 <span class="text-xs font-bold text-gray-500 hidden sm:inline">(담당: 김종훈)</span></h1>
+                        <h1 class="text-base font-black text-gray-900 tracking-tight flex items-center gap-2">판매 리포트</h1>
                         <p id="dashTotalLabel" class="text-xs font-bold text-gray-500 mt-0.5"></p>
                     </div>
-                    <div class="flex flex-wrap items-center gap-1.5">
+                    <div id="dashTools" class="flex flex-wrap items-center gap-1.5">
                         <select id="dashBrandSel" class="ipt text-xs font-black bg-white border border-gray-200 rounded-lg px-2 py-1.5 outline-none text-gray-700">
                             <option value="ALL">브랜드 전체</option>
                         </select>
-                        <select id="dashSizeFw" class="ipt text-xs font-black bg-white border border-gray-200 rounded-lg px-2 py-1.5 outline-none text-gray-700"><option value="ALL">신발</option>${generateSizeOptionsHtml(allSizesFwSet)}</select>
-                        <select id="dashSizeAp" class="ipt text-xs font-black bg-white border border-gray-200 rounded-lg px-2 py-1.5 outline-none text-gray-700"><option value="ALL">의류</option>${generateSizeOptionsHtml(allSizesApSet)}</select>
-                        <select id="dashSizeGear" class="ipt text-xs font-black bg-white border border-gray-200 rounded-lg px-2 py-1.5 outline-none text-gray-700"><option value="ALL">용품</option>${generateSizeOptionsHtml(allSizesGearSet)}</select>
+                        <select id="dashSizeFw" class="ipt text-xs font-black bg-white border border-gray-200 rounded-lg px-2 py-1.5 outline-none text-gray-700"><option value="ALL">신발 사이즈</option>${generateSizeOptionsHtml(allSizesFwSet)}</select>
+                        <select id="dashSizeAp" class="ipt text-xs font-black bg-white border border-gray-200 rounded-lg px-2 py-1.5 outline-none text-gray-700"><option value="ALL">의류 사이즈</option>${generateSizeOptionsHtml(allSizesApSet)}</select>
+                        <select id="dashSizeGear" class="ipt text-xs font-black bg-white border border-gray-200 rounded-lg px-2 py-1.5 outline-none text-gray-700"><option value="ALL">용품 사이즈</option>${generateSizeOptionsHtml(allSizesGearSet)}</select>
                         <div class="w-px h-5 bg-gray-200 mx-0.5 shrink-0"></div>
-                        <select id="dashPeriodSel" class="ipt text-xs font-black bg-orange-50 border border-orange-200 text-orange-800 rounded-lg px-2.5 py-1.5 outline-none cursor-pointer">
+                        <select id="dashPeriodSel" class="ipt text-[13px] font-bold rounded-lg px-2.5 py-1.5 cursor-pointer">
                             <optgroup label="빠른 기간">
                                 <option value="1">어제/오늘</option><option value="7" selected>최근 7일</option><option value="30">최근 1개월</option>
                                 <option value="90">최근 3개월</option><option value="180">최근 6개월</option><option value="ALL">전체 누적</option>
@@ -3809,42 +3802,42 @@ return items.sort((a, b) => b.dashSales - a.dashSales);
                             </optgroup>
                             ${generateDateOptions()}
                         </select>
-                        <button id="dashShareBtn" class="px-2.5 py-1.5 bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200 transition-colors ml-1 shrink-0 text-xs font-bold flex items-center gap-1">📸 이미지 저장</button><button id="closeDashboardBtn" class="p-1.5 bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200 transition-colors ml-1 shrink-0"><i data-lucide="x" class="w-5 h-5"></i></button>
+                        <button id="dashShareBtn" class="chip">이미지 저장</button><button id="closeDashboardBtn" aria-label="판매 리포트 닫기" class="inline-flex items-center justify-center w-10 h-10 shrink-0"><i data-lucide="x" class="w-5 h-5"></i></button>
                     </div>
                 </div>
                 <div id="dashCustomDateWrap" style="display:none" class="mt-2 flex items-center gap-2 bg-orange-50 border border-orange-200 rounded-lg px-3 py-2 flex-wrap">
-                    <span class="text-xs font-black text-orange-700 shrink-0">📅 기간 직접 지정</span>
+                    <span class="text-xs font-black text-orange-700 shrink-0">기간 직접 지정</span>
                     <input type="text" id="dashStart" placeholder="2026-05-01" maxlength="10" class="ipt text-xs px-2 py-1.5 w-[96px] border border-orange-200 rounded-lg bg-white outline-none text-gray-700 font-bold tabular-nums">
                     <span class="text-orange-400 font-bold">~</span>
                     <input type="text" id="dashEnd" placeholder="2026-05-31" maxlength="10" class="ipt text-xs px-2 py-1.5 w-[96px] border border-orange-200 rounded-lg bg-white outline-none text-gray-700 font-bold tabular-nums">
-                    <button id="dashApply" class="px-3 py-1.5 bg-orange-500 text-white rounded-lg text-xs font-black shrink-0 hover:bg-orange-600">적용</button>
-                    <span class="text-[10px] text-orange-400 font-bold">YYYY-MM-DD 또는 YYYYMMDD</span>
+                    <button id="dashApply" class="px-3 py-1.5 bg-black text-white rounded-lg text-xs font-black shrink-0">적용</button>
+                    <span class="text-[12px] text-orange-400 font-bold">YYYY-MM-DD 또는 YYYYMMDD</span>
                 </div>
             </header>
             <main class="flex-1 overflow-y-auto dash-scroll p-3 flex flex-col gap-3">
                 <div class="max-w-[1400px] mx-auto w-full flex flex-col gap-3">
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div id="dashCharts" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <article class="bg-white rounded-xl shadow-sm border border-gray-100 p-3">
-                            <h2 class="text-[11px] font-black text-gray-500 mb-2 flex items-center gap-1 uppercase tracking-wide"><i data-lucide="pie-chart" class="w-3 h-3 text-blue-400"></i> 카테고리</h2>
+                            <h2 class="text-[14px] font-bold text-gray-900 mb-2">분류별</h2>
                             <div class="relative w-full" style="height:175px"><canvas id="catChart"></canvas></div>
                         </article>
                         <article class="bg-white rounded-xl shadow-sm border border-gray-100 p-3">
-                            <h2 class="text-[11px] font-black text-gray-500 mb-2 flex items-center gap-1 uppercase tracking-wide"><i data-lucide="users" class="w-3 h-3 text-pink-400"></i> 성별</h2>
+                            <h2 class="text-[14px] font-bold text-gray-900 mb-2">성별</h2>
                             <div class="relative w-full" style="height:175px"><canvas id="genderChart"></canvas></div>
                         </article>
                         <article class="bg-white rounded-xl shadow-sm border border-gray-100 p-3">
-                            <h2 class="text-[11px] font-black text-gray-500 mb-2 flex items-center gap-1 uppercase tracking-wide"><i data-lucide="award" class="w-3 h-3 text-emerald-400"></i> 브랜드 Top5</h2>
+                            <h2 class="text-[14px] font-bold text-gray-900 mb-2">많이 팔린 브랜드</h2>
                             <div class="relative w-full" style="height:175px"><canvas id="brandChart"></canvas></div>
                         </article>
                     </div>
                     <section class="flex flex-col bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
                         <div class="px-4 py-2.5 border-b border-gray-100 flex justify-between items-center bg-gray-50/60 shrink-0">
                             <div class="flex items-center gap-2">
-                                <h2 class="text-sm font-black text-gray-800 flex items-center gap-1.5"><i data-lucide="list" class="w-4 h-4 text-orange-500"></i> 판매 랭킹</h2>
-                                <div id="activeFilterLabel" class="text-[11px] font-bold text-blue-600 bg-blue-50 border border-blue-100 px-2 py-1 rounded-lg hidden cursor-pointer hover:bg-blue-100 transition-colors">차트 필터 ✖</div>
+                                <h2 class="text-sm font-black text-gray-800 flex items-center gap-1.5">많이 팔린 상품</h2>
+                                <div id="activeFilterLabel" class="text-[12px] font-bold text-blue-600 bg-blue-50 border border-blue-100 px-2 py-1 rounded-lg hidden cursor-pointer hover:bg-blue-100 transition-colors">차트 필터 ✖</div>
                             </div>
                             <div class="flex items-center gap-1.5">
-                                <div class="flex rounded-lg overflow-hidden border border-gray-200 text-[11px] font-bold shrink-0">
+                                <div class="flex rounded-lg overflow-hidden border border-gray-200 text-[12px] font-bold shrink-0">
                                     <button id="dashViewSku" class="dash-view-btn px-2.5 py-1.5 transition-colors" data-view="sku">SKU별</button>
                                     <button id="dashViewModel" class="dash-view-btn px-2.5 py-1.5 border-l border-gray-200 transition-colors" data-view="model">모델별</button>
                                 </div>
@@ -3852,7 +3845,7 @@ return items.sort((a, b) => b.dashSales - a.dashSales);
                                     <option value="qty">수량순</option>
                                     <option value="rev">금액순</option>
                                 </select>
-                                <button id="dashResetBtn" class="text-[11px] font-bold text-gray-500 bg-gray-100 hover:bg-gray-200 px-2.5 py-1.5 rounded-lg transition-colors whitespace-nowrap">↩ 필터 초기화</button>
+                                <button id="dashResetBtn" class="text-[12px] font-bold text-gray-500 bg-gray-100 hover:bg-gray-200 px-2.5 py-1.5 rounded-lg transition-colors whitespace-nowrap">↩ 필터 초기화</button>
                             </div>
                         </div>
                         <div id="dashListBody" class="px-3 py-1"></div>
@@ -3971,7 +3964,7 @@ return items.sort((a, b) => b.dashSales - a.dashSales);
         const mixBar = `<div class="flex h-1.5 w-16 rounded-full overflow-hidden bg-gray-100" title="남 ${mPct}% · 여 ${wPct}%">${seg(mPct, 'bg-sky-400')}${seg(wPct, 'bg-pink-400')}${seg(uPct, 'bg-purple-300')}</div>`;
         const mixTxt = [g.mSales > 0 ? `남 ${mPct}%` : '', g.wSales > 0 ? `여 ${wPct}%` : ''].filter(Boolean).join(' · ');
         const revPct = totalRev > 0 ? (g.dashRev / totalRev * 100).toFixed(1) : '0.0';
-        const revPctBadge = `<span class="text-[10px] font-black text-red-500">${revPct}%</span>`;
+        const revPctBadge = `<span class="text-[12px] font-black text-red-500">${revPct}%</span>`;
         const statsHtml = currentDashSort === 'rev'
             ? `<div class="stats"><div class="stat-primary-rev">${krw(g.dashRev)} ${revPctBadge}</div><div class="stat-secondary-rev">${fmt(g.dashSales)}개</div></div>`
             : `<div class="stats"><div class="stat-primary">${fmt(g.dashSales)}개</div><div class="stat-secondary">${krw(g.dashRev)} ${revPctBadge}</div></div>`;
@@ -3979,12 +3972,12 @@ return items.sort((a, b) => b.dashSales - a.dashSales);
             <div role="button" tabindex="0" class="list-item flex-col items-start w-full" onclick="window.openDashDetail('${g.품번}', '${(currentPeriod === 'CUSTOM' ? `CUSTOM_${currentCustomStart}_${currentCustomEnd}` : currentPeriod)}')">
                 <div class="flex items-center w-full">
                     <div class="${rankClass}">${idx + 1}</div>
-                    <div class="thumbnail shrink-0">${imgSrc ? `<img src="${imgSrc}" alt="" loading="lazy">` : `<span style="font-size:10px;color:#ccc;font-weight:700;">NO IMG</span>`}</div>
+                    <div class="thumbnail shrink-0">${imgSrc ? `<img src="${imgSrc}" alt="" loading="lazy">` : `<span style="font-size:12px;color:#ccc;font-weight:700;">NO IMG</span>`}</div>
                     <div class="info">
                         <div class="meta">
                             <span class="brand-code">${escapeHtml(g.브랜드)}</span>
-                            <span class="text-[10px] font-black text-orange-500 bg-orange-50 border border-orange-200 rounded-lg px-1.5">SKU ${g.skuCount}</span>
-                            ${mixBar}<span class="text-[10px] text-gray-500 font-bold">${mixTxt}</span>
+                            <span class="text-[12px] font-black text-orange-500 bg-orange-50 border border-orange-200 rounded-lg px-1.5">SKU ${g.skuCount}</span>
+                            ${mixBar}<span class="text-[12px] text-gray-500 font-bold">${mixTxt}</span>
                         </div>
                         <div class="product-name">${escapeHtml(g.품명)}</div>
                     </div>
@@ -4056,7 +4049,7 @@ return items.sort((a, b) => b.dashSales - a.dashSales);
 
             const rankClass = idx < 3 ? "rank top3" : "rank";
             const _revPct = totalRev > 0 ? (p.dashRev / totalRev * 100).toFixed(1) : '0.0';
-            const _revPctBadge = `<span class="text-[10px] font-black text-red-500">${_revPct}%</span>`;
+            const _revPctBadge = `<span class="text-[12px] font-black text-red-500">${_revPct}%</span>`;
             const statsHtml = currentDashSort === 'rev'
                 ? `<div class="stats"><div class="stat-primary-rev">${krw(p.dashRev)} ${_revPctBadge}</div><div class="stat-secondary-rev">${fmt(p.dashSales)}개</div></div>`
                 : `<div class="stats"><div class="stat-primary">${fmt(p.dashSales)}개</div><div class="stat-secondary">${krw(p.dashRev)} ${_revPctBadge}</div></div>`;
@@ -4065,7 +4058,7 @@ return items.sort((a, b) => b.dashSales - a.dashSales);
                 <div class="flex items-center w-full">
                     <div class="${rankClass}">${idx + 1}</div>
                     <div class="thumbnail shrink-0">
-                        ${imgSrc ? `<img src="${imgSrc}" alt="" loading="lazy">` : `<span style="font-size:10px;color:#ccc;font-weight:700;">NO IMG</span>`}
+                        ${imgSrc ? `<img src="${imgSrc}" alt="" loading="lazy">` : `<span style="font-size:12px;color:#ccc;font-weight:700;">NO IMG</span>`}
                     </div>
                     <div class="info">
                         <div class="meta">
@@ -4079,21 +4072,24 @@ return items.sort((a, b) => b.dashSales - a.dashSales);
             </div>
             `}).join('');
 
-        if (_listSrc.length === 0) $("#dashListBody").innerHTML = '<div class="h-full flex items-center justify-center text-base font-bold text-gray-500">조건에 맞는 데이터가 없습니다.</div>';
+        document.getElementById('dashCharts')?.classList.toggle('hidden', _listSrc.length === 0);   // 팔린 것이 없으면 빈 차트 상자를 감춘다
+        if (_listSrc.length === 0) $("#dashListBody").innerHTML = '<div class="p-10 text-center"><p class="text-base font-bold">이 기간에는 판매 기록이 없어요</p><p class="text-[13px] text-gray-500 mt-1">위에서 기간을 늘리거나 고른 조건을 지워 보세요.</p></div>';
 
-        const renderPieChart = (ctxId, dataObj, filterKey, colors) => {
+        const renderPieChart = (ctxId, dataObj, filterKey) => {
             const ctx = document.getElementById(ctxId);
             if(!ctx) return null;
+            dataObj = Object.fromEntries(Object.entries(dataObj).sort((x, y) => (x[0] === '기타브랜드') - (y[0] === '기타브랜드') || y[1] - x[1]));
             const total = Object.values(dataObj).reduce((a,b)=>a+b,0);
             return new Chart(ctx, {
-                type: 'doughnut',
-                data: { labels: Object.keys(dataObj), datasets: [{ data: Object.values(dataObj), backgroundColor: colors, borderWidth: 2, borderColor: '#fff', hoverOffset: 4 }] },
+                type: 'bar',   // 도넛보다 순위를 견주기 쉽다. 가장 많은 것만 진하게
+                data: { labels: Object.keys(dataObj), datasets: [{ data: Object.values(dataObj), backgroundColor: Object.values(dataObj).map((v, i, all) => v === Math.max(...all) ? '#16181d' : '#a9afb8'), borderRadius: 3, maxBarThickness: 20 }] },
                 options: {
-                    responsive: true, maintainAspectRatio: false, cutout: '58%',
-                    layout: { padding: 2 },
+                    indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+                    layout: { padding: { right: 78 } },
+                    scales: { x: { display: false, beginAtZero: true }, y: { grid: { display: false }, border: { display: false }, ticks: { color: '#16181d', font: { size: 13, family: 'Pretendard' } } } },
                     plugins: {
-                        legend: { position: 'bottom', labels: { usePointStyle: true, pointStyleWidth: 7, padding: 6, boxWidth: 7, font: { weight: '700', size: 9, family: 'Pretendard' } } },
-                        datalabels: { color: '#fff', font: { weight: '900', size: 10 }, formatter: (value) => { if(total === 0) return ''; const pct = Math.round((value / total) * 100); return pct > 6 ? pct + '%' : ''; } }
+                        legend: { display: false },
+                        datalabels: { anchor: 'end', align: 'end', clamp: true, color: '#535963', font: { weight: '600', size: 13, family: 'Pretendard' }, formatter: (value) => total ? `${value}개 ${Math.round((value / total) * 100)}%` : '' }
                     },
                     onClick: (e, elements, chart) => {
                         if (elements[0]) {
@@ -4111,17 +4107,15 @@ return items.sort((a, b) => b.dashSales - a.dashSales);
 
         if(catChartInstance) catChartInstance.destroy(); if(brandChartInstance) brandChartInstance.destroy(); if(genderChartInstance) genderChartInstance.destroy();
 
-        const defaultColors = ['#5c6bc0', '#42a5f5', '#66bb6a', '#ffa726', '#ef5350', '#ab47bc', '#ec407a', '#29b6f6', '#f97316'];
-        catChartInstance = renderPieChart('catChart', catData, 'cat', defaultColors);
+        catChartInstance = renderPieChart('catChart', catData, 'cat');
 
         let sortedBrands = Object.entries(brandData).sort((a, b) => b[1] - a[1]);
         let topBrandData = {}; let otherSales = 0;
         sortedBrands.forEach((b, i) => { if(i < 5) topBrandData[b[0]] = b[1]; else otherSales += b[1]; });
         if(otherSales > 0) topBrandData['기타브랜드'] = otherSales;
-        brandChartInstance = renderPieChart('brandChart', topBrandData, 'brand', defaultColors);
+        brandChartInstance = renderPieChart('brandChart', topBrandData, 'brand');
 
-        const genderColors = Object.keys(genderData).map(k => { if(k==='남성') return '#0284c7'; if(k==='여성') return '#e11d48'; return '#9333ea'; });
-        genderChartInstance = renderPieChart('genderChart', genderData, 'gender', genderColors);
+        genderChartInstance = renderPieChart('genderChart', genderData, 'gender');
     };
 
     if(!$("#analyticsDashboard")) renderDashUI(); else $("#analyticsDashboard").classList.remove("hidden");
@@ -4226,9 +4220,9 @@ window.openDashDetail = (code, periodParam) => {
             let defaultVal = takeCenter > 0 ? takeCenter : 1;
             badges.push(`
                 <div class="flex items-center gap-1 bg-gray-50 border border-gray-200 px-1.5 py-1 rounded-lg w-full">
-                    <span class="text-[10px] font-bold text-gray-500 w-6 text-center shrink-0">물류</span>
+                    <span class="text-[12px] font-bold text-gray-500 w-6 text-center shrink-0">물류</span>
                     <input type="number" id="rt_c_${size}" value="${defaultVal}" min="1" max="${sObj.center}" class="w-8 text-center text-xs font-black bg-white border border-gray-300 rounded-lg outline-none h-6">
-                    <button onclick="quickRT('${p.품번}','${size}','물류', document.getElementById('rt_c_${size}').value, this)" class="bg-gray-700 hover:bg-black text-white px-1.5 py-0.5 rounded-lg text-[10px] font-bold flex-1 transition-colors">↔RT</button>
+                    <button onclick="quickRT('${p.품번}','${size}','물류', document.getElementById('rt_c_${size}').value, this)" class="bg-gray-700 hover:bg-black text-white px-1.5 py-0.5 rounded-lg text-[12px] font-bold flex-1 transition-colors">↔RT</button>
                 </div>
             `);
         }
@@ -4236,16 +4230,16 @@ window.openDashDetail = (code, periodParam) => {
             let defaultVal = takeSinsa > 0 ? takeSinsa : 1;
             badges.push(`
                 <div class="flex items-center gap-1 bg-orange-50 border border-orange-200 px-1.5 py-1 rounded-lg w-full">
-                    <span class="text-[10px] font-bold text-orange-600 w-6 text-center shrink-0">신사</span>
+                    <span class="text-[12px] font-bold text-orange-600 w-6 text-center shrink-0">신사</span>
                     <input type="number" id="rt_s_${size}" value="${defaultVal}" min="1" max="${sObj.sinsa}" class="w-8 text-center text-xs font-black bg-white border border-orange-200 rounded-lg outline-none h-6 text-orange-700">
-                    <button onclick="quickRT('${p.품번}','${size}','신사', document.getElementById('rt_s_${size}').value, this)" class="bg-orange-500 hover:bg-orange-600 text-white px-1.5 py-0.5 rounded-lg text-[10px] font-bold flex-1 transition-colors">↔RT</button>
+                    <button onclick="quickRT('${p.품번}','${size}','신사', document.getElementById('rt_s_${size}').value, this)" class="bg-white hover:bg-gray-100 text-gray-900 border border-gray-900 px-1.5 py-0.5 rounded-lg text-[12px] font-bold flex-1 transition-colors">↔RT</button>
                 </div>
             `);
         }
 
         if(badges.length > 0 && needed > 0) suggestHtml = `<div class="flex flex-col gap-1 items-stretch w-full">${badges.join("")}</div>`;
         else if (badges.length > 0 && needed <= 0) suggestHtml = `<div class="flex flex-col gap-1 items-stretch w-full opacity-30 hover:opacity-100 transition-opacity">${badges.join("")}</div>`;
-        else if (needed > 0) suggestHtml = `<span class="bg-red-50 text-red-600 border border-red-200 px-2 py-0.5 rounded-lg text-[10px] font-black block text-center">🚨 전사품절</span>`;
+        else if (needed > 0) suggestHtml = `<span class="bg-red-50 text-red-600 border border-red-200 px-2 py-0.5 rounded-lg text-[12px] font-black block text-center">전사품절</span>`;
 
         let rowClass = "border-b border-gray-100 last:border-0 hover:bg-gray-50 transition-colors";
         if (size === "알수없음") rowClass += " hidden";
@@ -4309,7 +4303,7 @@ window.openDashDetail = (code, periodParam) => {
                                 <th class="py-1.5 border-b border-r border-gray-200 bg-gray-200 text-gray-700" colspan="2">물류</th>
                                 <th class="py-2 w-[22%] align-middle" rowspan="2">보충제안</th>
                             </tr>
-                            <tr class="text-center text-[10px] bg-white border-b-2 border-gray-200">
+                            <tr class="text-center text-[12px] bg-white border-b-2 border-gray-200">
                                 <th class="py-1 bg-blue-50/50 text-blue-700 border-r border-gray-100">판매</th>
                                 <th class="py-1 bg-blue-50/50 text-gray-500 border-r border-gray-200">재고</th>
                                 <th class="py-1 bg-orange-50/50 text-orange-700 border-r border-gray-100">판매</th>
@@ -4338,14 +4332,14 @@ window.openDashDetail = (code, periodParam) => {
                     datasets: [
                         { label: '부산점', data: chartDataBusan, borderColor: '#3b82f6', backgroundColor: '#3b82f6', tension: 0.3, borderWidth: 3, pointBackgroundColor: '#fff', pointBorderWidth: 2, pointRadius: 5 },
                         { label: '신사점', data: chartDataSinsa, borderColor: '#f97316', backgroundColor: '#f97316', tension: 0.3, borderWidth: 3, pointBackgroundColor: '#fff', pointBorderWidth: 2, pointRadius: 5 },
-                        { label: '물류(본사)', data: chartDataCenter, borderColor: '#9ca3af', backgroundColor: '#9ca3af', tension: 0.3, borderWidth: 3, pointBackgroundColor: '#fff', pointBorderWidth: 2, pointRadius: 5 }
+                        { label: '물류(본사)', data: chartDataCenter, borderColor: '#676d77', backgroundColor: '#676d77', tension: 0.3, borderWidth: 3, pointBackgroundColor: '#fff', pointBorderWidth: 2, pointRadius: 5 }
                     ]
                 },
                 options: {
                     responsive: true, maintainAspectRatio: false,
                     interaction: { mode: 'index', intersect: false },
                     plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { weight: 'bold', size: 12 } } }, datalabels: { display: false } },
-                    scales: { x: { grid: { display: true, color: '#f3f4f6' }, ticks: { font: { size: 11, weight: 'bold' }, color: '#6b7280' } }, y: { beginAtZero: true, ticks: { precision: 0, font: { size: 11, weight: 'bold' } } } }
+                    scales: { x: { grid: { display: true, color: '#f4f5f6' }, ticks: { font: { size: 11, weight: 'bold' }, color: '#5d636d' } }, y: { beginAtZero: true, ticks: { precision: 0, font: { size: 11, weight: 'bold' } } } }
                 }
             });
         }
@@ -4362,51 +4356,51 @@ function _sg4Css() {
     st.textContent = `
 #salesGuideModal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:12px}
 #salesGuideModal.hidden{display:none}
-.sg4-dim{position:absolute;inset:0;background:rgba(15,23,42,.62);backdrop-filter:blur(3px);cursor:pointer}
+.sg4-dim{position:absolute;inset:0;background:rgba(15,23,42,.62);cursor:pointer}
 .sg4-sheet{position:relative;width:100%;max-width:920px;max-height:94vh;display:flex;flex-direction:column;background:#f2f3f5;border-radius:18px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35);color:#1f2937}
 .sg4-head{background:#fff;border-bottom:1px solid #e8eaef;padding:14px 16px 12px;display:flex;gap:12px;align-items:flex-start}
-.sg4-eyebrow{font-size:11px;font-weight:800;color:#6b7280;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.sg4-tag{background:#fff0e9;color:#c2410c;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:900;letter-spacing:.04em}
-.sg4-title{font-size:19px;font-weight:900;line-height:1.25;margin:4px 0 2px;word-break:keep-all;color:#111827}
-.sg4-match{font-size:11.5px;font-weight:700;color:#9ca3af}
+.sg4-eyebrow{font-size:12px;font-weight:800;color:#5d636d;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sg4-tag{background:#ffe3d8;color:#8f2c06;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:900;letter-spacing:.04em}
+.sg4-title{font-size:19px;font-weight:900;line-height:1.25;margin:4px 0 2px;word-break:keep-all;color:#16181d}
+.sg4-match{font-size:12px;font-weight:700;color:#676d77}
 .sg4-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
-.sg4-chip{background:#f3f4f6;color:#374151;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700}
-.sg4-x{margin-left:auto;flex:none;width:36px;height:36px;border-radius:999px;border:0;background:#f3f4f6;color:#4b5563;font-size:20px;font-weight:900;line-height:1;cursor:pointer}
-.sg4-x:hover{background:#e5e7eb}
+.sg4-chip{background:#f4f5f6;color:#3a3f47;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}
+.sg4-x{margin-left:auto;flex:none;width:36px;height:36px;border-radius:999px;border:0;background:#f4f5f6;color:#535963;font-size:20px;font-weight:900;line-height:1;cursor:pointer}
+.sg4-x:hover{background:#e2e4e8}
 .sg4-body{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px;display:grid;gap:10px}
 .sg4-grid{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:720px){.sg4-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .sg4-card{background:#fff;border:1px solid #e8eaef;border-radius:14px;padding:12px 14px;min-width:0}
-.sg4-h{font-size:11px;font-weight:900;color:#ff5a1f;letter-spacing:.05em;margin:0 0 8px}
-.sg4-h small{color:#9ca3af;font-weight:800;letter-spacing:0;margin-left:4px}
+.sg4-h{font-size:12px;font-weight:900;color:#ff5a1f;letter-spacing:.05em;margin:0 0 8px}
+.sg4-h small{color:#676d77;font-weight:800;letter-spacing:0;margin-left:4px}
 .sg4-pitch{background:#fff;border:1px solid #ffd9c9;border-left:4px solid #ff5a1f;border-radius:14px;padding:12px 14px}
-.sg4-pitch p{font-size:14.5px;font-weight:700;line-height:1.65;margin:0;color:#111827;word-break:keep-all}
-.sg4-target{margin-top:8px;padding-top:8px;border-top:1px dashed #f1e1d9;font-size:12.5px;font-weight:700;color:#4b5563;line-height:1.55;word-break:keep-all}
-.sg4-target b{color:#c2410c}
+.sg4-pitch p{font-size:14.5px;font-weight:700;line-height:1.65;margin:0;color:#16181d;word-break:keep-all}
+.sg4-target{margin-top:8px;padding-top:8px;border-top:1px dashed #f1e1d9;font-size:12.5px;font-weight:700;color:#535963;line-height:1.55;word-break:keep-all}
+.sg4-target b{color:#8f2c06}
 .sg4-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
-.sg4-tbl th{text-align:left;font-weight:800;color:#6b7280;padding:6px 10px 6px 0;white-space:nowrap;vertical-align:top;width:1%}
-.sg4-tbl td{font-weight:700;color:#111827;padding:6px 0;border-bottom:1px dashed #eef0f3;line-height:1.5;word-break:keep-all}
+.sg4-tbl th{text-align:left;font-weight:800;color:#5d636d;padding:6px 10px 6px 0;white-space:nowrap;vertical-align:top;width:1%}
+.sg4-tbl td{font-weight:700;color:#16181d;padding:6px 0;border-bottom:1px dashed #eef0f3;line-height:1.5;word-break:keep-all}
 .sg4-tbl tr:last-child td{border-bottom:0}
-.sg4-sub{display:block;font-size:11px;color:#9ca3af;font-weight:700}
-.sg4-badge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:800;background:#f3f4f6;color:#4b5563;white-space:nowrap}
-.sg4-badge.good{background:#ecfdf5;color:#047857}
-.sg4-badge.warn{background:#fff7ed;color:#c2410c}
+.sg4-sub{display:block;font-size:12px;color:#676d77;font-weight:700}
+.sg4-badge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:12px;font-weight:800;background:#f4f5f6;color:#535963;white-space:nowrap}
+.sg4-badge.good{background:#eef6f0;color:#047857}
+.sg4-badge.warn{background:#fbf3e6;color:#8f2c06}
 .sg4-lab{margin-top:10px;padding-top:8px;border-top:1px solid #f1f2f5}
-.sg4-lab-h{font-size:10.5px;font-weight:900;color:#6b7280;margin-bottom:2px}
+.sg4-lab-h{font-size:12px;font-weight:900;color:#5d636d;margin-bottom:2px}
 .sg4-list{margin:0;padding-left:18px;font-size:12.5px;font-weight:700;line-height:1.6;word-break:keep-all}
 .sg4-list.pro li::marker{color:#16a34a}
-.sg4-list.con li::marker{color:#dc2626}
+.sg4-list.con li::marker{color:#b3211c}
 .sg4-pc{display:grid;gap:8px;grid-template-columns:minmax(0,1fr);margin-top:8px}
 @media(min-width:480px){.sg4-pc{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-.sg4-pc-h{font-size:10.5px;font-weight:900;margin-bottom:2px}
+.sg4-pc-h{font-size:12px;font-weight:900;margin-bottom:2px}
 .sg4-rival{padding:7px 0;border-bottom:1px dashed #eef0f3}
 .sg4-rival:last-child{border-bottom:0}
-.sg4-rival b{font-size:12.5px;font-weight:900;color:#111827}
-.sg4-rival p{margin:2px 0 0;font-size:12.5px;font-weight:600;color:#374151;line-height:1.55;word-break:keep-all}
-.sg4-text{font-size:12.5px;font-weight:600;color:#374151;line-height:1.6;margin:0;word-break:keep-all}
-.sg4-foot{background:#fff;border-top:1px solid #e8eaef;padding:9px 16px;font-size:11px;font-weight:700;color:#6b7280;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
-.sg4-foot a{color:#c2410c;text-decoration:underline}
-.sg4-note{font-size:11px;font-weight:700;color:#9ca3af}
+.sg4-rival b{font-size:12.5px;font-weight:900;color:#16181d}
+.sg4-rival p{margin:2px 0 0;font-size:12.5px;font-weight:600;color:#3a3f47;line-height:1.55;word-break:keep-all}
+.sg4-text{font-size:12.5px;font-weight:600;color:#3a3f47;line-height:1.6;margin:0;word-break:keep-all}
+.sg4-foot{background:#fff;border-top:1px solid #e8eaef;padding:9px 16px;font-size:12px;font-weight:700;color:#5d636d;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.sg4-foot a{color:#8f2c06;text-decoration:underline}
+.sg4-note{font-size:12px;font-weight:700;color:#676d77}
 @media(max-width:480px){#salesGuideModal{padding:0;align-items:flex-end}.sg4-sheet{max-height:96vh;border-radius:18px 18px 0 0}.sg4-title{font-size:17px}}
 `;
     document.head.appendChild(st);
@@ -4440,8 +4434,8 @@ function _salesGuideHtml(code, loading) {
                 <div class="sg4-eyebrow"><span class="sg4-tag">SALES GUIDE</span>${eyebrow}${has(catTag) ? `<span class="sg4-tag">${e(catTag)}</span>` : ""}</div>
                 <h2 class="sg4-title" id="sg4Title">${e(title)}</h2>
                 ${has(g.matchedProduct) ? `<div class="sg4-match">${g.basis === "websearch" ? "확인한 제품" : "리뷰 기준 모델"}: ${e(g.matchedProduct)}</div>` : ""}
-                ${v4 && has(g.editionOf) ? `<div class="sg4-match" style="color:#b45309">⚠️ ${has(g.variantTag) ? e(g.variantTag) + " 버전 — " : ""}기본 모델(${e(g.editionOf)}) 리뷰 기준이에요. 방수·소재·무게 등은 다를 수 있어요.</div>` : ""}
-                ${v4 && g.basis === "websearch" ? `<div class="sg4-match" style="color:#b45309">🔎 리뷰 사이트에 없어 웹 검색(공식·판매 페이지) 사양으로 만든 카드예요. 착화감·비교 내용은 없어요.</div>` : ""}
+                ${v4 && has(g.editionOf) ? `<div class="sg4-match" style="color:#8a5200">${has(g.variantTag) ? e(g.variantTag) + " 버전 — " : ""}기본 모델(${e(g.editionOf)}) 리뷰 기준이에요. 방수·소재·무게 등은 다를 수 있어요.</div>` : ""}
+                ${v4 && g.basis === "websearch" ? `<div class="sg4-match" style="color:#8a5200">리뷰 사이트에 없어 웹 검색(공식·판매 페이지) 사양으로 만든 카드예요. 착화감·비교 내용은 없어요.</div>` : ""}
                 ${chips ? `<div class="sg4-chips">${chips}</div>` : ""}
             </div>
             <button type="button" class="sg4-x" data-close="1" aria-label="닫기">×</button>
@@ -4452,7 +4446,7 @@ function _salesGuideHtml(code, loading) {
     const target = v4 ? g.target : g.bestUse;
     const pitchHtml = (has(pitch) || has(target)) ? `
         <section class="sg4-pitch">
-            <div class="sg4-h">🎤 30초 추천 멘트</div>
+            <div class="sg4-h">30초 추천 멘트</div>
             ${has(pitch) ? `<p>${e(pitch)}</p>` : `<p class="sg4-note">리뷰에서 확인된 멘트가 없습니다.</p>`}
             ${has(target) ? `<div class="sg4-target"><b>이런 러너에게</b> · ${e(target)}</div>` : ""}
         </section>` : "";
@@ -4483,7 +4477,7 @@ function _salesGuideHtml(code, loading) {
     ].join("");
     const specHtml = (specRows || labRows) ? `
         <section class="sg4-card">
-            <div class="sg4-h">📐 QUICK SPEC</div>
+            <div class="sg4-h">QUICK SPEC</div>
             ${specRows ? `<table class="sg4-tbl">${specRows}</table>` : ""}
             ${labRows ? `<div class="sg4-lab"><div class="sg4-lab-h">RunRepeat 실측 <span class="sg4-note">(평균 = 측정한 러닝화 전체 평균${_wideLab ? " · 일반 폭 기준" : ""})</span></div><table class="sg4-tbl">${labRows}</table></div>` : ""}
         </section>` : "";
@@ -4492,14 +4486,14 @@ function _salesGuideHtml(code, loading) {
     const fitRows = v4
         ? [row("사이즈", has(g.size) ? e(g.size) : ""), row("발볼", has(g.width) ? e(g.width) : "")].join("")
         : row("사이즈 · 발볼", has(g.fitNotes) ? e(g.fitNotes) : "");
-    const pros = v4 && has(g.pros) ? `<div><div class="sg4-pc-h" style="color:#15803d">장점</div><ul class="sg4-list pro">${g.pros.map(x => `<li>${e(x)}</li>`).join("")}</ul></div>` : "";
-    const cons = v4 && has(g.cons) ? `<div><div class="sg4-pc-h" style="color:#b91c1c">아쉬운 점</div><ul class="sg4-list con">${g.cons.map(x => `<li>${e(x)}</li>`).join("")}</ul></div>` : "";
+    const pros = v4 && has(g.pros) ? `<div><div class="sg4-pc-h" style="color:#14703a">장점</div><ul class="sg4-list pro">${g.pros.map(x => `<li>${e(x)}</li>`).join("")}</ul></div>` : "";
+    const cons = v4 && has(g.cons) ? `<div><div class="sg4-pc-h" style="color:#b3211c">아쉬운 점</div><ul class="sg4-list con">${g.cons.map(x => `<li>${e(x)}</li>`).join("")}</ul></div>` : "";
     // 와이드(2E·4E) 제품: 리뷰·실측은 일반 폭 기준이라 그대로 말하면 안 된다 (2026-10-04)
     const _wide = !!(p && /와이드|wide|(?:^|[^0-9A-Za-z])[24]E(?![0-9A-Za-z])/i.test(String(p.품명 || "")));
-    const wideNote = _wide ? `<p class="sg4-note" style="color:#b45309;margin:0 0 6px">↔️ 이 제품은 와이드(발볼 넓은 버전)예요. 아래 발볼·토박스 리뷰와 실측은 일반 폭 기준이라, 실제로는 그보다 넉넉해요.</p>` : "";
+    const wideNote = _wide ? `<p class="sg4-note" style="color:#8a5200;margin:0 0 6px">↔️ 이 제품은 와이드(발볼 넓은 버전)예요. 아래 발볼·토박스 리뷰와 실측은 일반 폭 기준이라, 실제로는 그보다 넉넉해요.</p>` : "";
     const fitHtml = (fitRows || pros || cons || _wide) ? `
         <section class="sg4-card">
-            <div class="sg4-h">👟 현장 피팅 팁</div>
+            <div class="sg4-h">현장 피팅 팁</div>
             ${wideNote}
             ${fitRows ? `<table class="sg4-tbl">${fitRows}</table>` : ""}
             ${(pros || cons) ? `<div class="sg4-pc">${pros}${cons}</div>` : ""}
@@ -4510,9 +4504,9 @@ function _salesGuideHtml(code, loading) {
     if (v4 && g.whatsNew && typeof g.whatsNew === "object") {
         const w = g.whatsNew;
         const rows = [row("미드솔", has(w.midsole) ? e(w.midsole) : ""), row("어퍼", has(w.upper) ? e(w.upper) : ""), row("지오메트리", has(w.geometry) ? e(w.geometry) : "")].join("");
-        if (rows) prevHtml = `<section class="sg4-card"><div class="sg4-h">🔁 전작 대비${has(g.prevModel) ? `<small>vs ${e(g.prevModel)}</small>` : ""}</div><table class="sg4-tbl">${rows}</table></section>`;
+        if (rows) prevHtml = `<section class="sg4-card"><div class="sg4-h">전작 대비${has(g.prevModel) ? `<small>vs ${e(g.prevModel)}</small>` : ""}</div><table class="sg4-tbl">${rows}</table></section>`;
     } else if (!v4 && has(g.vsPrev)) {
-        prevHtml = `<section class="sg4-card"><div class="sg4-h">🔁 전작 대비</div><p class="sg4-text">${e(g.vsPrev)}</p></section>`;
+        prevHtml = `<section class="sg4-card"><div class="sg4-h">전작 대비</div><p class="sg4-text">${e(g.vsPrev)}</p></section>`;
     }
 
     // ── 경쟁 모델
@@ -4599,27 +4593,27 @@ function card(p){
   const imgSrc = IMAGES[p.shopNo || p.품번] || null;
 
   let deltaHtml = "";
-  if (p.delta > 0) deltaHtml = `<span class="text-emerald-600 font-black">▲+${p.delta}</span>`;
-  else if (p.delta < 0) deltaHtml = `<span class="text-red-600 font-black">▼${p.delta}</span>`;
+  if (p.delta > 0) deltaHtml = `<span class="text-[color:var(--pos)]">+${p.delta}</span>`;
+  else if (p.delta < 0) deltaHtml = `<span class="text-[color:var(--neg)]">${p.delta}</span>`;
 
   let busanOnlyBadge = "";
   if (p.busanTotal > 0 && p.sinsaTotal === 0 && p.centerTotal === 0) {
-      busanOnlyBadge = `<span class="bg-blue-800 text-white px-2 py-0.5 rounded-lg font-black tracking-wide shadow-sm">부산점 ONLY</span>`;
+      busanOnlyBadge = `<span class="bdg">부산에만 있음</span>`;
   }
   let otherBranchOnlyBadge = "";
   if (p.busanTotal === 0 && p.sinsaTotal > 0 && p.centerTotal === 0) {
-      otherBranchOnlyBadge = `<span class="bg-indigo-600 text-white px-2 py-0.5 rounded-lg font-black tracking-wide shadow-sm">🏢 신사점 ONLY</span>`;
+      otherBranchOnlyBadge = `<span class="bdg">신사에만 있음</span>`;
   } else if (p.busanTotal === 0 && p.centerTotal > 0 && p.sinsaTotal === 0) {
-      otherBranchOnlyBadge = `<span class="bg-teal-600 text-white px-2 py-0.5 rounded-lg font-black tracking-wide shadow-sm">🚚 물류 ONLY</span>`;
+      otherBranchOnlyBadge = `<span class="bdg">물류에만 있음</span>`;
   } else if (p.busanTotal === 0 && p.sinsaTotal > 0 && p.centerTotal > 0) {
-      otherBranchOnlyBadge = `<span class="bg-indigo-600 text-white px-2 py-0.5 rounded-lg font-black tracking-wide shadow-sm">🏢 신사점 ONLY</span><span class="bg-teal-600 text-white px-2 py-0.5 rounded-lg font-black tracking-wide shadow-sm">🚚 물류 ONLY</span>`;
+      otherBranchOnlyBadge = `<span class="bdg">신사·물류에만 있음</span>`;
   }
 
   // 판매 속도 뱃지
   const _cardSales = getSalesSummary(p.품번);
   let salesSpeedBadge = "";
-  if(_cardSales.speed === 'hot')      salesSpeedBadge = `<span class="bg-red-50 text-red-500 border border-red-200 px-2 py-0.5 rounded-lg font-black text-[10px]">🔥 7일 ${_cardSales.d7}개</span>`;
-  else if(_cardSales.speed === 'normal') salesSpeedBadge = `<span class="bg-blue-50 text-blue-500 border border-blue-100 px-2 py-0.5 rounded-lg font-black text-[10px]">📈 7일 ${_cardSales.d7}개</span>`;
+  if(_cardSales.speed === 'hot')      salesSpeedBadge = `<span class="bdg">7일에 ${_cardSales.d7}개 판매</span>`;
+  else if(_cardSales.speed === 'normal') salesSpeedBadge = `<span class="bdg">7일에 ${_cardSales.d7}개 판매</span>`;
 
   // RT 추천 뱃지: 등급(긴급·보충·구색·신상·인기·참고)과 첫 사이즈 — '참고'는 RT 필터를 켰을 때만 (카드가 어지럽지 않게)
   let rtChanceBadge = "";
@@ -4627,19 +4621,19 @@ function card(p){
   if(_rtNeed.score > 0 && (_rtNeed.items[0].grade !== 'ref' || window._rtFilterOn)) {
     const _rtTop = _rtNeed.items[0], _g = RT_GRADES[_rtTop.grade];
     const _rtMore = _rtNeed.items.length > 1 ? ` +${_rtNeed.items.length - 1}` : '';
-    rtChanceBadge = `<span class="px-2 py-0.5 rounded-lg font-black text-[10px]" style="background:${_g.bg};color:${_g.color};border:1px solid ${_g.bd}" title="${escapeHtml(_rtNeed.items.map(x => x.size + ' ' + x.label + ' ' + x.need + '개').join(' · '))}">🔄 RT ${escapeHtml(_rtTop.size)} ${_g.label}${_rtMore}</span>`;
+    rtChanceBadge = `<span class="bdg act" title="${escapeHtml(_rtNeed.items.map(x => x.size + ' ' + x.label + ' ' + x.need + '개').join(' · '))}">RT ${escapeHtml(_rtTop.size)} ${_g.label}${_rtMore}</span>`;
   }
 
   // LAST CHANCE 행거 뱃지 — 걸려 있으면 늘, 추천은 LAST CHANCE 칩을 켰을 때만
-  const clearanceBadge = _isClearance(p) ? `<span style="background:#fff7ed;color:#c2410c;border:1px solid #fdba74" class="px-2 py-0.5 rounded-lg font-black text-[10px]">CLEARANCE</span>` : "";
+  const clearanceBadge = _isClearance(p) ? `<span class="bdg">CLEARANCE</span>` : "";
   let hangerBadge = "";
-  if(_onHanger(p.품번)) hangerBadge = `<span style="background:#ffe4e6;color:#be123c;border:1px solid #fecdd3" class="px-2 py-0.5 rounded-lg font-black text-[10px]">LAST CHANCE 행거</span>`;
-  else if(getFilters().hangerRec){ const _hr = getHangerRec(p); if(_hr.score > 0) hangerBadge = `<span style="background:#fff1f2;color:#e11d48;border:1px solid #fecdd3" class="px-2 py-0.5 rounded-lg font-black text-[10px]">행거 추천 ${_hangerStars(_hr.score)} · ${escapeHtml(_hr.tags.slice(0, 2).join(' · '))}</span>`; }
+  if(_onHanger(p.품번)) hangerBadge = `<span class="bdg">LAST CHANCE 행거</span>`;
+  else if(getFilters().hangerRec){ const _hr = getHangerRec(p); if(_hr.score > 0) hangerBadge = `<span class="bdg act">행거 추천 ${_hangerStars(_hr.score)} · ${escapeHtml(_hr.tags.slice(0, 2).join(' · '))}</span>`; }
 
   // 오늘 POS 판매 뱃지
   let todaySoldBadge = "";
   if ((p.todaySold || 0) > 0) {
-    todaySoldBadge = `<span class="bg-amber-500 text-white px-2 py-0.5 rounded-lg font-black text-[10px]">🛍️ 오늘 ${p.todaySold}개 판매</span>`;
+    todaySoldBadge = `<span class="bdg ink">오늘 ${p.todaySold}개 판매</span>`;
   }
 
   // DP 배지
@@ -4649,18 +4643,18 @@ function card(p){
     const _dpSt = getDPStatus(p);
     const _dpSizeLabel = _dpSizes.join('·');
     if (_dpSt === 'soldDP') {
-      dpBadge = `<span class="bg-orange-100 text-orange-700 border border-orange-300 px-2 py-0.5 rounded-lg font-black text-[10px]">⚠️ 품절DP ${_dpSizeLabel}</span>`;
+      dpBadge = `<span class="bdg act">품절DP ${_dpSizeLabel}</span>`;
     } else {
-      dpBadge = `<span class="bg-violet-100 text-violet-700 border border-violet-300 px-2 py-0.5 rounded-lg font-black text-[10px]">🏷️ DP ${_dpSizeLabel}</span>`;
+      dpBadge = `<span class="bdg">DP ${_dpSizeLabel}</span>`;
     }
   }
 
   // 이미지 없음 배지 (관리자 모드에서만)
-  const _noImgBadge = !IMAGES[p.shopNo || p.품번] ? `<span class="bg-gray-100 text-gray-500 border border-gray-200 px-2 py-0.5 rounded-lg font-black text-[10px]">📷 이미지없음</span>` : "";
+  const _noImgBadge = !IMAGES[p.shopNo || p.품번] ? `<span class="bdg">사진 없음</span>` : "";
   // 실재고 보정 배지
   const _hasStale = p._hasOverride && p.sizes.some(s => s._override && s._overrideStale);
   const overrideBadge = p._hasOverride
-    ? `<span class="bg-amber-100 text-amber-800 border border-amber-400 px-2 py-0.5 rounded-lg font-black text-[10px]">✏️ 재고보정${_hasStale?' ⚠️':''}</span>`
+    ? `<span class="bdg act">재고보정${_hasStale?' 확인 필요':''}</span>`
     : "";
 
   let salesHtml = "";
@@ -4679,19 +4673,19 @@ function card(p){
           return true;
       });
       const _sizeTip = _FIT_SIZE_RE.test(String(guide.fitNotes || ""));
-      const _chip = (txt, cls) => `<span class="btn-sales shrink-0 ${cls} text-[10px] font-bold px-1.5 py-0.5 rounded-lg cursor-pointer">${escapeHtml(txt)}</span>`;
-      const _spec = "bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-600 hover:text-white transition-colors";
-      const _tag  = "bg-indigo-50 text-indigo-600 border border-indigo-100 hover:bg-indigo-600 hover:text-white transition-colors";
-      const _warn = "bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-500 hover:text-white transition-colors";
-      const _trail = "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-600 hover:text-white transition-colors";
+      const _chip = (txt, cls) => `<span class="btn-sales shrink-0 ${cls} cursor-pointer">${escapeHtml(txt)}</span>`;
+      const _spec = "bdg";
+      const _tag  = "bdg";
+      const _warn = "bdg act";
+      const _trail = "bdg";
       const _chips = [];
       if (guide.weightG != null) _chips.push(_chip(guide.weightG + "g" + (_guideGender(p) === "여성" && /남성/.test(String(guide.weightBasis || "")) ? "(남)" : _guideGender(p) === "남성" && /여성/.test(String(guide.weightBasis || "")) ? "(여)" : ""), _spec));
       if (guide.dropMm != null)  _chips.push(_chip("드롭 " + guide.dropMm + "mm", _spec));
       if (guide.type)            _chips.push(_chip(guide.type, guide.type === "트레일" ? _trail : _spec));
-      if (_sizeTip)              _chips.push(_chip("⚠️ 사이즈", _warn));
-      _kw.slice(0, 1).forEach(k => _chips.push(_chip("#" + k, _tag)));
-      if (!_chips.length)        _chips.push(_chip("📖 가이드", _tag));
-      if (_chips.length) salesHtml = `<div class="flex items-center gap-1 mt-1 overflow-hidden">${_chips.join("")}</div>`;
+      if (_sizeTip)              _chips.push(_chip("사이즈 주의", _warn));
+      _kw.slice(0, 1).forEach(k => _chips.push(_chip(k, _tag)));
+      if (!_chips.length)        _chips.push(_chip("가이드", _tag));
+      if (_chips.length) salesHtml = _chips.join("");
   }
 
   let promoBadge = "";
@@ -4700,15 +4694,15 @@ function card(p){
 
   if (p.currentPromoPrice && p.currentPromoPrice < p.소비자가) {
       const rateInt = Math.round((p.promoRate || 0) * 100);
-      const rateLabel = rateInt > 0 ? `▼${rateInt}%` : '';
-      const _pnLabel = p.promoName ? `<span class="opacity-75 text-[10px] font-bold">[${escapeHtml(p.promoName)}]</span> ` : '';
-      const _previewLabel = p.promoIsPreview ? `<span class="text-[10px] font-bold text-gray-500 ml-0.5">📅미리보기</span>` : '';
+      const rateLabel = rateInt > 0 ? `${rateInt}%` : '';
+      const _pnLabel = p.promoName ? `<span class="opacity-75 text-[12px] font-bold">[${escapeHtml(p.promoName)}]</span> ` : '';
+      const _previewLabel = p.promoIsPreview ? `<span class="text-[12px] font-bold text-gray-500 ml-0.5">미리보기</span>` : '';
       if (p.promoType === 'weekly') {
-          promoBadge = `<span class="${p.promoIsPreview ? 'bg-gray-400' : 'bg-red-600'} text-white px-2 py-0.5 rounded-lg font-black flex items-center gap-1 shadow-sm"><i data-lucide="flame" class="w-3.5 h-3.5"></i>${_pnLabel}위클리특가 ${rateLabel}${p.promoEndDate?' (~'+p.promoEndDate+')':''}${_previewLabel}</span>`;
+          promoBadge = `<span class="bdg${p.promoIsPreview ? '' : ' ink'}">${_pnLabel}위클리특가 ${rateLabel}${p.promoEndDate?', '+p.promoEndDate+'까지':''}${_previewLabel}</span>`;
           priceDisplay = `
             <div class="flex flex-col items-end leading-tight">
                 <span class="text-xs text-gray-500 line-through mb-0.5">${krw(p.소비자가)}</span>
-                <span class="text-lg sm:text-[20px] font-black ${p.promoIsPreview ? 'text-gray-500' : 'text-red-600'}">${p.promoIsPreview ? '📅' : '🔥'}${krw(p.currentPromoPrice)}</span>
+                <span class="text-lg sm:text-[20px] font-black ${p.promoIsPreview ? 'text-gray-500' : ''}">${krw(p.currentPromoPrice)}</span>
             </div>`;
       } else {
           const _erInt = Math.round((p.promoEventRate||0)*100);
@@ -4718,26 +4712,23 @@ function card(p){
           const _steps = [];
           // 쿠폰까지 있으면 '쿠폰 없이 살 때 가격'(기획전가)도 같이 — 매장에서 안내할 때 필요
           if(p.promoStoreOnly){
-              _steps.push(`매장 단독 ▼${rateInt}%`);
+              _steps.push('매장 단독');
               // 온라인에도 할인이 있으면 그 값을, 없으면 정가임을 — 고객이 온라인과 비교할 때 바로 안내하도록
               _steps.push(p.promoOnlinePrice ? `온라인 ${krw(p.promoOnlinePrice)}` : '온라인 할인 없음');
           } else {
-              if(_erInt > 0) _steps.push(`기획전 ▼${_erInt}%${(_crInt > 0 && p.promoEventPrice) ? ' ' + krw(p.promoEventPrice) : ''}`);
-              if(_crInt > 0) _steps.push(`쿠폰 ▼${_crInt}%`);
-              if(!_steps.length) _steps.push(`할인 ▼${rateInt}%`);
+              if(_erInt > 0) _steps.push(`기획전 ${_erInt}%${(_crInt > 0 && p.promoEventPrice) ? ' ' + krw(p.promoEventPrice) : ''}`);
+              if(_crInt > 0) _steps.push(`쿠폰 ${_crInt}%`);
           }
-          if(p.promoEndDate) _steps.push(`~${p.promoEndDate}`);
-          if(_isGray) _steps.push(p.promoStartLabel ? `📅${p.promoStartLabel}부터` : '📅미리보기');
-          if(!p.promoStoreOnly) _steps[0] = '🎟️ ' + _steps[0];
-          const _tip = (p.promoName ? `[${p.promoName}] ` : '') + [(_erInt > 0 && p.promoEventPrice) ? `기획전가 ${krw(p.promoEventPrice)}` : '', `최종 ▼${rateInt}% ${krw(p.currentPromoPrice)}`].filter(Boolean).join(' → ');
+          if(p.promoEndDate) _steps.push(`${p.promoEndDate}까지`);
+          if(_isGray) _steps.push(p.promoStartLabel ? `${p.promoStartLabel}부터` : '미리보기');
+          const _tip = (p.promoName ? `[${p.promoName}] ` : '') + [(_erInt > 0 && p.promoEventPrice) ? `기획전가 ${krw(p.promoEventPrice)}` : '', `최종 ${rateInt}% ${krw(p.currentPromoPrice)}`].filter(Boolean).join(' → ');
           // 좁은 카드(태블릿 3열)에서는 '·' 자리에서만 줄이 바뀌게 항목마다 묶는다
-          promoSummary = `<div class="${_isGray ? 'text-gray-500' : 'text-purple-600'}" title="${escapeHtml(_tip)}">${_steps.map(s => `<span class="whitespace-nowrap">${s}</span>`).join(' · ')}</div>`;
-          if(p.promoNext) promoSummary += `<div class="text-gray-500" title="${escapeHtml(p.promoNext.name)}"><span class="whitespace-nowrap">📅${p.promoNext.start}부터 ${p.promoNext.storeOnly ? '매장 단독 ' : ''}▼${Math.round(p.promoNext.rate * 100)}% ${krw(p.promoNext.price)}</span></div>`;
+          if(_steps.length) promoSummary = `<div class="${_isGray ? 'text-gray-500' : 'text-[color:var(--ink)]'}" title="${escapeHtml(_tip)}">${_steps.map(s => `<span class="whitespace-nowrap">${s}</span>`).join(', ')}</div>`;
+          if(p.promoNext) promoSummary += `<div class="text-gray-500" title="${escapeHtml(p.promoNext.name)}"><span class="whitespace-nowrap">${p.promoNext.start}부터 ${p.promoNext.storeOnly ? '매장 단독 ' : ''}${Math.round(p.promoNext.rate * 100)}% ${krw(p.promoNext.price)}</span></div>`;
           priceDisplay = `
             <div class="flex flex-col items-end leading-tight">
-                ${p.promoStoreOnly ? `<span class="font-black mb-1" style="border-radius:5px;background:${_isGray ? '#6b7280' : '#0a0a0a'};color:#fff;font-size:11px;padding:2px 7px;">매장 단독</span>` : ''}
-                <span class="text-xs mb-0.5"><b class="${_isGray ? 'text-gray-500' : 'text-purple-600'} mr-1">▼${rateInt}%</b><span class="text-gray-500 line-through">${krw(p.소비자가)}</span></span>
-                <span class="text-[17px] sm:text-lg font-black ${_isGray ? 'text-gray-500' : 'text-purple-700'}">${krw(p.currentPromoPrice)}</span>
+                <span class="text-xs mb-0.5"><b class="mr-1" style="color:${_isGray ? 'var(--muted)' : 'var(--accent-ink)'}">${rateInt}%</b><span class="text-gray-500 line-through">${krw(p.소비자가)}</span></span>
+                <span class="text-[17px] sm:text-lg font-black ${_isGray ? 'text-gray-500' : ''}">${krw(p.currentPromoPrice)}</span>
             </div>`;
       }
   }
@@ -4745,36 +4736,36 @@ function card(p){
   let gLabel = p.성별 || p.gender || "U";
   gLabel = _genderLabel(gLabel);
 
-  let gBadgeClass = "ui-badge unisex";
-  if(gLabel === "남성") gBadgeClass = "ui-badge men";
-  if(gLabel === "여성") gBadgeClass = "ui-badge women";
+  
+
+
 
   // 상단 상태 배지: 중요도 순으로 최대 3개만 노출, 나머지는 +N 축약 (품명이 밀리지 않게)
   const _arr = _arrivalInfo(p);
   const newBadge = _arr ? (_arr.kind === 'new'
-      ? `<span class="px-2 py-0.5 rounded-lg font-black text-[10px]" style="background:#111827;color:#fff" title="부산에 처음 들어온 날">NEW ${_arr.label}</span>`
-      : `<span class="px-2 py-0.5 rounded-lg font-black text-[10px]" style="background:#ecfeff;color:#0e7490;border:1px solid #a5f3fc" title="0개였다가 다시 들어온 날">재입고 ${_arr.label}</span>`) : "";
+      ? `<span class="bdg ink" title="부산에 처음 들어온 날">NEW ${_arr.label}</span>`
+      : `<span class="bdg" title="0개였다가 다시 들어온 날">재입고 ${_arr.label}</span>`) : "";
   const _pc = _priceChgInfo(p);
   const priceChgBadge = _pc ? (() => { const k = PRICE_CHG_KINDS[_pc.kind];
-      const t = _pc.kind === 'start' ? `신규할인 ${_pc.nowRate}%` : _pc.kind === 'end' ? '할인종료' : `${_pc.kind === 'up' ? '할인↑' : '할인↓'} ${_pc.prevRate}→${_pc.nowRate}%`;
-      return `<span class="px-2 py-0.5 rounded-lg font-black text-[10px]" style="background:${k.bg};color:${k.color};border:1px solid ${k.bd}" title="${escapeHtml(_pc.label + ' ' + _pc.text)}">${t} ${_pc.label}</span>`; })() : "";
+      const t = _pc.kind === 'start' ? `신규할인 ${_pc.nowRate}%` : _pc.kind === 'end' ? '할인종료' : `${_pc.kind === 'up' ? '할인 커짐' : '할인 줄어듦'} ${_pc.prevRate}→${_pc.nowRate}%`;
+      return `<span class="bdg act" title="${escapeHtml(_pc.label + ' ' + _pc.text)}">${t} ${_pc.label}</span>`; })() : "";
   const _rr = getFilters().returnRec ? getReturnRec(p) : null;
   const returnBadge = (_rr && _rr.total) ? (() => { const t = RETURN_TIERS[_rr.tier];
-      return `<span class="px-2 py-0.5 rounded-lg font-black text-[10px]" style="background:${t.bg};color:${t.color};border:1px solid ${t.bd}" title="${escapeHtml(_rr.items.map(x => x.size + ' ' + x.stock + '→' + x.keep + '개 (' + RETURN_TIERS[x.tier].label + ')').join(' · '))}">반납 ${_rr.total}개 · ${t.label}</span>`; })() : "";
-  const defectBadge = p.defectTotal > 0 ? `<span class="px-2 py-0.5 rounded-lg font-black text-[10px]" style="background:#FCEBEB;color:#791F1F;border:1px solid #F7C1C1" title="${escapeHtml(p.sizes.filter(x => x.defect).map(x => x.size + ' ' + (x.defectInfo && x.defectInfo.reason || '') + ' ' + x.defect).join(' · '))}">불량 ${p.defectTotal}</span>` : "";
+      return `<span class="bdg act" title="${escapeHtml(_rr.items.map(x => x.size + ' ' + x.stock + '→' + x.keep + '개 (' + RETURN_TIERS[x.tier].label + ')').join(' · '))}">반납 ${_rr.total}개 · ${t.label}</span>`; })() : "";
+  const defectBadge = p.defectTotal > 0 ? `<span class="bdg bad" title="${escapeHtml(p.sizes.filter(x => x.defect).map(x => x.size + ' ' + (x.defectInfo && x.defectInfo.reason || '') + ' ' + x.defect).join(' · '))}">불량 ${p.defectTotal}</span>` : "";
   const _pt = getFilters().priceTag ? getPriceTagStatus(p) : null;
   const ptagBadge = _pt ? (() => { const k = PTAG_KINDS[_pt.kind];
-      const t = _pt.kind === 'new' ? `신규 ${_pt.rate}%` : _pt.kind === 'chg' ? `변경 ${_pt.prevRate}→${_pt.rate}%` : _pt.kind === 'end' ? `종료 → 떼기 (${_pt.prevRate}%)` : `표시 완료 ${_pt.rate}%`;
-      return `<span class="px-2 py-0.5 rounded-lg font-black text-[10px]" style="background:${k.bg};color:${k.color};border:1px solid ${k.bd}">${t}</span>`; })() : "";
-  const _bcBtnHtml = (getFilters().noBarcode && _bcMissing(p)) ? `<button type="button" onclick="event.stopPropagation(); window._bcSkipOne('${escapeHtml(p.품번)}')" class="w-full mt-1.5 py-1.5 rounded-lg text-xs font-black" style="background:#fffbeb;color:#92400e;border:1px solid #fcd34d" title="상품권·바코드가 필요 없는 상품이면 눌러서 바코드누락 목록에서 뺍니다">바코드 불필요 — 목록에서 빼기</button>` : '';
+      const t = _pt.kind === 'new' ? `신규 ${_pt.rate}%` : _pt.kind === 'chg' ? `변경 ${_pt.prevRate}→${_pt.rate}%` : _pt.kind === 'end' ? `끝남, 떼기 (${_pt.prevRate}%)` : `표시 완료 ${_pt.rate}%`;
+      return `<span class="bdg${_pt.kind === 'done' ? '' : ' act'}">${t}</span>`; })() : "";
+  const _bcBtnHtml = (getFilters().noBarcode && _bcMissing(p)) ? `<button type="button" onclick="event.stopPropagation(); window._bcSkipOne('${escapeHtml(p.품번)}')" class="brutal w-full mt-1.5 text-[13px] font-semibold bg-white" title="상품권·바코드가 필요 없는 상품이면 눌러서 바코드누락 목록에서 뺍니다">바코드 필요 없음, 목록에서 빼기</button>` : '';
   const _ptagBtnHtml = !_pt ? '' : (_pt.kind === 'done'
-      ? `<div class="text-[10px] font-bold text-gray-400 mt-1">표시 완료 · ${escapeHtml(_pt.tag && _pt.tag.at || '')} ${escapeHtml(_pt.tag && _pt.tag.by || '')}</div>`
-      : `<button type="button" onclick="event.stopPropagation(); window._ptagCheck('${escapeHtml(p.품번)}')" class="w-full mt-1.5 py-1.5 rounded-lg text-xs font-black" style="background:${PTAG_KINDS[_pt.kind].bg};color:${PTAG_KINDS[_pt.kind].color};border:1px solid ${PTAG_KINDS[_pt.kind].bd}">□ ${PTAG_KINDS[_pt.kind].act}</button>`);
+      ? `<div class="text-[12px] font-bold text-gray-400 mt-1">표시 완료 · ${escapeHtml(_pt.tag && _pt.tag.at || '')} ${escapeHtml(_pt.tag && _pt.tag.by || '')}</div>`
+      : `<button type="button" onclick="event.stopPropagation(); window._ptagCheck('${escapeHtml(p.품번)}')" class="brutal w-full mt-1.5 text-[13px] font-semibold bg-white">${PTAG_KINDS[_pt.kind].act}</button>`);
   const _statusBadges = [ptagBadge, defectBadge, returnBadge, newBadge, priceChgBadge, clearanceBadge, hangerBadge, overrideBadge, dpBadge, todaySoldBadge, rtChanceBadge, salesSpeedBadge, busanOnlyBadge, otherBranchOnlyBadge, promoBadge, (getFilters().noImage ? _noImgBadge : "")].filter(Boolean);
   const _MAX_BADGES = 3;
   let _badgesHtml = _statusBadges.slice(0, _MAX_BADGES).join("");
   if (_statusBadges.length > _MAX_BADGES) {
-      _badgesHtml += `<span class="bg-gray-100 text-gray-500 border border-gray-200 px-1.5 py-0.5 rounded-lg font-black text-[10px]" title="추가 상태 ${_statusBadges.length - _MAX_BADGES}개">+${_statusBadges.length - _MAX_BADGES}</span>`;
+      _badgesHtml += `<span class="bdg" title="추가 상태 ${_statusBadges.length - _MAX_BADGES}개">+${_statusBadges.length - _MAX_BADGES}</span>`;
   }
   // 창고 위치 배지 — 배정된 상품만. button 이라 카드 클릭(상세 열기)과 분리됨.
   // 신발처럼 SKU가 랙 여러 곳에 나뉘어 놓이는 경우가 있어 위치마다 배지 하나씩.
@@ -4790,14 +4781,14 @@ function card(p){
     if (window._locNeedHint && !_hasRealLoc(p.품번) && _needsRealLocation(p)) {
       const _dpS = getDPSizes(p.품번);
       const _need = p.sizes.filter(s => s.busan > 0 && !_dpS.includes(String(s.size).trim())).map(s => escapeHtml(String(s.size)) + '×' + s.busan).join(', ');
-      _needPill = `<span class="loc-pill" style="background:#fffbeb;color:#b45309;border-color:#fcd34d;cursor:default;" title="진열하지 않은 재고의 보관 위치가 아직 없어요">위치 필요: <span>${_need}</span></span>`;
+      _needPill = `<span class="loc-pill need" title="진열하지 않은 재고의 보관 위치가 아직 없어요">위치 필요: <span>${_need}</span></span>`;
     }
     const _pills = _locsEff.map(_asn => {
-      if(_asn.dp) return `<span class="loc-pill" style="background:#eef2ff;color:#4338ca;border-color:#c7d2fe;cursor:default;" title="랙/서랍 없이 DP 진열중">📺 <span>DP 진열중</span></span>`;
+      if(_asn.dp) return `<span class="loc-pill" title="랙/서랍 없이 DP 진열중"><span>DP로 진열 중</span></span>`;
       const _zone = (LOCATIONS.zones || []).find(z => z.id === _asn.zoneId);
       if(!_zone) return '';
-      const _locText = (_zone.label || zoneAddress(_zone)) + (_asn.slot ? ` · ${_asn.slot}` : '');
-      return `<button type="button" class="loc-pill" title="${escapeHtml(zoneAddress(_zone, _asn.slot))}" onclick="event.stopPropagation(); window.openFloorPlanView('${_zone.id}'${_asn.slot ? `,'${escapeHtml(_asn.slot)}'` : ''})">📍 <span>${escapeHtml(_locText)}</span></button>`;
+      const _locText = (_zone.label || zoneAddress(_zone)) + (_asn.slot ? ` ${_asn.slot}` : '');
+      return `<button type="button" class="loc-pill" title="${escapeHtml(zoneAddress(_zone, _asn.slot))}" onclick="event.stopPropagation(); window.openFloorPlanView('${_zone.id}'${_asn.slot ? `,'${escapeHtml(_asn.slot)}'` : ''})"><svg width="14" height="14" aria-hidden="true"><use href="#i-pin"/></svg><span>${escapeHtml(_locText)}</span></button>`;
     }).filter(Boolean).join('');
     if(_pills || _needPill) locHtml = `<div class="flex flex-wrap gap-1 mb-1.5">${_pills}${_needPill}</div>`;
   }
@@ -4805,48 +4796,47 @@ function card(p){
   el.style.opacity = (_pt && _pt.kind === 'done' && getFilters().priceTag && (window._ptagKind || 'TODO') === 'CHG') ? '.55' : '';
   el.innerHTML = `
     <div class="flex flex-col flex-1">
-        ${_badgesHtml ? `<div class="flex flex-wrap gap-1 text-[10px] font-bold text-gray-500 mb-1.5 items-center">${_badgesHtml}</div>` : ''}
         <div class="flex justify-between items-start w-full relative gap-3">
            <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-1.5 text-[11px] font-bold text-gray-500 mb-0.5 min-w-0">
+              <div class="flex items-center gap-1.5 text-[12px] text-gray-500 mb-0.5 min-w-0">
                   <span class="truncate">${escapeHtml(p.브랜드||"-")}</span>
-                  <span class="${gBadgeClass} shrink-0">${escapeHtml(gLabel)}</span>
+                  <span class="shrink-0">${escapeHtml(gLabel)}</span>
                   ${deltaHtml}
               </div>
-              <div class="copyable font-extrabold text-[14px] leading-snug mb-0.5 text-left w-full hover:text-blue-600 text-gray-900 line-clamp-2" data-copy="${escapeHtml(p.품명)}">${escapeHtml(p.품명)}</div>
-              <div class="copyable text-[11px] font-bold text-gray-500 mb-1 text-left w-full hover:text-blue-600 flex items-center gap-1 overflow-hidden" data-copy="${escapeHtml(p.품번)}">
-                  <span class="truncate">${escapeHtml(p.품번)}</span><i data-lucide="copy" class="w-4 h-4 opacity-60 shrink-0"></i>
+              <div class="copyable font-bold text-[15px] leading-snug mb-0.5 text-left w-full text-gray-900 line-clamp-2" data-copy="${escapeHtml(p.품명)}">${escapeHtml(p.품명)}</div>
+              <div class="copyable text-[13px] text-gray-500 mb-1 text-left w-full flex items-center gap-1 overflow-hidden" data-copy="${escapeHtml(p.품번)}">
+                  <span class="truncate">${escapeHtml(p.품번)}</span><i data-lucide="copy" class="w-3 h-3 opacity-60 shrink-0"></i>
               </div>
               ${locHtml}
-              ${salesHtml}
            </div>
            <div class="card-img-wrap">
-               ${imgSrc ? `<img src="${imgSrc}" alt="" loading="lazy" onload="this.classList.add('loaded')" class="w-full h-full object-contain mix-blend-multiply">` : `<div class="w-full h-full bg-gray-50 flex items-center justify-center flex-col gap-1"><span style="font-size:32px;opacity:.35">${p.카테고리==='신발'?'👟':p.카테고리==='의류'?'👕':'🎒'}</span></div>`}
-               ${BULK_LOC_MODE ? `<div class="bulk-check" style="position:absolute;top:6px;left:6px;z-index:25;width:22px;height:22px;border-radius:50%;border:2px solid ${BULK_LOC_SEL.has(p.품번)?'#ff5a1f':'#cbd5e1'};background:${BULK_LOC_SEL.has(p.품번)?'#ff5a1f':'rgba(255,255,255,.9)'};color:#fff;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;">${BULK_LOC_SEL.has(p.품번)?'✓':''}</div>` : ''}
+               ${imgSrc ? `<img src="${imgSrc}" alt="" loading="lazy" onload="this.classList.add('loaded')" class="w-full h-full object-contain mix-blend-multiply">` : `<div class="w-full h-full bg-gray-50 flex items-center justify-center flex-col gap-1"><span class="text-[12px] text-gray-500">사진 없음</span></div>`}
+               ${BULK_LOC_MODE ? `<div class="bulk-check" style="position:absolute;top:6px;left:6px;z-index:25;width:22px;height:22px;border-radius:50%;border:2px solid ${BULK_LOC_SEL.has(p.품번)?'#ff5a1f':'#b9bec6'};background:${BULK_LOC_SEL.has(p.품번)?'#ff5a1f':'rgba(255,255,255,.9)'};color:#fff;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;">${BULK_LOC_SEL.has(p.품번)?'✓':''}</div>` : ''}
            </div>
         </div>
-        <div class="size-scroll-wrap no-scrollbar">
+        ${(_badgesHtml || salesHtml) ? `<div class="flex flex-wrap gap-1 mt-1.5">${_badgesHtml}${salesHtml}</div>` : ''}
+        <div class="size-wrap">
           ${p.sizes.map(s=>{
               const q = s.busan||0;
               const soldToday = (p.todaySoldBySize || {})[String(s.size).trim()] || 0;
               const _szLabel = convertSizeLabel(s.size, p.gender||p.성별||'', p.브랜드||'');
               const _szWide = window.sizeUnit !== 'KR' && _szLabel.length > 3;
-              let cls = "size-cell tnum shrink-0 " + (_szWide ? "w-[52px] " : "w-[46px] ");
-              if(q===0) cls+="zero"; else if(q===1) cls+="danger"; else if(q===2) cls+="warn";
-              const todayTag = soldToday > 0 ? `<span class="block text-center text-orange-500 font-black leading-none" style="font-size:10px;margin-top:1px">↓${soldToday}판매</span>` : '';
-              const _ovTag = s._override ? `<span class="block text-center text-amber-600 font-black leading-none" style="font-size:10px;margin-top:1px" title="보정값 ${s._override.actual}개(${s._override.at||''}) · 이후 판매 반영해 현재 ${s._override.effective}개">✏️보정${s._overrideStale?'⚠️':''}</span>` : '';
+              let cls = "size-cell tnum shrink-0 " + (_szWide ? "w-[52px] " : "w-[42px] ");
+              if(q===0) cls+="zero";
+              const todayTag = soldToday > 0 ? `<span class="tag">오늘 ${soldToday}</span>` : '';
+              const _ovTag = s._override ? `<span class='tag' title="보정값 ${s._override.actual}개(${s._override.at||''}) · 이후 판매 반영해 현재 ${s._override.effective}개">보정${s._overrideStale?'?':''}</span>` : '';
 
-              const _dfTag = s.defect ? `<span class="block text-center font-black leading-none" style="font-size:10px;margin-top:1px;color:#A32D2D" title="${escapeHtml((s.defectInfo && s.defectInfo.reason || '') + ' ' + s.defect + '개 — 판매 불가')}">불량${s.defect}</span>` : '';
-              const _noBcTag = (q > 0 && !s.barcode) ? `<span class="block text-center text-red-600 font-black leading-none" style="font-size:10px;margin-top:1px">🔖누락</span>` : '';
-              return `<div class="${cls} ${soldToday>0?'!border-orange-300':''} ${s._override?'!border-amber-400':''} ${(q>0 && !s.barcode)?'!border-red-400':''}"><span class="sz">${_szLabel}</span><span class="qty">${q}</span>${_dfTag}${_ovTag}${todayTag}${_noBcTag}</div>`;
+              const _dfTag = s.defect ? `<span class="tag bad" title="${escapeHtml((s.defectInfo && s.defectInfo.reason || '') + ' ' + s.defect + '개 — 판매 불가')}">불량 ${s.defect}</span>` : '';
+              const _noBcTag = (q > 0 && !s.barcode) ? `<span class="tag bad">바코드</span>` : '';
+              return `<div class="${cls} "><span class="sz">${_szLabel}</span>${q > 0 || s._override || s.defect ? `<span class="qty">${q}</span>` : '<span class="sr-only">없음</span>'}${_dfTag}${_ovTag}${todayTag}${_noBcTag}</div>`;
           }).join("")}
         </div>
     </div>
     ${_ptagBtnHtml}
     ${_bcBtnHtml}
     <div class="flex items-end justify-between gap-2 border-t border-gray-100 pt-2 mt-auto shrink-0">
-        <div class="min-w-0 text-[11px] font-bold text-gray-500 leading-snug">
-            <div>부산 <b class="text-blue-600">${p.busanTotal}</b> · 신사 ${p.sinsaTotal} · 물류 ${p.centerTotal}</div>
+        <div class="min-w-0 text-[13px] text-gray-500 leading-snug">
+            <div>부산 <b class="text-gray-900">${p.busanTotal}</b>, 신사 ${p.sinsaTotal}, 물류 ${p.centerTotal}</div>
             ${promoSummary}
         </div>
         <div class="shrink-0">${priceDisplay}</div>
@@ -4887,14 +4877,14 @@ function _ensureSpecFilterRow() {
     specRow.className = "flex gap-1.5 items-center flex-wrap";
     const cls = "ipt text-xs font-bold bg-white border-gray-200 rounded-lg px-2 py-1 outline-none";
     specRow.innerHTML =
-        `<span class="text-[10px] font-bold text-[color:var(--muted)] w-10 shrink-0">스펙</span>` +
+        `<span class="text-[12px] font-bold text-[color:var(--muted)] w-10 shrink-0">스펙</span>` +
         `<select id="weightSel" class="${cls}">` +
           `<option value="ALL">무게</option><option value="-230">~229g</option><option value="230-260">230~259g</option><option value="260-290">260~289g</option><option value="290-">290g~</option>` +
         `</select>` +
         `<select id="dropSel" class="${cls}">` +
           `<option value="ALL">드롭</option><option value="-4">~3mm</option><option value="4-8">4~7mm</option><option value="8-">8mm~</option>` +
         `</select>` +
-        `<span class="text-[10px] font-bold text-gray-500 shrink-0">출처 확인된 가이드 기준</span>`;
+        `<span class="text-[12px] font-bold text-gray-500 shrink-0">출처 확인된 가이드 기준</span>`;
     const slot = $("#fpSizeSlot") || $("#filterDetails");
     if (!slot) return;
     slot.appendChild(specRow);
@@ -4940,7 +4930,6 @@ function renderSalesSummaryPanel(filteredList) {  // filteredList는 미사용 (
   if (!panel || window._salesSummaryDismissed) return;
 
   const cats = ['신발', '의류', '용품'];
-  const catEmoji = { '신발': '👟', '의류': '👕', '용품': '🎒' };
 
   // 카테고리별로 hot/normal/slow 분류
   const grouped = {};
@@ -4972,25 +4961,25 @@ function renderSalesSummaryPanel(filteredList) {  // filteredList는 미사용 (
     const g = grouped[cat];
     const hotItems = g.hot.slice(0, 8).map(({ p, d7 }) =>
       `<div role="button" tabindex="0" class="flex items-center gap-1.5 py-0.5 cursor-pointer hover:bg-red-50 rounded-lg px-1 transition-colors" onclick="window._quickFilterProduct('${p.품번}')">
-        <span class="font-black text-[11px] text-gray-800 flex-1 truncate">${escapeHtml(p.품명)}</span>
-        <span class="text-[10px] text-gray-500 font-mono shrink-0 mr-0.5">${escapeHtml(String(p.품번))}</span>
-        <span class="shrink-0 text-[10px] font-black text-red-500 bg-red-50 border border-red-100 px-1.5 py-0.5 rounded-full">7일 ${d7}개</span>
+        <span class="font-black text-[12px] text-gray-800 flex-1 truncate">${escapeHtml(p.품명)}</span>
+        <span class="text-[12px] text-gray-500 font-mono shrink-0 mr-0.5">${escapeHtml(String(p.품번))}</span>
+        <span class="shrink-0 text-[12px] font-black text-red-500 bg-red-50 border border-red-100 px-1.5 py-0.5 rounded-full">7일 ${d7}개</span>
       </div>`
     ).join('');
 
-    const remainHot = g.hot.length > 8 ? `<div role="button" tabindex="0" class="text-[10px] text-gray-500 font-bold px-1 pt-0.5 cursor-pointer hover:text-red-500" onclick="window._quickFilter('${cat}','hot')">+ ${g.hot.length - 8}개 더</div>` : '';
+    const remainHot = g.hot.length > 8 ? `<div role="button" tabindex="0" class="text-[12px] text-gray-500 font-bold px-1 pt-0.5 cursor-pointer hover:text-red-500" onclick="window._quickFilter('${cat}','hot')">+ ${g.hot.length - 8}개 더</div>` : '';
 
     return `
     <div class="flex-1 min-w-0 bg-white rounded-xl border border-gray-100 shadow-sm p-2.5 flex flex-col gap-1.5">
       <div class="flex items-center justify-between mb-1">
-        <span class="text-xs font-black text-gray-700">${catEmoji[cat]} ${cat}</span>
+        <span class="text-xs font-black text-gray-700">${cat}</span>
         <div class="flex gap-1">
-          <span role="button" tabindex="0" class="cursor-pointer text-[10px] font-black px-1.5 py-0.5 rounded-full bg-red-50 text-red-500 border border-red-100 hover:bg-red-500 hover:text-white transition-colors" onclick="window._quickFilter('${cat}','hot')">🔥 ${g.hot.length}</span>
-          <span role="button" tabindex="0" class="cursor-pointer text-[10px] font-black px-1.5 py-0.5 rounded-full bg-blue-50 text-blue-500 border border-blue-100 hover:bg-blue-500 hover:text-white transition-colors" onclick="window._quickFilter('${cat}','normal')">📈 ${g.normal.length}</span>
-          <span role="button" tabindex="0" class="cursor-pointer text-[10px] font-black px-1.5 py-0.5 rounded-full bg-gray-50 text-gray-500 border border-gray-200 hover:bg-gray-400 hover:text-white transition-colors" onclick="window._quickFilter('${cat}','slow')">📦 ${g.slow.length}</span>
+          <span role="button" tabindex="0" class="cursor-pointer text-[12px] font-black px-1.5 py-0.5 rounded-full bg-red-50 text-red-500 border border-red-100 hover:bg-red-500 hover:text-white transition-colors" onclick="window._quickFilter('${cat}','hot')">핫셀러 ${g.hot.length}</span>
+          <span role="button" tabindex="0" class="cursor-pointer text-[12px] font-black px-1.5 py-0.5 rounded-full bg-blue-50 text-blue-500 border border-blue-100 hover:bg-blue-500 hover:text-white transition-colors" onclick="window._quickFilter('${cat}','normal')">보통 ${g.normal.length}</span>
+          <span role="button" tabindex="0" class="cursor-pointer text-[12px] font-black px-1.5 py-0.5 rounded-full bg-gray-50 text-gray-500 border border-gray-200 hover:bg-gray-400 hover:text-white transition-colors" onclick="window._quickFilter('${cat}','slow')">저조 ${g.slow.length}</span>
         </div>
       </div>
-      ${g.hot.length > 0 ? `<div class="space-y-0.5">${hotItems}${remainHot}</div>` : `<div class="text-[10px] text-gray-400 font-bold text-center py-2">핫셀러 없음</div>`}
+      ${g.hot.length > 0 ? `<div class="space-y-0.5">${hotItems}${remainHot}</div>` : `<div class="text-[12px] text-gray-400 font-bold text-center py-2">핫셀러 없음</div>`}
     </div>`;
   }).join('');
 
@@ -4998,10 +4987,10 @@ function renderSalesSummaryPanel(filteredList) {  // filteredList는 미사용 (
     <div class="rounded-2xl border border-gray-100 shadow-sm overflow-hidden bg-gray-50">
       <div class="flex items-center justify-between px-3 py-2 bg-white border-b border-gray-100">
         <div class="flex items-center gap-2">
-          <span class="text-xs font-black text-gray-800">📊 판매 현황 요약</span>
-          <span class="text-[10px] text-gray-500 font-bold">(7일 기준)</span>
-          <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-red-50 text-red-500">🔥 핫셀러 ${totalHot}개</span>
-          <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-blue-50 text-blue-500">📈 보통 ${totalNormal}개</span>
+          <span class="text-xs font-black text-gray-800">판매 현황 요약</span>
+          <span class="text-[12px] text-gray-500 font-bold">(7일 기준)</span>
+          <span class="text-[12px] font-black px-2 py-0.5 rounded-full bg-red-50 text-red-500">핫셀러 ${totalHot}개</span>
+          <span class="text-[12px] font-black px-2 py-0.5 rounded-full bg-blue-50 text-blue-500">보통 ${totalNormal}개</span>
         </div>
         <button onclick="window._salesSummaryDismissed=true;document.getElementById('salesSummaryPanel').classList.add('hidden')" class="text-gray-400 hover:text-gray-500 transition-colors"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
       </div>
@@ -5125,7 +5114,7 @@ window._openDpSkipList = () => {
   modal.id = 'dpSkipListModal';
   modal.className = 'fixed inset-0 z-[10001] flex items-center justify-center p-4 bg-black/30';
   modal.innerHTML = `<div class="card w-full max-w-md max-h-[80vh] flex flex-col p-4 gap-2" role="dialog" aria-labelledby="dpSkipListTitle">
-      <div class="flex items-center justify-between"><h3 id="dpSkipListTitle" class="font-black">🙈 미DP 제외 목록 (${codes.length})</h3><button class="p-1.5 font-black" data-skip-close aria-label="닫기">✕</button></div>
+      <div class="flex items-center justify-between"><h3 id="dpSkipListTitle" class="font-black">미DP 제외 목록 (${codes.length})</h3><button class="p-1.5 font-black" data-skip-close aria-label="닫기">✕</button></div>
       <p class="text-xs font-bold text-[color:var(--muted)]">남/녀 중 한쪽만 진열하는 상품처럼 일부러 DP하지 않아 미DP 목록에서 뺀 상품입니다.</p>
       ${codes.length ? `<ul class="overflow-y-auto">${rows}</ul>` : '<p class="text-sm font-bold py-6 text-center text-[color:var(--muted)]">제외한 상품이 없습니다</p>'}
     </div>`;
@@ -5163,7 +5152,7 @@ window._openSoldDpCleanup = () => {
   modal.id = 'soldDpCleanModal';
   modal.className = 'fixed inset-0 z-[10001] flex items-center justify-center p-4 bg-black/30';
   modal.innerHTML = `<div class="card w-full max-w-md max-h-[85vh] flex flex-col p-4 gap-2" role="dialog" aria-labelledby="soldDpCleanTitle">
-      <div class="flex items-center justify-between"><h3 id="soldDpCleanTitle" class="font-black">🧹 품절 DP 정리</h3><button class="p-1.5 font-black" data-sd-close aria-label="닫기">✕</button></div>
+      <div class="flex items-center justify-between"><h3 id="soldDpCleanTitle" class="font-black">품절 DP 정리</h3><button class="p-1.5 font-black" data-sd-close aria-label="닫기">✕</button></div>
       <p class="text-xs font-bold text-[color:var(--muted)]">재고가 0인 사이즈의 DP 표시를 해제합니다. 화면 재고 기준: ${escapeHtml((CURRENT_META && CURRENT_META.uploadedAt) || '알 수 없음')}. 오래됐다면 새로고침 후 다시 열어 확인하세요.</p>
       ${pairs.length ? `<ul class="overflow-y-auto">${rows}</ul>
       <div class="flex gap-2 pt-2"><button class="chip font-black flex-1 justify-center" data-sd-close>취소</button><button id="soldDpCleanGo" class="chip !bg-gray-800 !text-white !border-gray-800 font-black flex-1 justify-center" data-sd-go>${pairs.length}개 사이즈 DP 해제</button></div>` : '<p class="text-sm font-bold py-6 text-center text-[color:var(--muted)]">정리할 품절 DP가 없습니다</p>'}
@@ -5259,7 +5248,7 @@ window.openBarcodeScanner = async () => {
   document.body.appendChild(modal);
   document.addEventListener('keydown', _scanEsc);
   const msg = modal.querySelector('#scanMsg');
-  const say = (text, bad) => { msg.textContent = text; msg.style.color = bad ? '#dc2626' : ''; };
+  const say = (text, bad) => { msg.textContent = text; msg.style.color = bad ? '#b3211c' : ''; };
   const notFound = code => say(`등록되지 않은 바코드예요: ${code}`, true);
   modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('[data-scan-close]')) closeBarcodeScanner(); });
   modal.querySelector('#scanManual').addEventListener('submit', e => {
@@ -5326,7 +5315,6 @@ function render(){
   if(!PRODUCTS.length) {
       console.error(`[재고 파싱 실패] RAW ${RAW.length}건을 읽었으나 상품이 0개로 처리됨. 엑셀 헤더 구조를 확인하세요.`);
       grid.innerHTML = `<div class="col-span-3 flex flex-col items-center justify-center py-20 gap-3 text-center">
-          <div class="text-4xl">⚠️</div>
           <div class="text-lg font-black text-gray-700">재고 데이터 처리 실패</div>
           <div class="text-sm text-gray-500 max-w-md">엑셀 ${fmt(RAW.length)}건을 불러왔지만 상품으로 변환하지 못했습니다.<br>보통 엑셀 맨 위에 제목행이 끼어 헤더가 밀렸을 때 발생합니다.<br>ADMIN에서 재고 파일을 다시 업로드해 보세요.</div>
       </div>`;
@@ -5472,8 +5460,8 @@ function render(){
         base.forEach(p => { const c = _priceChgInfo(p); if(c) cnt[c.kind]++; });
         const cur = f.pchgKind || 'ALL';
         const chip = (k, label, color) => `<button type="button" class="chip" data-active="${cur === k ? 1 : 0}" onclick="window._setPchgKind('${k}')" style="${cur === k && color ? 'background:' + color + ';border-color:' + color + ';color:#fff' : ''}">${label} <b>${cnt[k]}</b></button>`;
-        row.innerHTML = `<span class="text-[10px] font-bold text-[color:var(--muted)] w-10 shrink-0">가격변동</span>` + chip('ALL', '전체', '') + PRICE_CHG_ORDER.map(k => chip(k, PRICE_CHG_KINDS[k].label, PRICE_CHG_KINDS[k].color)).join('')
-          + `<span class="text-[10px] text-[color:var(--muted)]">공홈 가격 자동반영 기준 · 최근 ${PRICE_CHG_DAYS}일</span>`;
+        row.innerHTML = `<span class="text-[12px] font-bold text-[color:var(--muted)] w-10 shrink-0">가격변동</span>` + chip('ALL', '전체', '') + PRICE_CHG_ORDER.map(k => chip(k, PRICE_CHG_KINDS[k].label, PRICE_CHG_KINDS[k].color)).join('')
+          + `<span class="text-[12px] text-[color:var(--muted)]">공홈 가격 자동반영 기준 · 최근 ${PRICE_CHG_DAYS}일</span>`;
         row.classList.remove('hidden');
       }
     }
@@ -5489,7 +5477,7 @@ function render(){
         const _infoBtn = (t) => `<button type="button" class="chip" style="padding:.2rem .45rem" title="${escapeHtml(t)}" aria-label="설명 보기" onclick="showToast(this.title)">${_ico('info')}</button>`;
         const cur = String(f.retTier || 'ALL');
         const chip = (k, label, color) => `<button type="button" class="chip" data-active="${cur === String(k) ? 1 : 0}" onclick="window._setRetTier('${k}')" style="${cur === String(k) && color ? 'background:' + color + ';border-color:' + color + ';color:#fff' : ''}">${label} <b>${cntP[k]}</b><span style="opacity:.7"> · ${cnt[k]}개</span></button>`;
-        row.innerHTML = `<span class="text-[10px] font-bold text-[color:var(--muted)] w-10 shrink-0">반납</span>` + chip('ALL', '전체', '') + [1, 2, 3].map(k => chip(k, RETURN_TIERS[k].label + ' · ' + RETURN_TIERS[k].why, RETURN_TIERS[k].color)).join('')
+        row.innerHTML = `<span class="text-[12px] font-bold text-[color:var(--muted)] w-10 shrink-0">반납</span>` + chip('ALL', '전체', '') + [1, 2, 3].map(k => chip(k, RETURN_TIERS[k].label + ' · ' + RETURN_TIERS[k].why, RETURN_TIERS[k].color)).join('')
           + _infoBtn("숫자 = 상품 수 · 반납할 낱개 수량 / 사이즈마다 1개(전시 중 2개) 남김 · 최근 입고·들여온 것·매장 단독·행거 제외 · 상세의 '부산→물류'로 담기");
         row.classList.remove('hidden');
       }
@@ -5507,8 +5495,8 @@ function render(){
         const _infoBtn = (t) => `<button type="button" class="chip" style="padding:.2rem .45rem" title="${escapeHtml(t)}" aria-label="설명 보기" onclick="showToast(this.title)">${_ico('info')}</button>`;
         const cur = f.ptagKind || 'TODO';
         const chip = (k, label, color) => `<button type="button" class="chip" data-active="${cur === k ? 1 : 0}" onclick="window._setPtagKind('${k}')" style="${cur === k && color ? 'background:' + color + ';border-color:' + color + ';color:#fff' : ''}">${label} <b>${cnt[k]}</b></button>`;
-        row.innerHTML = `<span class="text-[10px] font-bold text-[color:var(--muted)] shrink-0" style="padding-right:4px">할인 표시</span>` + chip('TODO', '할 일', '#A32D2D') + chip('new', '신규', '#A32D2D') + chip('chg', '변경', '#854F0B') + chip('end', '종료', '#5F5E5A') + chip('done', '완료', '#3B6D11')
-          + `<span aria-hidden="true" style="width:1px;align-self:stretch;background:var(--line);margin:0 4px"></span>` + chip('CHG', '공홈 3일 변동', '#374151')
+        row.innerHTML = `<span class="text-[12px] font-bold text-[color:var(--muted)] shrink-0" style="padding-right:4px">할인 표시</span>` + chip('TODO', '할 일', '#b3211c') + chip('new', '신규', '#b3211c') + chip('chg', '변경', '#854F0B') + chip('end', '종료', '#5F5E5A') + chip('done', '완료', '#3B6D11')
+          + `<span aria-hidden="true" style="width:1px;align-self:stretch;background:var(--line);margin:0 4px"></span>` + chip('CHG', '공홈 3일 변동', '#3a3f47')
           + _infoBtn('DP 중이고 부산 재고 있는 할인 상품만 · 할인율이 바뀌면 체크가 저절로 풀려요 · 공홈 3일 변동 = 최근 ' + PRICE_CHG_DAYS + '일 공홈 가격이 바뀐 진열 상품(이미 표시한 것 포함)')
           + (checkAdminSession() && cnt.TODO > 0 ? `<button type="button" class="chip" onclick="window._ptagMarkAll()" title="처음 시작할 때 — 지금 매장 표시가 다 맞다면 할 일 전부를 완료로 기준 잡기">지금 상태로 ${cnt.TODO}개 한 번에 완료</button>` : '');
         row.classList.remove('hidden');
@@ -5559,7 +5547,7 @@ function render(){
         const chip = (g, label, color) => `<button type="button" class="chip" data-active="${cur === g ? 1 : 0}" onclick="window._setRtGrade('${g}')" style="${cur === g && color ? 'background:' + color + ';border-color:' + color + ';color:#fff' : ''}">${label} <b>${cnt[g]}</b></button>`;
         const _anc = _otherSalesAnchor();
         const _infoBtn = (t) => `<button type="button" class="chip" style="padding:.2rem .45rem" title="${escapeHtml(t)}" aria-label="설명 보기" onclick="showToast(this.title)">${_ico('info')}</button>`;
-        row.innerHTML = `<span class="text-[10px] font-bold text-[color:var(--muted)] w-10 shrink-0">RT 등급</span>` + chip('ALL', '전체', '') + RT_GRADE_ORDER.map(g => chip(g, RT_GRADES[g].label, RT_GRADES[g].color)).join('')
+        row.innerHTML = `<span class="text-[12px] font-bold text-[color:var(--muted)] w-10 shrink-0">RT 등급</span>` + chip('ALL', '전체', '') + RT_GRADE_ORDER.map(g => chip(g, RT_GRADES[g].label, RT_GRADES[g].color)).join('')
           + _infoBtn('요청 14일·반납 30일 안 사이즈는 뺌' + (_anc ? ' · 신사·온라인 판매 ~' + (_anc.getMonth() + 1) + '/' + _anc.getDate() + ' 기준' : ''));
         row.classList.remove('hidden');
       }
@@ -5659,11 +5647,10 @@ function render(){
       const hasFilters = f2.cat !== "ALL" || f2.gender !== "ALL" || f2.brand !== "ALL" || f2.stock || f2.noBarcode || f2.noLocation || f2.hasLocation || f2.noImage || f2.weightBand !== "ALL" || f2.dropBand !== "ALL" || f2.sizeFw !== "ALL" || f2.sizeAp !== "ALL" || f2.sizeGear !== "ALL";
       const nm = $("#noMatch");
       if(nm) nm.innerHTML = `
-        <div class="text-2xl mb-2">${hasQuery ? '🔍' : '📭'}</div>
-        <div class="text-xl font-black mb-1">결과 없음</div>
-        <div class="text-sm text-gray-500 mb-4">${hasQuery ? `"<b>${escapeHtml(f2.q)}</b>" 검색 결과가 없습니다` : '조건에 맞는 상품이 없습니다'}</div>
-        ${_qHidden > 0 ? `<div class="text-sm font-bold mb-3" style="color:#b45309">검색어와 맞는 상품 ${_qHidden}개가 지금 켜진 조건(재고있음 등) 때문에 숨겨져 있어요</div><button onclick="window._searchWithoutFilters()" class="brutal px-5 py-2 bg-orange-500 text-white font-black text-sm mr-2">🔍 조건 풀고 보기</button>` : ''}
-        ${(hasQuery || hasFilters) ? `<button onclick="document.getElementById('resetAll').click()" class="brutal px-5 py-2 bg-black text-white font-black text-sm">↺ 필터 전체 초기화</button>` : ''}
+        <div class="text-xl font-black mb-1">맞는 상품이 없어요</div>
+        <div class="text-sm text-gray-500 mb-4">${hasQuery ? `"<b>${escapeHtml(f2.q)}</b>" 으로 찾은 상품이 없어요` : '조건을 줄이거나 검색어를 바꿔 보세요'}</div>
+        ${_qHidden > 0 ? `<div class="text-sm font-bold mb-3" style="color:#8a5200">검색어와 맞는 상품 ${_qHidden}개가 지금 켜진 조건(재고있음 등) 때문에 숨겨져 있어요</div><button onclick="window._searchWithoutFilters()" class="brutal px-5 py-2 bg-black text-white font-black text-sm mr-2"> 조건 풀고 보기</button>` : ''}
+        ${(hasQuery || hasFilters) ? `<button onclick="document.getElementById('resetAll').click()" class="brutal px-5 py-2 bg-black text-white font-black text-sm">조건 모두 지우기</button>` : ''}
       `;
       nm.classList.remove("hidden");
       $("#grid").parentElement.classList.remove("hidden");
@@ -5756,12 +5743,12 @@ window.renderTransfersList = () => {
                     + '<button type="button" aria-label="' + escapeHtml(t.size) + ' 한 개 빼기" onclick="window._trSetQty(' + id + ',' + (n - 1) + ')" class="w-8 h-8 rounded-lg border border-gray-200 bg-white text-lg font-black text-gray-700 hover:bg-gray-100">−</button>'
                     + '<input type="number" inputmode="numeric" min="0" max="999" value="' + n + '" aria-label="' + escapeHtml(t.size) + ' 수량" onchange="window._trSetQty(' + id + ',this.value)" class="w-14 h-8 text-center rounded-lg border border-gray-200 font-black text-sm tabular-nums">'
                     + '<button type="button" aria-label="' + escapeHtml(t.size) + ' 한 개 더" onclick="window._trSetQty(' + id + ',' + (n + 1) + ')" class="w-8 h-8 rounded-lg border border-gray-200 bg-white text-lg font-black text-gray-700 hover:bg-gray-100">+</button>'
-                    + '<span class="text-[11px] text-gray-500 ml-auto">' + escapeHtml(t.date || '') + '</span></div>';
+                    + '<span class="text-[12px] text-gray-500 ml-auto">' + escapeHtml(t.date || '') + '</span></div>';
             }).join('');
             return '<div class="bg-white rounded-xl border border-gray-200 p-3 shadow-sm">'
                 + '<div class="flex items-start justify-between gap-2 mb-1"><div class="min-w-0"><div class="font-black text-gray-900 text-[15px] truncate">' + escapeHtml(g.product || '') + '</div>'
                 + '<div class="text-xs font-bold text-gray-500">' + escapeHtml(g.code) + '</div></div>'
-                + '<div class="flex flex-col items-end gap-1 shrink-0"><span class="text-[11px] font-black px-2 py-0.5 rounded-full border ' + _TR_DIR_STYLE[g.dir] + '">' + _RT_DIRS[g.dir].label + '</span>'
+                + '<div class="flex flex-col items-end gap-1 shrink-0"><span class="text-[12px] font-black px-2 py-0.5 rounded-full border ' + _TR_DIR_STYLE[g.dir] + '">' + _RT_DIRS[g.dir].label + '</span>'
                 + '<span class="text-xs font-black text-gray-700">' + qty + '개</span></div></div>' + rows + '</div>';
         }).join('');
 };
@@ -5853,11 +5840,11 @@ const _rtCache = new Map();
 const RT_RECENT_REQ_DAYS = 14;   // 들여오기 요청한 사이즈는 이 기간 동안 다시 추천하지 않는다
 const RT_RECENT_RET_DAYS = 30;   // 반납한 사이즈는 이 기간 동안 다시 들여오라고 하지 않는다
 const RT_GRADES = {
-    urgent: { label: '긴급',     base: 400, color: '#dc2626', bg: '#fef2f2', bd: '#fecaca' },
-    refill: { label: '보충',     base: 300, color: '#059669', bg: '#ecfdf5', bd: '#a7f3d0' },
-    size:   { label: '구색',     base: 200, color: '#2563eb', bg: '#eff6ff', bd: '#bfdbfe' },
-    hot:    { label: '신상·인기', base: 150, color: '#7c3aed', bg: '#f5f3ff', bd: '#ddd6fe' },
-    ref:    { label: '참고',     base: 50,  color: '#6b7280', bg: '#f9fafb', bd: '#e5e7eb' },
+    urgent: { label: '긴급',     base: 400, color: '#b3211c', bg: '#fdeceb', bd: '#efc4c1' },
+    refill: { label: '보충',     base: 300, color: '#14703a', bg: '#eef6f0', bd: '#bfd8c8' },
+    size:   { label: '구색',     base: 200, color: '#16181d', bg: '#f4f5f6', bd: '#e2e4e8' },
+    hot:    { label: '신상·인기', base: 150, color: '#16181d', bg: '#f4f5f6', bd: '#b9bec6' },
+    ref:    { label: '참고',     base: 50,  color: '#5d636d', bg: '#f4f5f6', bd: '#e2e4e8' },
 };
 const RT_GRADE_ORDER = ['urgent', 'refill', 'size', 'hot', 'ref'];
 
@@ -5997,9 +5984,9 @@ function getRTNeed(p){
 //          · '매장 단독' 할인 진행 중 · LAST CHANCE 행거에 걸린 상품
 // 12/12 데이터로 1순위 약 420개·2순위 약 1,260개·3순위 약 840개 (전체 부산 재고 약 5,900개)
 const RETURN_TIERS = {
-    1: { label: '1순위', color: '#b91c1c', bg: '#fef2f2', bd: '#fecaca', why: '90일 무판매' },
-    2: { label: '2순위', color: '#c2410c', bg: '#fff7ed', bd: '#fed7aa', why: '60일 무판매' },
-    3: { label: '3순위', color: '#a16207', bg: '#fefce8', bd: '#fde68a', why: '재고 석 달치 넘음' },
+    1: { label: '1순위', color: '#b3211c', bg: '#fdeceb', bd: '#efc4c1', why: '90일 무판매' },
+    2: { label: '2순위', color: '#8f2c06', bg: '#fbf3e6', bd: '#e5cfa8', why: '60일 무판매' },
+    3: { label: '3순위', color: '#8a5200', bg: '#fbf3e6', bd: '#e5cfa8', why: '재고 석 달치 넘음' },
 };
 const _retCache = new Map();
 // 반환: { tier, total, items:[{size, stock, keep, qty, tier, s30, lastSale}] } — 대상 아니면 { tier:0, total:0, items:[] }
@@ -6228,11 +6215,11 @@ function openDetail(p){
                 : `<button disabled class="bg-gray-50 text-gray-400 py-2 rounded-lg w-full flex items-center justify-center cursor-not-allowed border border-gray-100"><i data-lucide="minus" class="w-4 h-4"></i></button>`;
 
             let sinsaRtBtn = s.sinsa > 0
-                ? `<button onclick="quickRT('${p.품번}','${s.size}','신사',1,this)" class="bg-orange-500 hover:bg-orange-600 text-white py-2 rounded-lg flex items-center justify-center w-full transition-colors shadow-sm"><i data-lucide="arrow-left-right" class="w-4 h-4"></i></button>`
+                ? `<button onclick="quickRT('${p.품번}','${s.size}','신사',1,this)" class="bg-white hover:bg-gray-100 text-gray-900 border border-gray-900 py-2 rounded-lg flex items-center justify-center w-full transition-colors shadow-sm"><i data-lucide="arrow-left-right" class="w-4 h-4"></i></button>`
                 : `<button disabled class="bg-gray-50 text-gray-400 py-2 rounded-lg w-full flex items-center justify-center cursor-not-allowed border border-gray-100"><i data-lucide="minus" class="w-4 h-4"></i></button>`;
 
             return `<tr class="border-b border-gray-100 last:border-0 hover:bg-gray-50/50 ${s.busan===0?'bg-red-50/40':''}">
-                <td class="py-3 px-2 font-black text-center border-r border-gray-50 text-[15px]">${s.size}${(s.busan>0 && !s.barcode) ? `<span title="바코드 없음" style="color:#e11d48;font-size:10px;margin-left:2px;">🔖</span>` : ''}</td>
+                <td class="py-3 px-2 font-black text-center border-r border-gray-50 text-[15px]">${s.size}${(s.busan>0 && !s.barcode) ? `<span title="바코드 없음" style="color:#b3211c;font-size:12px;margin-left:4px;">바코드 없음</span>` : ''}</td>
                 <td class="py-3 px-2 font-black text-center bg-blue-50/30 border-r border-gray-50 text-[15px] ${s.busan>0?'text-blue-600':'text-gray-400'}">${s.busan>0?s.busan:'-'}</td>
                 <td class="py-2.5 px-2 text-center border-r border-gray-100">${busanOutBtn}</td>
                 <td class="py-3 px-2 font-bold text-center text-gray-600 text-[15px]">${s.center}</td>
@@ -6250,20 +6237,19 @@ function openDetail(p){
 
   if (checkAdminSession()) {
       const targetUrl = p.shopNo ? `https://racement.co.kr/product-detail?productNo=${p.shopNo}` : "";
-      const linkHtml = p.shopNo ? `<a href="${targetUrl}" target="_blank" rel="noopener" class="text-[11px] text-blue-600 hover:underline font-bold shrink-0">자사몰</a>` : '';
+      const linkHtml = p.shopNo ? `<a href="${targetUrl}" target="_blank" rel="noopener" class="text-[12px] text-blue-600 hover:underline font-bold shrink-0">자사몰</a>` : '';
       stickyFooterHtml += `
           <div class="flex items-center gap-1">
-              <span class="text-[11px] font-bold text-gray-500 shrink-0">🖼️</span>
-              <a href="https://www.google.com/search?q=${encodeURIComponent((p.브랜드||'')+' '+(p.품번||'')+' '+(p.품명||''))}&tbm=isch" target="_blank" rel="noopener" class="px-2 py-1.5 text-xs font-black bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-lg shrink-0 no-underline" title="구글 이미지 검색">🔍G</a>
-              <a href="https://search.shopping.naver.com/search/all?query=${encodeURIComponent((p.브랜드||'')+' '+(p.품번||''))}" target="_blank" rel="noopener" class="px-2 py-1.5 text-xs font-black bg-green-50 hover:bg-green-100 text-green-600 rounded-lg shrink-0 no-underline" title="네이버쇼핑 검색">🔍N</a>
+              <a href="https://www.google.com/search?q=${encodeURIComponent((p.브랜드||'')+' '+(p.품번||'')+' '+(p.품명||''))}&tbm=isch" target="_blank" rel="noopener" class="px-2 py-1.5 text-xs font-black bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-lg shrink-0 no-underline" title="구글 이미지 검색">구글</a>
+              <a href="https://search.shopping.naver.com/search/all?query=${encodeURIComponent((p.브랜드||'')+' '+(p.품번||''))}" target="_blank" rel="noopener" class="px-2 py-1.5 text-xs font-black bg-green-50 hover:bg-green-100 text-green-600 rounded-lg shrink-0 no-underline" title="네이버쇼핑 검색">네이버</a>
               <input type="text" id="quickImgUrl" class="ipt flex-1 text-xs px-2 py-1.5 rounded-lg border border-gray-200 mono min-w-0" placeholder="Ctrl+V로 이미지 붙여넣기">
-              <label class="px-2 py-1.5 text-xs font-black bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-lg shrink-0 cursor-pointer" title="파일 선택">📁<input type="file" id="quickImgFile" accept="image/*" class="hidden"></label>
-              <label class="px-2 py-1.5 text-xs font-black bg-orange-50 hover:bg-orange-100 text-orange-600 rounded-lg shrink-0 cursor-pointer" title="카메라로 촬영">📷<input type="file" id="quickImgCamera" accept="image/*" capture="environment" class="hidden"></label>
+              <label class="px-2 py-1.5 text-xs font-black bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-lg shrink-0 cursor-pointer" title="파일 선택">파일<input type="file" id="quickImgFile" accept="image/*" class="hidden"></label>
+              <label class="px-2 py-1.5 text-xs font-black bg-orange-50 hover:bg-orange-100 text-orange-600 rounded-lg shrink-0 cursor-pointer" title="카메라로 촬영">촬영<input type="file" id="quickImgCamera" accept="image/*" capture="environment" class="hidden"></label>
               <button id="quickImgSave" class="px-3 py-1.5 text-xs font-black bg-gray-700 hover:bg-black text-white rounded-lg shrink-0">저장</button>
               ${linkHtml}
           </div>
-          <div id="quickImgDrop" class="mt-1 border-2 border-dashed border-gray-200 rounded-lg text-center text-[11px] text-gray-500 py-2 cursor-pointer hover:border-blue-300 hover:text-blue-400 transition-colors">이미지 드래그하여 놓기 (또는 클릭하여 파일 선택)</div>
-          <div id="quickImgMsg" class="text-[11px] font-bold h-3 mt-0.5"></div>
+          <div id="quickImgDrop" class="mt-1 border-2 border-dashed border-gray-200 rounded-lg text-center text-[12px] text-gray-500 py-2 cursor-pointer hover:border-blue-300 hover:text-blue-400 transition-colors">이미지 드래그하여 놓기 (또는 클릭하여 파일 선택)</div>
+          <div id="quickImgMsg" class="text-[12px] font-bold h-3 mt-0.5"></div>
       `;
   }
 
@@ -6288,15 +6274,15 @@ function openDetail(p){
   `;
 
   const _pcD = _priceChgInfo(p);
-  const _pchgLine = _pcD ? `<div class="text-[11px] font-bold mt-0.5" style="color:${PRICE_CHG_KINDS[_pcD.kind].color}">${_pcD.label} ${_pcD.text}${_pcD.prevPrice || _pcD.nowPrice ? ' · ' + (_pcD.prevPrice ? krw(_pcD.prevPrice) : '정가 ' + krw(p.소비자가)) + ' → ' + (_pcD.nowPrice ? krw(_pcD.nowPrice) : '정가 ' + krw(p.소비자가)) : ''}</div>` : '';
+  const _pchgLine = _pcD ? `<div class="text-[12px] font-bold mt-0.5" style="color:${PRICE_CHG_KINDS[_pcD.kind].color}">${_pcD.label} ${_pcD.text}${_pcD.prevPrice || _pcD.nowPrice ? ' · ' + (_pcD.prevPrice ? krw(_pcD.prevPrice) : '정가 ' + krw(p.소비자가)) + ' → ' + (_pcD.nowPrice ? krw(_pcD.nowPrice) : '정가 ' + krw(p.소비자가)) : ''}</div>` : '';
   const _priceHtml = p.currentPromoPrice
-    ? `${p.promoStoreOnly ? `<span class="font-black mr-1" style="border-radius:5px;background:#0a0a0a;color:#fff;font-size:11px;padding:2px 7px;">매장 단독</span>` : ''}<span class="text-red-600 font-black text-sm">${krw(p.currentPromoPrice)}</span><span class="text-gray-500 line-through text-xs ml-1">${krw(p.소비자가)}</span>`
+    ? `${p.promoStoreOnly ? `<span class="font-black mr-1" style="border-radius:5px;background:var(--ink);color:#fff;font-size:12px;padding:2px 7px;">매장 단독</span>` : ''}<span class="font-black text-base">${krw(p.currentPromoPrice)}</span><span class="text-gray-500 line-through text-xs ml-1">${krw(p.소비자가)}</span>`
     : `<span class="font-black text-sm text-gray-800">${krw(p.소비자가)}</span>`;
   $("#detailHead").innerHTML = `
     <div class="flex gap-3 items-center">
-        ${imgSrc ? `<img src="${imgSrc}" alt="" class="w-14 h-14 object-contain rounded-xl border border-gray-200 bg-white shadow-sm shrink-0">` : `<div class="w-14 h-14 bg-gray-50 rounded-xl border border-gray-200 flex items-center justify-center text-[10px] text-gray-500 font-bold shrink-0">NO IMG</div>`}
+        ${imgSrc ? `<img src="${imgSrc}" alt="" class="w-14 h-14 object-contain rounded-xl border border-gray-200 bg-white shadow-sm shrink-0">` : `<div class="w-14 h-14 bg-gray-50 rounded-xl border border-gray-200 flex items-center justify-center text-[12px] text-gray-500 font-bold shrink-0">NO IMG</div>`}
         <div class="min-w-0 flex-1">
-            <div class="text-[11px] text-gray-500 font-bold">${escapeHtml(p.브랜드||"-")}</div>
+            <div class="text-[12px] text-gray-500 font-bold">${escapeHtml(p.브랜드||"-")}</div>
             <div class="text-[16px] sm:text-[18px] font-black text-gray-900 leading-tight break-keep">${escapeHtml(p.품명)}</div>
             <div class="flex items-center gap-3 mt-0.5 flex-wrap">
                 <span class="text-blue-600 font-bold text-xs">${escapeHtml(p.품번)}</span>
@@ -6355,9 +6341,9 @@ function openDetail(p){
 
   // RT 추천 요약 — 사이즈별 등급과 제안 수량(2주치)
   const _retD = getReturnRec(p);
-  const _retDetailHtml = _retD.total ? `<div class="mb-2 px-1 flex flex-wrap gap-1 items-center text-[11px] font-bold"><span class="text-gray-500">반납 추천</span>${_retD.items.map(x => { const t = RETURN_TIERS[x.tier]; return `<span class="px-1.5 py-0.5 rounded-md" style="background:${t.bg};color:${t.color};border:1px solid ${t.bd}" title="${t.why} · 30일 ${x.s30}개 · 마지막 판매 ${x.lastSale || '없음'}">${escapeHtml(x.size)} ${x.stock}→${x.keep} (${x.qty}개)</span>`; }).join('')}<span class="text-gray-400 font-normal">— 아래 '부산→물류'로 담기</span></div>` : '';
+  const _retDetailHtml = _retD.total ? `<div class="mb-2 px-1 flex flex-wrap gap-1 items-center text-[12px] font-bold"><span class="text-gray-500">반납 추천</span>${_retD.items.map(x => { const t = RETURN_TIERS[x.tier]; return `<span class="px-1.5 py-0.5 rounded-md" style="background:${t.bg};color:${t.color};border:1px solid ${t.bd}" title="${t.why} · 30일 ${x.s30}개 · 마지막 판매 ${x.lastSale || '없음'}">${escapeHtml(x.size)} ${x.stock}→${x.keep} (${x.qty}개)</span>`; }).join('')}<span class="text-gray-400 font-normal">— 아래 '부산→물류'로 담기</span></div>` : '';
   const _rtD = getRTNeed(p);
-  const _rtDetailHtml = _rtD.items.length ? `<div class="mb-2 px-1 flex flex-wrap gap-1 items-center text-[11px] font-bold"><span class="text-gray-500">RT 추천</span>${_rtD.items.map(x => { const g = RT_GRADES[x.grade]; return `<span class="px-1.5 py-0.5 rounded-md" style="background:${g.bg};color:${g.color};border:1px solid ${g.bd}" title="부산 7일 ${x.sold7} · 30일 ${x.sold30}${x.other ? ' · 신사·온라인 ' + x.other : ''}${x.dp ? ' · 전시품뿐' : ''}">${escapeHtml(x.size)} ${g.label} ${x.need}개${x.fromCenter ? '' : '(신사)'}</span>`; }).join('')}</div>` : '';
+  const _rtDetailHtml = _rtD.items.length ? `<div class="mb-2 px-1 flex flex-wrap gap-1 items-center text-[12px] font-bold"><span class="text-gray-500">RT 추천</span>${_rtD.items.map(x => { const g = RT_GRADES[x.grade]; return `<span class="px-1.5 py-0.5 rounded-md" style="background:${g.bg};color:${g.color};border:1px solid ${g.bd}" title="부산 7일 ${x.sold7} · 30일 ${x.sold30}${x.other ? ' · 신사·온라인 ' + x.other : ''}${x.dp ? ' · 전시품뿐' : ''}">${escapeHtml(x.size)} ${g.label} ${x.need}개${x.fromCenter ? '' : '(신사)'}</span>`; }).join('')}</div>` : '';
   const _ancD = _otherSalesAnchor();
   const _etcLabel = _ancD ? `~${_ancD.getMonth() + 1}/${_ancD.getDate()}` : '30일';
   $("#detailBody").innerHTML = `
@@ -6373,9 +6359,9 @@ function openDetail(p){
         <thead class="bg-gray-50 text-xs text-gray-500 font-black border-b border-gray-200">
             <tr>
             <th class="py-2 px-1 text-center whitespace-nowrap border-r border-gray-100">사이즈</th>
-            <th class="py-2 px-1 text-center whitespace-nowrap text-blue-700 bg-blue-50/60 border-r border-gray-100">부산<br><span class="font-normal text-[10px] text-blue-400">30일</span></th>
-            <th class="py-2 px-1 text-center whitespace-nowrap text-indigo-600 bg-indigo-50/60 border-r border-gray-100" title="신사·온라인 판매는 월 1회 엑셀이라 마지막으로 올린 날 기준 30일">타지점<br><span class="font-normal text-[10px] text-indigo-400">30일 ${_etcLabel}</span></th>
-            <th class="py-2 px-1 text-center whitespace-nowrap text-blue-700 bg-blue-50/60 border-r border-gray-100">부산<br><span class="font-normal text-[10px] text-blue-400">재고</span></th>
+            <th class="py-2 px-1 text-center whitespace-nowrap text-blue-700 bg-blue-50/60 border-r border-gray-100">부산<br><span class="font-normal text-[12px] text-blue-400">30일</span></th>
+            <th class="py-2 px-1 text-center whitespace-nowrap text-indigo-600 bg-indigo-50/60 border-r border-gray-100" title="신사·온라인 판매는 월 1회 엑셀이라 마지막으로 올린 날 기준 30일">타지점<br><span class="font-normal text-[12px] text-indigo-400">30일 ${_etcLabel}</span></th>
+            <th class="py-2 px-1 text-center whitespace-nowrap text-blue-700 bg-blue-50/60 border-r border-gray-100">부산<br><span class="font-normal text-[12px] text-blue-400">재고</span></th>
             <th class="py-2 px-1 text-center whitespace-nowrap border-r border-gray-100">부산→<br>물류</th>
             <th class="py-2 px-1 text-center whitespace-nowrap border-r border-gray-100">물류 RT<br><span class="text-gray-500 font-normal">(${p.centerTotal})</span></th>
             <th class="py-2 px-1 text-center whitespace-nowrap">신사 RT<br><span class="text-gray-500 font-normal">(${p.sinsaTotal})</span></th>
@@ -6393,18 +6379,18 @@ function openDetail(p){
                 ? `<button onclick="quickRT('${p.품번}','${s.size}','물류',1,this)" class="bg-gray-700 hover:bg-black text-white py-1 px-1 rounded-lg flex items-center justify-center w-full transition-colors gap-1 text-xs font-black"><i data-lucide="arrow-left-right" class="w-3 h-3 shrink-0"></i>${s.center}</button>`
                 : `<span class="text-gray-400 text-sm">-</span>`;
             let sinsaRtBtn = s.sinsa > 0
-                ? `<button onclick="quickRT('${p.품번}','${s.size}','신사',1,this)" class="bg-orange-500 hover:bg-orange-600 text-white py-1 px-1 rounded-lg flex items-center justify-center w-full transition-colors gap-1 text-xs font-black"><i data-lucide="arrow-left-right" class="w-3 h-3 shrink-0"></i>${s.sinsa}</button>`
+                ? `<button onclick="quickRT('${p.품번}','${s.size}','신사',1,this)" class="bg-white hover:bg-gray-100 text-gray-900 border border-gray-900 py-1 px-1 rounded-lg flex items-center justify-center w-full transition-colors gap-1 text-xs font-black"><i data-lucide="arrow-left-right" class="w-3 h-3 shrink-0"></i>${s.sinsa}</button>`
                 : `<span class="text-gray-400 text-sm">-</span>`;
             return `<tr class="border-b border-gray-100 last:border-0 hover:bg-gray-50/50 ${s.busan===0?'bg-amber-50/60':''}">
-                <td class="py-1.5 px-1 font-black text-center border-r border-gray-100 text-sm whitespace-nowrap">${s.size}${(s.busan>0 && !s.barcode) ? `<span title="바코드 없음" style="color:#e11d48;font-size:10px;margin-left:2px;">🔖</span>` : ''}</td>
+                <td class="py-1.5 px-1 font-black text-center border-r border-gray-100 text-sm whitespace-nowrap">${s.size}${(s.busan>0 && !s.barcode) ? `<span title="바코드 없음" style="color:#b3211c;font-size:12px;margin-left:4px;">바코드 없음</span>` : ''}</td>
                 <td class="py-1.5 px-1 font-bold text-center bg-blue-50/30 border-r border-gray-100 text-sm ${_s30b>0?'text-blue-700':'text-gray-400'}">${_s30b>0?_s30b:'-'}</td>
                 <td class="py-1.5 px-1 font-bold text-center bg-indigo-50/30 border-r border-gray-100 text-sm ${_s30a>0?'text-indigo-500':'text-gray-400'}">${_s30a>0?_s30a:'-'}</td>
                 <td class="py-1 px-1 text-center bg-blue-50/30 border-r border-gray-100">
                     <div class="flex flex-col items-center leading-none gap-0.5">
                         <span class="font-black text-base ${s.busan>0?'text-blue-600':'text-gray-400'}">${s.busan>0?s.busan:'-'}</span>
-                        ${s.defect ? `<button type="button" onclick="event.stopPropagation(); window._openDefectDialog('${escapeHtml(p.품번)}','${escapeHtml(String(s.size).trim())}')" class="text-[10px] font-black leading-none px-1 py-0.5 rounded" style="background:#FCEBEB;color:#791F1F" title="실물 ${(s.busan||0) + s.defect}개 · ${escapeHtml(s.defectInfo && s.defectInfo.memo || '')}">${escapeHtml(s.defectInfo && s.defectInfo.reason || '불량')} ${s.defect}</button>`
-                                  : (s.busan > 0 ? `<button type="button" onclick="event.stopPropagation(); window._openDefectDialog('${escapeHtml(p.품번)}','${escapeHtml(String(s.size).trim())}')" class="text-[10px] font-bold leading-none text-gray-400 hover:text-red-700" title="팔 수 없는 불량(짝발·오염·파손)으로 표시">불량</button>` : '')}
-                        ${(_sizeSalesToday[s.size]||0)>0?`<span class="text-orange-500 text-[10px] font-bold leading-none">-${_sizeSalesToday[s.size]}↓</span>`:''}
+                        ${s.defect ? `<button type="button" onclick="event.stopPropagation(); window._openDefectDialog('${escapeHtml(p.품번)}','${escapeHtml(String(s.size).trim())}')" class="text-[12px] font-black leading-none px-1 py-0.5 rounded" style="background:#fdeceb;color:#b3211c" title="실물 ${(s.busan||0) + s.defect}개 · ${escapeHtml(s.defectInfo && s.defectInfo.memo || '')}">${escapeHtml(s.defectInfo && s.defectInfo.reason || '불량')} ${s.defect}</button>`
+                                  : (s.busan > 0 ? `<button type="button" onclick="event.stopPropagation(); window._openDefectDialog('${escapeHtml(p.품번)}','${escapeHtml(String(s.size).trim())}')" class="text-[12px] font-bold leading-none text-gray-400 hover:text-red-700" title="팔 수 없는 불량(짝발·오염·파손)으로 표시">불량</button>` : '')}
+                        ${(_sizeSalesToday[s.size]||0)>0?`<span class="text-orange-500 text-[12px] font-bold leading-none">-${_sizeSalesToday[s.size]}↓</span>`:''}
                     </div>
                 </td>
                 <td class="py-1.5 px-1 text-center border-r border-gray-100">${busanOutBtn}</td>
@@ -6422,7 +6408,7 @@ function openDetail(p){
   // 부산 재고 ÷ 부산 판매 속도 — 예전엔 물류·신사 재고까지 나눠 '420일'처럼 부풀었다 (2026-12-23)
   const _daysLeft = _sales.d30 > 0 ? Math.round((p.busanTotal || 0) / (_sales.d30 / 30)) : null;
   const _hasData = _sales.all > 0;
-  const _heatLabel = !_hasData ? '데이터 없음' : _sales.speed === 'hot' ? '🔥 핫셀러' : _sales.speed === 'normal' ? '📈 보통' : '📦 저조';
+  const _heatLabel = !_hasData ? '데이터 없음' : _sales.speed === 'hot' ? '핫셀러' : _sales.speed === 'normal' ? '보통' : '저조';
   const _heatColor = !_hasData ? 'text-gray-500' : _sales.speed === 'hot' ? 'text-red-500' : _sales.speed === 'normal' ? 'text-blue-500' : 'text-gray-500';
   // 같은 기준(누적 전체)으로 막대 비율 계산
   const _maxSales = Math.max(_sales.all, 1);
@@ -6433,35 +6419,35 @@ function openDetail(p){
   const _salesDiv = document.createElement("div");
   _salesDiv.className = "px-3 pb-3";
   _salesDiv.innerHTML = `
-    <div class="rounded-xl border border-indigo-100 bg-gradient-to-br from-indigo-50/80 to-gray-50 p-3">
+    <div class="rounded-xl border border-indigo-100 p-3">
       <div class="flex justify-between items-center mb-2">
         <div class="flex items-center gap-1.5">
-          <span class="text-[11px] font-black text-indigo-600 tracking-wide">📊 판매 현황</span>
-          <span class="text-[10px] text-gray-500 font-bold bg-gray-100 px-1.5 py-0.5 rounded-lg">부산점 기준</span>
+          <span class="text-[12px] font-black text-indigo-600 tracking-wide">판매 현황</span>
+          <span class="text-[12px] text-gray-500 font-bold bg-gray-100 px-1.5 py-0.5 rounded-lg">부산점 기준</span>
         </div>
-        <span class="text-[11px] font-black ${_heatColor}">${_heatLabel}</span>
+        <span class="text-[12px] font-black ${_heatColor}">${_heatLabel}</span>
       </div>
       ${!_hasData
-        ? `<div class="text-[11px] text-gray-500 font-bold text-center py-1.5">판매 이력 없음</div>`
+        ? `<div class="text-[12px] text-gray-500 font-bold text-center py-1.5">판매 이력 없음</div>`
         : `<div class="space-y-1.5">
             <div class="flex items-center gap-2">
-              <span class="text-[10px] font-black text-gray-500 w-7 shrink-0">7일</span>
+              <span class="text-[12px] font-black text-gray-500 w-7 shrink-0">7일</span>
               <div class="flex-1 bg-gray-200 rounded-full h-2 overflow-hidden">
                 <div class="h-2 rounded-full bg-indigo-500" style="width:${_bar7}%"></div>
               </div>
               <span class="text-[12px] font-black text-indigo-700 w-9 text-right shrink-0">${_sales.d7}개</span>
             </div>
             <div class="flex items-center gap-2">
-              <span class="text-[10px] font-black text-gray-500 w-7 shrink-0">30일</span>
+              <span class="text-[12px] font-black text-gray-500 w-7 shrink-0">30일</span>
               <div class="flex-1 bg-gray-200 rounded-full h-2 overflow-hidden">
                 <div class="h-2 rounded-full bg-blue-400" style="width:${_bar30}%"></div>
               </div>
               <span class="text-[12px] font-black text-blue-700 w-9 text-right shrink-0">${_sales.d30}개</span>
             </div>
             <div class="flex justify-between items-center pt-1.5 border-t border-indigo-100 mt-0.5 flex-wrap gap-y-1">
-              <span class="text-[10px] text-gray-500 font-bold">일평균 <strong class="text-gray-800">${_sales.avgDay}개</strong></span>
-              <span class="text-[10px] text-gray-500 font-bold">누적 <strong class="text-gray-800">${_sales.all}개</strong></span>
-              ${_daysLeft !== null ? `<span class="text-[10px] font-black ${_daysColor}">부산 재고 약 <strong>${_daysLeft}일치</strong></span>` : ''}
+              <span class="text-[12px] text-gray-500 font-bold">일평균 <strong class="text-gray-800">${_sales.avgDay}개</strong></span>
+              <span class="text-[12px] text-gray-500 font-bold">누적 <strong class="text-gray-800">${_sales.all}개</strong></span>
+              ${_daysLeft !== null ? `<span class="text-[12px] font-black ${_daysColor}">부산 재고 약 <strong>${_daysLeft}일치</strong></span>` : ''}
             </div>
           </div>`
       }
@@ -6482,22 +6468,21 @@ function openDetail(p){
       let btnCls = isDPed
         ? (isSoldOut ? "bg-orange-100 border-orange-400 text-orange-700" : "bg-violet-600 border-violet-600 text-white")
         : "bg-white border-gray-200 text-gray-500 hover:border-violet-400 hover:text-violet-600";
-      const icon = isDPed ? (isSoldOut ? "⚠️" : "🏷️") : "□";
-      const soldLabel = (isSoldOut && isDPed) ? ` <span class="text-[10px] opacity-70">품절</span>` : "";
+          const soldLabel = (isSoldOut && isDPed) ? ` <span class="text-[12px] opacity-70">품절</span>` : "";
       return `<button onclick="window._toggleDPBtn(this,'${p.품번}','${sz}')"
         class="dp-size-btn px-3 py-1.5 rounded-lg border-2 font-black text-xs transition ${btnCls}"
         data-dp-size="${sz}" data-code="${p.품번}" data-active="${isDPed?'1':'0'}">
-        ${icon} ${sz}${soldLabel}
+        ${sz}${soldLabel}
       </button>`;
     }).join('');
     _dpDiv.innerHTML = `
       <div class="rounded-xl border border-violet-200 bg-violet-50 p-3">
         <div class="flex items-center justify-between mb-2.5">
-          <span class="text-xs font-black text-violet-700 flex items-center gap-1.5">🏷️ DP 관리
-            <span class="text-[10px] font-normal text-violet-400">눌러서 등록/해제</span>
+          <span class="text-xs font-black text-violet-700 flex items-center gap-1.5">DP 관리
+            <span class="text-[12px] font-normal text-violet-400">눌러서 등록/해제</span>
           </span>
-          <span id="dpStatusLabel" class="text-[11px] font-black px-2 py-0.5 rounded-lg ${dpSizes.length > 0 ? 'bg-violet-600 text-white' : 'bg-gray-100 text-gray-500'}">
-            ${dpSizes.length > 0 ? `🏷️ DP 중: ${dpSizes.join('·')}` : '미DP'}
+          <span id="dpStatusLabel" class="text-[12px] font-black px-2 py-0.5 rounded-lg ${dpSizes.length > 0 ? 'bg-violet-600 text-white' : 'bg-gray-100 text-gray-500'}">
+            ${dpSizes.length > 0 ? `DP 중: ${dpSizes.join('·')}` : '미DP'}
           </span>
         </div>
         <div class="flex flex-wrap gap-2" id="dpSizeBtns">${sizeCheckboxes}</div>
@@ -6517,43 +6502,43 @@ function openDetail(p){
     const isAdmin = checkAdminSession();
     const hasDP = locs.some(l => l.dp);
 
-    let html = `<div class="rounded-xl border p-3" style="border-color:#ffd8c4; background:#fff8f5;">
+    let html = `<div class="rounded-xl border p-3" style="border-color:var(--line);">
       <div class="flex items-center justify-between mb-2">
-        <span class="text-xs font-black flex items-center gap-1.5" style="color:#c2410c;">📍 위치${shownLocs.length > 1 ? ` (${shownLocs.length})` : ''}</span>
-        ${isAdmin ? `<button onclick="window.openZoneManager()" class="text-[10px] font-bold text-gray-500 hover:text-gray-700">구역 관리</button>` : ''}
+        <span class="text-xs font-black flex items-center gap-1.5" style="color:#8f2c06;">위치${shownLocs.length > 1 ? ` (${shownLocs.length})` : ''}</span>
+        ${isAdmin ? `<button onclick="window.openZoneManager()" class="text-[12px] font-bold text-gray-500 hover:text-gray-700">구역 관리</button>` : ''}
       </div>`;
 
     if(shownLocs.length){
         html += shownLocs.map(({ asn, i }, k) => {
             if(asn.dp){
-                return `<div class="flex items-center gap-2 ${k > 0 ? 'mt-2 pt-2' : ''}" style="${k > 0 ? 'border-top:1px dashed #ffd8c4;' : ''}">
+                return `<div class="flex items-center gap-2 ${k > 0 ? 'mt-2 pt-2' : ''}" style="${k > 0 ? 'border-top:1px solid var(--line);' : ''}">
                     <div class="flex items-center gap-3 flex-1 min-w-0">
-                        <div style="width:64px;height:46px;border-radius:9px;flex-shrink:0;background:#eef2ff;display:flex;align-items:center;justify-content:center;font-size:22px;">📺</div>
+                        <div style="width:64px;height:46px;border-radius:9px;flex-shrink:0;background:#f4f5f6;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;">DP</div>
                         <div class="min-w-0 flex-1">
-                            <div class="truncate" style="font-size:18px;line-height:1.2;font-weight:900;color:#4338ca;letter-spacing:-0.5px;">DP 진열중</div>
+                            <div class="truncate" style="font-size:18px;line-height:1.2;font-weight:900;color:#16181d;letter-spacing:-0.5px;">DP 진열중</div>
                             <div class="text-xs font-bold text-gray-500 mt-0.5 truncate">랙/서랍 없이 매장에 진열되어 있음</div>
                         </div>
                     </div>
                     ${isAdmin ? `<div class="flex items-center gap-1 shrink-0">
-                        <button class="loc-del-btn text-[10px] font-bold text-red-500 hover:text-red-700 px-2 py-1 rounded-lg border border-red-100" data-idx="${i}">삭제</button>
+                        <button class="loc-del-btn text-[12px] font-bold text-red-500 hover:text-red-700 px-2 py-1 rounded-lg border border-red-100" data-idx="${i}">삭제</button>
                     </div>` : ''}
                 </div>`;
             }
             const zone = LOCATIONS.zones.find(z => z.id === asn.zoneId);
             if(!zone) return '';
-            return `<div class="flex items-center gap-2 ${k > 0 ? 'mt-2 pt-2' : ''}" style="${k > 0 ? 'border-top:1px dashed #ffd8c4;' : ''}">
+            return `<div class="flex items-center gap-2 ${k > 0 ? 'mt-2 pt-2' : ''}" style="${k > 0 ? 'border-top:1px solid var(--line);' : ''}">
                 <div role="button" tabindex="0" onclick="window.openFloorPlanView('${zone.id}'${asn.slot ? `,'${escapeHtml(asn.slot)}'` : ''})" class="flex items-center gap-3 cursor-pointer group flex-1 min-w-0">
-                    <div style="width:64px;height:46px;border-radius:9px;overflow:hidden;border:1px solid #ffd8c4;flex-shrink:0;background:#fff;">
+                    <div style="width:64px;height:46px;border-radius:9px;overflow:hidden;border:1px solid var(--line);flex-shrink:0;background:#fff;">
                         ${storeMapSvg({ highlightZoneId: zone.id, compact: true })}
                     </div>
                     <div class="min-w-0 flex-1">
-                        <div class="group-hover:underline truncate" style="font-size:18px;line-height:1.2;font-weight:900;color:#c2410c;letter-spacing:-0.5px;">${escapeHtml(zoneAddress(zone, asn.slot))}</div>
+                        <div class="group-hover:underline truncate" style="font-size:18px;line-height:1.2;font-weight:900;color:#8f2c06;letter-spacing:-0.5px;">${escapeHtml(zoneAddress(zone, asn.slot))}</div>
                         <div class="text-xs font-bold text-gray-500 mt-0.5 truncate">${escapeHtml(zone.label)}</div>
                     </div>
                 </div>
                 ${isAdmin ? `<div class="flex items-center gap-1 shrink-0">
-                    <button class="loc-move-btn text-[10px] font-bold text-gray-500 hover:text-gray-800 px-2 py-1 rounded-lg border border-gray-200" data-idx="${i}">이동</button>
-                    <button class="loc-del-btn text-[10px] font-bold text-red-500 hover:text-red-700 px-2 py-1 rounded-lg border border-red-100" data-idx="${i}">삭제</button>
+                    <button class="loc-move-btn text-[12px] font-bold text-gray-500 hover:text-gray-800 px-2 py-1 rounded-lg border border-gray-200" data-idx="${i}">이동</button>
+                    <button class="loc-del-btn text-[12px] font-bold text-red-500 hover:text-red-700 px-2 py-1 rounded-lg border border-red-100" data-idx="${i}">삭제</button>
                 </div>` : ''}
             </div>`;
         }).join('');
@@ -6563,17 +6548,17 @@ function openDetail(p){
 
     const _hrDetail = (p.카테고리 === '의류' && !_onHanger(p.품번)) ? getHangerRec(p) : null;
     if(_hrDetail && _hrDetail.score > 0){
-        html += `<div class="text-[11px] font-bold mt-2" style="color:#be123c;">LAST CHANCE 행거 추천 ${_hangerStars(_hrDetail.score)} — ${escapeHtml(_hrDetail.tags.join(' · '))}</div>`;
+        html += `<div class="text-[12px] font-bold mt-2" style="color:#b3211c;">LAST CHANCE 행거 추천 ${_hangerStars(_hrDetail.score)} — ${escapeHtml(_hrDetail.tags.join(' · '))}</div>`;
     }
     if(isAdmin && dpSkipped){
-        html += `<div class="text-[11px] font-bold text-gray-500 mt-2">🙈 미DP 목록에서 제외된 상품</div>`;
+        html += `<div class="text-[12px] font-bold text-gray-500 mt-2">미DP 목록에서 제외된 상품</div>`;
     }
     if(isAdmin){
-        html += `<div class="flex flex-wrap items-center gap-1.5 mt-2.5 pt-2.5" style="border-top:1px dashed #ffd8c4;">
-            <button id="locPickBtn" class="brutal px-3 py-2 text-xs font-black bg-[color:var(--surface)] flex-1">📍 ${shownLocs.length ? '위치 추가' : '지도에서 위치 지정'}</button>
-            ${!hasDP ? `<button id="locDpBtn" class="brutal px-3 py-2 text-xs font-black bg-[color:var(--surface)]" style="color:#4338ca;">📺 DP 진열 표시</button>` : ''}
-            ${(dpSkipped || getDPStatus(p) === 'none') ? `<button id="locSkipDpBtn" class="brutal px-3 py-2 text-xs font-black bg-[color:var(--surface)] text-gray-600" title="남/녀 중 한쪽만 진열하는 상품처럼 일부러 DP 안 하는 상품을 미DP 목록에서 뺍니다">${dpSkipped ? '↩ 미DP 목록에 다시 표시' : '🙈 미DP 목록에서 제외'}</button>` : ''}
-            ${p.카테고리 === '의류' ? (_onHanger(p.품번) ? `<button id="locHangerBtn" class="brutal px-3 py-2 text-xs font-black bg-[color:var(--surface)]" style="color:#be123c;">LAST CHANCE 행거에서 빼기</button>` : `<button id="locHangerBtn" class="brutal px-3 py-2 text-xs font-black" style="background:#ffe4e6;color:#be123c;">LAST CHANCE 행거로${getHangerRec(p).score > 0 ? ' ' + _hangerStars(getHangerRec(p).score) : ''}</button>`) : ''}
+        html += `<div class="flex flex-wrap items-center gap-1.5 mt-2.5 pt-2.5" style="border-top:1px solid var(--line);">
+            <button id="locPickBtn" class="brutal px-3 py-2 text-xs font-black bg-[color:var(--surface)] flex-1">${shownLocs.length ? '위치 추가' : '지도에서 위치 지정'}</button>
+            ${!hasDP ? `<button id="locDpBtn" class="brutal px-3 py-2 text-xs font-black bg-[color:var(--surface)]" style="color:#16181d;">DP 진열 표시</button>` : ''}
+            ${(dpSkipped || getDPStatus(p) === 'none') ? `<button id="locSkipDpBtn" class="brutal px-3 py-2 text-xs font-black bg-[color:var(--surface)] text-gray-600" title="남/녀 중 한쪽만 진열하는 상품처럼 일부러 DP 안 하는 상품을 미DP 목록에서 뺍니다">${dpSkipped ? '↩ 미DP 목록에 다시 표시' : '미DP 목록에서 제외'}</button>` : ''}
+            ${p.카테고리 === '의류' ? (_onHanger(p.품번) ? `<button id="locHangerBtn" class="brutal px-3 py-2 text-xs font-black bg-[color:var(--surface)]" style="color:#b3211c;">LAST CHANCE 행거에서 빼기</button>` : `<button id="locHangerBtn" class="brutal px-3 py-2 text-xs font-black" style="background:#fdeceb;color:#b3211c;">LAST CHANCE 행거로${getHangerRec(p).score > 0 ? ' ' + _hangerStars(getHangerRec(p).score) : ''}</button>`) : ''}
             ${shownLocs.length > 1 ? `<button id="locClearAllBtn" class="brutal px-3 py-2 text-xs font-black text-red-600 bg-[color:var(--surface)]">전체 해제</button>` : ''}
         </div>`;
     }
@@ -6669,7 +6654,7 @@ function openDetail(p){
 
   _renderLocPanel();
   window._locRenderFn = _renderLocPanel;
-  $("#detailBody").appendChild(_locDiv);
+  $("#detailBody").prepend(_locDiv);
   // ── 실재고 보정 패널 (ADMIN 전용, 전체 사이즈) ─────────────────────────
   if (checkAdminSession()) {
       const _soDiv = document.createElement("div");
@@ -6681,18 +6666,18 @@ function openDetail(p){
             ? (s._overrideStale ? "bg-amber-100 border-amber-400 text-amber-800" : "bg-emerald-50 border-emerald-500 text-emerald-700")
             : "bg-white border-gray-200 text-gray-500 hover:border-blue-400 hover:text-blue-600";
           const label = ov
-            ? `✏️ ${sz}<span class="block text-[10px] font-bold leading-tight">보정 ${ov.actual} → 현재 <b>${ov.effective}</b>${s._overrideStale?' (판매 반영됨)':''}</span>`
-            : `${sz}<span class="block text-[10px] text-gray-500 leading-tight">${s.busan}</span>`;
+            ? `${sz}<span class="block text-[12px] font-bold leading-tight">보정 ${ov.actual} → 현재 <b>${ov.effective}</b>${s._overrideStale?' (판매 반영됨)':''}</span>`
+            : `${sz}<span class="block text-[12px] text-gray-500 leading-tight">${s.busan}</span>`;
           return `<button onclick="window._promptStockOverride('${escapeHtml(p.품번)}','${sz}')" class="px-2.5 py-1.5 rounded-lg border-2 font-black text-xs transition text-center leading-tight ${cls}">${label}</button>`;
       }).join('');
       _soDiv.innerHTML = `
         <div class="rounded-xl border border-blue-200 bg-blue-50/40 p-3">
           <div class="flex items-center justify-between mb-2.5">
-            <span class="text-xs font-black text-blue-700 flex items-center gap-1.5">📦 실재고 보정 <span class="text-[10px] font-normal text-blue-400">시스템과 실제가 다르면 눌러서 수정</span></span>
-            <span class="text-[10px] font-black px-2 py-0.5 rounded-lg bg-gray-100 text-gray-500">ADMIN</span>
+            <span class="text-xs font-black text-blue-700 flex items-center gap-1.5">실재고 보정 <span class="text-[12px] font-normal text-blue-400">시스템과 실제가 다르면 눌러서 수정</span></span>
+            <span class="text-[12px] font-black px-2 py-0.5 rounded-lg bg-gray-100 text-gray-500">ADMIN</span>
           </div>
           <div class="flex flex-wrap gap-2">${_soBtns}</div>
-          <div class="text-[10px] text-gray-500 mt-2">⚠️ = 보정 후 재고가 늘어남(반품·본사 수정 — 재확인) · 입력창 빈칸 저장 시 해제 · 새 재고 파일을 올리면 이전 보정은 자동 해제</div>
+          <div class="text-[12px] text-gray-500 mt-2">= 보정 후 재고가 늘어남(반품·본사 수정 — 재확인) · 입력창 빈칸 저장 시 해제 · 새 재고 파일을 올리면 이전 보정은 자동 해제</div>
         </div>`;
       $("#detailBody").appendChild(_soDiv);
   }
@@ -6777,7 +6762,7 @@ function openDetail(p){
               await uploadAndSave(b64, ext, tempUrl);
           } catch(err) {
               if(_prevImg) IMAGES[imgKey] = _prevImg; else delete IMAGES[imgKey];   // 실패하면 원래 사진 그대로
-              msgEl.style.color = "red"; msgEl.textContent = "❌ 저장 실패: " + err.message;
+              msgEl.style.color = "red"; msgEl.textContent = "저장 실패: " + err.message;
           } finally { window._imgSaving = false; }
       }
       // URL 저장 버튼
@@ -6834,7 +6819,7 @@ function openDetail(p){
                   setTimeout(()=>{ openDetail(p); }, 600);
               }
           } catch(err) {
-              msgEl.style.color = "red"; msgEl.textContent = "❌ 저장 실패: " + err.message;
+              msgEl.style.color = "red"; msgEl.textContent = "저장 실패: " + err.message;
           }
       };
       // 파일 선택 버튼
@@ -6924,7 +6909,7 @@ function renderActiveFilterBar() {
     bar.innerHTML = "";
     items.forEach(it => {
         const chip = document.createElement("button");
-        chip.className = "inline-flex items-center gap-1 px-2 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-bold shrink-0 hover:bg-blue-100 transition-colors";
+        chip.className = "inline-flex items-center gap-1 px-2 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[12px] font-bold shrink-0 hover:bg-blue-100 transition-colors";
         chip.innerHTML = `${escapeHtml(it.label)} <span class="text-blue-400 font-black">✕</span>`;
         chip.onclick = () => { saveHistoryState(); it.onClear(); visibleCount = 60; render(); };
         bar.appendChild(chip);
@@ -6948,10 +6933,12 @@ $$('button.chip[data-cat], button.chip[data-gender], button.chip[data-stock], bu
     saveHistoryState();
     if(b.dataset.cat) {
         // 카테고리: 단일선택 (성별과 조합 가능)
-        $$('button.chip[data-cat]').forEach(x=>x.dataset.active=(x===b?"1":"0"));
+        const _off = b.dataset.active === "1" && b.dataset.cat !== "ALL";   // 켜진 것을 다시 누르면 전체로 (폰에는 '전체' 단추가 없다)
+        $$('button.chip[data-cat]').forEach(x=>x.dataset.active=((_off ? x.dataset.cat === "ALL" : x===b)?"1":"0"));
     } else if(b.dataset.gender) {
         // 성별: 단일선택 (카테고리와 조합 가능)
-        $$('button.chip[data-gender]').forEach(x=>x.dataset.active=(x===b?"1":"0"));
+        const _off = b.dataset.active === "1" && b.dataset.gender !== "ALL";
+        $$('button.chip[data-gender]').forEach(x=>x.dataset.active=((_off ? x.dataset.gender === "ALL" : x===b)?"1":"0"));
     } else {
         // 나머지 필터칩: 단일선택 (하나만 활성화)
         const isActive = b.dataset.active === "1";
@@ -7142,16 +7129,16 @@ function _renderStoreMapSvg(opts){
     const PX = v => (v * MAP_VB_W / 100).toFixed(1);
     const PY = v => (v * MAP_VB_H / 100).toFixed(1);
 
-    let out = `<path d="${MAP_SHELL}" fill="#ffffff" stroke="#334155" stroke-width="${compact ? 8 : 3}" stroke-linejoin="round"/>`;
+    let out = `<path d="${MAP_SHELL}" fill="#ffffff" stroke="#3a3f47" stroke-width="${compact ? 8 : 3}" stroke-linejoin="round"/>`;
 
     if(!compact){
         MAP_LANDMARKS.forEach(l => {
-            out += `<rect x="${PX(l.x)}" y="${PY(l.y)}" width="${PX(l.w)}" height="${PY(l.h)}" rx="6" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="7 5"/>`;
-            out += `<text x="${PX(l.x + l.w/2)}" y="${PY(l.y + l.h/2)}" text-anchor="middle" dominant-baseline="central" font-size="${fs(17, 12)}" font-weight="700" fill="#94a3b8">${escapeHtml(tiny && l.short ? l.short : l.label)}</text>`;
+            out += `<rect x="${PX(l.x)}" y="${PY(l.y)}" width="${PX(l.w)}" height="${PY(l.h)}" rx="6" fill="none" stroke="#b9bec6" stroke-width="2" stroke-dasharray="7 5"/>`;
+            out += `<text x="${PX(l.x + l.w/2)}" y="${PY(l.y + l.h/2)}" text-anchor="middle" dominant-baseline="central" font-size="${fs(17, 12)}" font-weight="700" fill="#676d77">${escapeHtml(tiny && l.short ? l.short : l.label)}</text>`;
         });
         MAP_ENTRANCES.forEach(e => {
             out += `<rect x="${e.px}" y="${e.py}" width="${e.w}" height="${e.h}" rx="3" fill="#ff5a1f"/>`;
-            out += `<text x="${e.lx}" y="${e.ly}" text-anchor="${e.anchor}" dominant-baseline="central" font-size="${fs(16, 12)}" font-weight="800" fill="#c2410c">${escapeHtml(e.label)}</text>`;
+            out += `<text x="${e.lx}" y="${e.ly}" text-anchor="${e.anchor}" dominant-baseline="central" font-size="${fs(16, 12)}" font-weight="800" fill="#8f2c06">${escapeHtml(e.label)}</text>`;
         });
     }
 
@@ -7162,9 +7149,9 @@ function _renderStoreMapSvg(opts){
         const isPoly = Array.isArray(z.poly) && z.poly.length >= 3;
         const isHi = hiId && z.id === hiId;
         const store = _zoneIsStorage(z);
-        let fill = store ? '#e2e8f0' : '#f1f5f9';
-        let stroke = store ? '#64748b' : '#94a3b8';
-        let textCol = '#334155';
+        let fill = store ? '#e2e4e8' : '#e9ebee';
+        let stroke = store ? '#5d636d' : '#676d77';
+        let textCol = '#3a3f47';
         if(isHi){ fill = '#ff5a1f'; stroke = '#9a3412'; textCol = '#ffffff'; }
         // 폴리곤(ㄱ자 등)은 바운딩박스 중심이 빈 곳일 수 있어 라벨 위치를 따로 지정 가능
         const lx = PX(typeof z.lx === 'number' ? z.lx : r.x + r.w/2);
@@ -7189,7 +7176,7 @@ function _renderStoreMapSvg(opts){
 
         if(isHi && !compact){
             // 인접 구역 박스에 가려지지 않도록 라벨은 루프 끝난 뒤 맨 위(최상단 z-order)에 그린다
-            hiLabel = `<text x="${lx}" y="${Number(PY(r.y + r.h)) + 22}" text-anchor="middle" font-size="${fs(17, 13)}" font-weight="800" fill="#c2410c" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" style="pointer-events:none;">${escapeHtml(z.label || '')}</text>`;
+            hiLabel = `<text x="${lx}" y="${Number(PY(r.y + r.h)) + 22}" text-anchor="middle" font-size="${fs(17, 13)}" font-weight="800" fill="#8f2c06" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" style="pointer-events:none;">${escapeHtml(z.label || '')}</text>`;
         }
         // 폴리곤은 리사이즈 정의가 모호해 이동만 허용 (핸들 없음)
         if(editable && !isPoly){
@@ -7250,26 +7237,26 @@ function _renderWarehouseRackMap(zoneId, layout, opts){
     const targetSlot = opts && opts.targetSlot != null ? String(opts.targetSlot) : null;
     const [vbw, vbh] = layout.vb;
     let svg = `<svg viewBox="0 0 ${vbw} ${vbh}" style="width:100%;display:block;" xmlns="http://www.w3.org/2000/svg">`;
-    svg += `<rect x="1.5" y="1.5" width="${vbw - 3}" height="${vbh - 3}" fill="#f8fafc" stroke="#334155" stroke-width="3"/>`;
+    svg += `<rect x="1.5" y="1.5" width="${vbw - 3}" height="${vbh - 3}" fill="#f4f5f6" stroke="#3a3f47" stroke-width="3"/>`;
     (layout.fixtures || []).forEach(([label, x, y, w, h]) => {
-        svg += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#e5e7eb" stroke="#94a3b8" stroke-width="2"/>`;
-        svg += `<text x="${x + w / 2}" y="${y + h / 2}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="#94a3b8">${escapeHtml(label)}</text>`;
+        svg += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#e2e4e8" stroke="#676d77" stroke-width="2"/>`;
+        svg += `<text x="${x + w / 2}" y="${y + h / 2}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="#676d77">${escapeHtml(label)}</text>`;
     });
     (layout.doors || []).forEach(([x, y, w, h, lx, ly, label]) => {
         svg += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ff5a1f"/>`;
-        if(lx != null) svg += `<text x="${lx}" y="${ly}" text-anchor="middle" font-size="${label ? 10 : 12}" font-weight="800" fill="#c2410c">${escapeHtml(label || '문')}</text>`;
+        if(lx != null) svg += `<text x="${lx}" y="${ly}" text-anchor="middle" font-size="${label ? 10 : 12}" font-weight="800" fill="#8f2c06">${escapeHtml(label || '문')}</text>`;
     });
     (layout.emptyRacks || []).forEach(([x, y, w, h, label]) => {
-        svg += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="5 4"/>`;
-        svg += `<text x="${x + w / 2}" y="${y + h / 2}" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="900" fill="#94a3b8">${escapeHtml(label)}</text>`;
+        svg += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#f4f5f6" stroke="#b9bec6" stroke-width="2" stroke-dasharray="5 4"/>`;
+        svg += `<text x="${x + w / 2}" y="${y + h / 2}" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="900" fill="#676d77">${escapeHtml(label)}</text>`;
     });
     let targetPinSvg = '';
     layout.racks.forEach(([slot, x, y, w, h, label]) => {
         const dispLabel = label || slot;
         const n = _zoneAssignedCodes(zoneId, slot).length;
         const isTarget = targetSlot != null && String(slot) === targetSlot;
-        const fill = isTarget ? '#f3e8ff' : (n > 0 ? '#fff0e9' : '#f1f5f9');
-        const stroke = isTarget ? '#7c3aed' : (n > 0 ? '#ff5a1f' : '#94a3b8');
+        const fill = isTarget ? '#f4f5f6' : (n > 0 ? '#ffe3d8' : '#e9ebee');
+        const stroke = isTarget ? '#16181d' : (n > 0 ? '#ff5a1f' : '#676d77');
         const strokeWidth = isTarget ? 5 : 2;
         const thin = h < 24;
         const fs = thin ? 11 : (Math.min(w, h) > 55 ? 20 : 15);
@@ -7279,13 +7266,13 @@ function _renderWarehouseRackMap(zoneId, layout, opts){
             : `_toggleShelfList('${escapeHtml(zoneId)}','${escapeHtml(slot)}', this)`;
         svg += `<g class="shelf-rack${isTarget ? ' shelf-rack-target' : ''}" data-zone="${escapeHtml(zoneId)}" data-slot="${escapeHtml(slot)}" onclick="${onclick}">`;
         svg += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${fill}" stroke="${stroke}" stroke-width="${strokeWidth}"/>`;
-        svg += `<text x="${x + w / 2}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="900" fill="#334155" style="pointer-events:none;">${escapeHtml(dispLabel)}${thin && n>0 ? ` (${n})` : ''}</text>`;
-        if(n > 0 && !thin) svg += `<text x="${x + w / 2}" y="${y + h / 2 + 14}" text-anchor="middle" font-size="11" font-weight="800" fill="#c2410c" style="pointer-events:none;">${n}개</text>`;
+        svg += `<text x="${x + w / 2}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="900" fill="#3a3f47" style="pointer-events:none;">${escapeHtml(dispLabel)}${thin && n>0 ? ` (${n})` : ''}</text>`;
+        if(n > 0 && !thin) svg += `<text x="${x + w / 2}" y="${y + h / 2 + 14}" text-anchor="middle" font-size="11" font-weight="800" fill="#8f2c06" style="pointer-events:none;">${n}개</text>`;
         svg += `</g>`;
         // 이웃 랙에 가려지지 않도록 핀 배지는 전부 그린 뒤 맨 위에 별도로 그린다
         if(isTarget){
             const pinX = x + w / 2, pinY = y;
-            targetPinSvg = `<g style="pointer-events:none;"><circle cx="${pinX}" cy="${pinY}" r="16" fill="#7c3aed" stroke="#ffffff" stroke-width="3"/>`
+            targetPinSvg = `<g style="pointer-events:none;"><circle cx="${pinX}" cy="${pinY}" r="16" fill="#16181d" stroke="#ffffff" stroke-width="3"/>`
                 + `<text x="${pinX}" y="${pinY + 1}" text-anchor="middle" dominant-baseline="central" font-size="18">⭐</text></g>`;
         }
     });
@@ -7330,7 +7317,7 @@ function _shelfChip(p){
 
 function _shelfTierRow(label, codes, zoneId, slot, isTarget){
     const { items, topBrands } = _shelfTierSummary(codes);
-    const star = isTarget ? ' <span style="color:#2563eb;">⭐</span>' : '';
+    const star = isTarget ? ' <span style="color:#16181d;">⭐</span>' : '';
     const targetCls = isTarget ? ' shelf-tier-target' : '';
     if(items.length === 0){
         return `<div class="shelf-tier${targetCls}"><div class="shelf-tier-label">${escapeHtml(label)}${star}</div><div class="shelf-tier-body"><span class="shelf-empty">비어 있음</span></div></div>`;
@@ -7549,7 +7536,7 @@ $("#closeZoneManager").onclick = () => $("#zoneManagerModal").classList.add("hid
 $("#zmAddModeBtn").onclick = () => {
     _zmAddMode = !_zmAddMode;
     $("#zmAddModeHint").classList.toggle("hidden", !_zmAddMode);
-    $("#zmAddModeBtn").style.background = _zmAddMode ? '#fff0e9' : '';
+    $("#zmAddModeBtn").style.background = _zmAddMode ? '#ffe3d8' : '';
 };
 // 구역 추가는 renderZonePins() 안의 SVG pointerdown 핸들러가 처리한다
 // (예전 도면 이미지 위 클릭 방식 #zmImgWrap 은 SVG 도식 지도로 대체되어 제거됨)
@@ -7560,7 +7547,7 @@ window.openFloorPlanView = (zoneId, extraLabel) => {
     if(!z) return;
     const addr = zoneAddress(z, extraLabel);
     $("#fpvTitle").innerHTML = `<span style="display:inline-block;background:#ff5a1f;color:#fff;font-size:20px;font-weight:900;padding:4px 12px;border-radius:9px;letter-spacing:-0.4px;">${escapeHtml(addr)}</span>`
-        + `<span style="margin-left:10px;font-size:14px;font-weight:800;color:#64748b;">${escapeHtml(z.label || '')}</span>`;
+        + `<span style="margin-left:10px;font-size:14px;font-weight:800;color:#5d636d;">${escapeHtml(z.label || '')}</span>`;
     $("#floorPlanViewModal").classList.remove("hidden");
     paintMap("fpvMap", { highlightZoneId: zoneId });
     _renderShelfView(zoneId, extraLabel);
@@ -7596,7 +7583,7 @@ function _bulkPaintCard(el, on){
     const mark = el.querySelector('.bulk-check');
     if(mark){
         mark.style.background = on ? '#ff5a1f' : 'rgba(255,255,255,.9)';
-        mark.style.borderColor = on ? '#ff5a1f' : '#cbd5e1';
+        mark.style.borderColor = on ? '#ff5a1f' : '#b9bec6';
         mark.textContent = on ? '✓' : '';
     }
 }
@@ -7648,7 +7635,7 @@ function _bulkRenderPickMap(){
         const hiddenZones = (LOCATIONS.zones || []).filter(z => z.hideFromMap);
         hiddenHost.innerHTML = hiddenZones.map(z => {
             const active = _bulkPickZoneId === z.id;
-            return `<button type="button" class="chip !text-[11px] ${active ? '!bg-orange-500 !text-white !border-orange-500' : '!bg-gray-50 !text-gray-600 !border-gray-300'}" data-hidden-zone="${escapeHtml(z.id)}">${z.floor ? _ico('square-dashed') : '🔒 '}${escapeHtml(z.label || z.code || z.id)}</button>`;
+            return `<button type="button" class="chip !text-[12px] ${active ? '!bg-gray-900 !text-white !border-gray-900' : '!bg-gray-50 !text-gray-600 !border-gray-300'}" data-hidden-zone="${escapeHtml(z.id)}">${z.floor ? _ico('square-dashed') : ''}${escapeHtml(z.label || z.code || z.id)}</button>`;
         }).join('');
         hiddenHost.querySelectorAll('[data-hidden-zone]').forEach(btn => {
             btn.onclick = () => {
@@ -7690,7 +7677,7 @@ function _bulkHighlightRackPick(slot){
     const rackHost = $("#bulkLocRackMap"); if(!rackHost) return;
     rackHost.querySelectorAll('.shelf-rack').forEach(g => g.classList.remove('shelf-rack-picked'));
     const _fb = rackHost.querySelector('#bulkFloorBtn');
-    if(_fb){ const on = slot === '바닥'; _fb.classList.toggle('!bg-orange-500', on); _fb.classList.toggle('!text-white', on); _fb.classList.toggle('!border-orange-500', on); _fb.classList.toggle('!bg-gray-50', !on); _fb.classList.toggle('!text-gray-700', !on); _fb.classList.toggle('!border-gray-300', !on); }
+    if(_fb){ const on = slot === '바닥'; _fb.classList.toggle('!bg-gray-900', on); _fb.classList.toggle('!text-white', on); _fb.classList.toggle('!border-gray-900', on); _fb.classList.toggle('!bg-gray-50', !on); _fb.classList.toggle('!text-gray-700', !on); _fb.classList.toggle('!border-gray-300', !on); }
     if(!slot) return;
     const g = rackHost.querySelector(`.shelf-rack[data-slot="${CSS.escape(slot)}"]`);
     if(g) g.classList.add('shelf-rack-picked');
@@ -7737,14 +7724,14 @@ function _bulkSyncModeButtons(){
     const isMove = _bulkAssignMode === 'move';
     if(label){
         label.dataset.active = isMove ? '0' : '1'; // 이동은 파란색 계열로 구분
-        label.style.background = isMove ? '#0891b2' : '';
+        label.style.background = isMove ? '#535963' : '';
         label.style.color = isMove ? '#fff' : '';
-        label.style.borderColor = isMove ? '#0891b2' : '';
+        label.style.borderColor = isMove ? '#535963' : '';
         label.innerHTML = isMove
-            ? '🔄 위치이동 중 <span class="font-normal opacity-80">(기존 위치 지우고 교체)</span>'
-            : '📍 위치지정 중 <span class="font-normal opacity-70">(기존 위치 유지+추가)</span>';
+            ? '위치이동 중 <span class="font-normal opacity-80">(기존 위치 지우고 교체)</span>'
+            : '위치지정 중 <span class="font-normal opacity-70">(기존 위치 유지+추가)</span>';
     }
-    if(title) title.textContent = isMove ? '🔄 위치 일괄 이동' : '📍 위치 일괄 지정';
+    if(title) title.textContent = isMove ? '위치 일괄 이동' : '위치 일괄 지정';
     const saveBtn = $("#bulkLocSave");
     if(saveBtn) saveBtn.textContent = _bulkSaveLabel();
 }
@@ -8157,19 +8144,19 @@ window.renderPromoAdmin = () => {
     let _listHtml = _promoList.length > 0 ? _promoList.map((pr, idx) =>
         `<div class="flex items-center gap-2 py-1.5 border-b border-gray-100 last:border-0">
             <div class="flex-1 min-w-0">
-                <span class="font-bold text-gray-900 text-[13px]">🎁 ${escapeHtml(pr.meta?.name||'기획전')}</span>
-                ${pr.meta?.period ? `<span class="text-[11px] text-purple-600 font-bold ml-1.5">${escapeHtml(pr.meta.period)}</span>` : ''}
-                <span class="text-[11px] text-gray-500 ml-1">(${Object.keys(pr.items||{}).length}품번)</span>
+                <span class="font-bold text-gray-900 text-[13px]">${escapeHtml(pr.meta?.name||'기획전')}</span>
+                ${pr.meta?.period ? `<span class="text-[12px] text-purple-600 font-bold ml-1.5">${escapeHtml(pr.meta.period)}</span>` : ''}
+                <span class="text-[12px] text-gray-500 ml-1">(${Object.keys(pr.items||{}).length}품번)</span>
             </div>
-            <span class="end-promo-btn shrink-0 text-[11px] font-bold text-gray-600 bg-gray-100 px-2.5 py-1 rounded-lg cursor-pointer hover:bg-gray-200 transition-colors" data-promoidx="${idx}">종료</span>
+            <span class="end-promo-btn shrink-0 text-[12px] font-bold text-gray-600 bg-gray-100 px-2.5 py-1 rounded-lg cursor-pointer hover:bg-gray-200 transition-colors" data-promoidx="${idx}">종료</span>
         </div>`
     ).join('') : `<div class="text-[12px] text-gray-500 py-1">진행 중인 기획전 없음</div>`;
 
     card.innerHTML = `
         <div class="flex-1 w-full cursor-default">
             <div class="flex items-center justify-between mb-2">
-                <h4 class="m-0 text-gray-900 font-bold text-[14px]">🎁 기획전 관리</h4>
-                <label for="promoFile" class="text-[11px] font-bold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-lg cursor-pointer hover:bg-purple-100 transition-colors shrink-0">+ 기획전 추가</label>
+                <h4 class="m-0 text-gray-900 font-bold text-[14px]">기획전 관리</h4>
+                <label for="promoFile" class="text-[12px] font-bold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-lg cursor-pointer hover:bg-purple-100 transition-colors shrink-0">+ 기획전 추가</label>
                 <input type="file" id="promoFile" accept=".xlsx, .xls, .csv" class="hidden">
             </div>
                         ${_listHtml}
@@ -8387,7 +8374,7 @@ window.addEventListener('DOMContentLoaded', () => {
         busanOnlyBtn.className = "chip !bg-blue-50 !text-blue-700 !border-blue-200 font-black";
         busanOnlyBtn.dataset.busanonly = "1";
         busanOnlyBtn.dataset.active = "0";
-        busanOnlyBtn.innerHTML = "🌊 부산점 ONLY";
+        busanOnlyBtn.innerHTML = "부산점 ONLY";
         const _stockLocRow = $("#fpStockLoc");
         if(_stockLocRow) _stockLocRow.appendChild(busanOnlyBtn);
         else stockBtn.parentNode.insertBefore(busanOnlyBtn, stockBtn.nextSibling);
@@ -8410,8 +8397,8 @@ window.addEventListener('DOMContentLoaded', () => {
         centerOnlyBtn.dataset.centeronly = "1";
         otherBranchBtn.dataset.active = "0";
         centerOnlyBtn.dataset.active = "0";
-        otherBranchBtn.innerHTML = "🏢 신사점 ONLY";
-        centerOnlyBtn.innerHTML = "🚚 물류 ONLY";
+        otherBranchBtn.innerHTML = "신사점 ONLY";
+        centerOnlyBtn.innerHTML = "물류 ONLY";
         const _busanOnlyRef = $('button.chip[data-busanonly]');
         (_busanOnlyRef || stockBtn).parentNode.insertBefore(otherBranchBtn, (_busanOnlyRef || stockBtn).nextSibling);
         otherBranchBtn.parentNode.insertBefore(centerOnlyBtn, otherBranchBtn.nextSibling);
@@ -8522,7 +8509,7 @@ window.addEventListener('DOMContentLoaded', () => {
         bcListBtn.title = "바코드가 필요 없어서 바코드누락에서 뺀 상품 — 잘못 뺀 것은 여기서 되돌립니다";
         bcListBtn.addEventListener("click", () => window._openBcSkipList());
         _checkRow.appendChild(bcListBtn);
-        window._paintBcList = () => { const n = Object.keys(_bcSkipMap()).length; bcListBtn.innerHTML = '바코드 불필요 목록' + (n ? ` <span class="opacity-70 text-[10px]">${n}</span>` : ''); };
+        window._paintBcList = () => { const n = Object.keys(_bcSkipMap()).length; bcListBtn.innerHTML = '바코드 불필요 목록' + (n ? ` <span class="opacity-70 text-[12px]">${n}</span>` : ''); };
         window._paintBcList();
     }
     // ── 재고보정 필터 칩 (보기는 전체, 편집은 ADMIN) ─────────────────────
@@ -8617,7 +8604,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
         const hasLocBtn = document.createElement("button");
 
-        hasLocBtn.className = "chip !bg-emerald-50 !text-emerald-700 !border-emerald-400 font-black";
+        hasLocBtn.className = "chip ";
 
         hasLocBtn.dataset.hasloc = "1";
 
@@ -8657,7 +8644,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
         bulkBtn.dataset.bulkloc = "1";
 
-        bulkBtn.innerHTML = `☑️ 여러개 선택`;
+        bulkBtn.innerHTML = `여러 개 선택`;
 
         bulkBtn.style.display = checkAdminSession() ? '' : 'none';
 
@@ -8670,7 +8657,7 @@ window.addEventListener('DOMContentLoaded', () => {
     // 🔥 Admin Modal : 기능(비밀번호, 설정, 업로드) + 디자인(Glassmorphism) 완벽 결합 🔥
     const adminModal = document.getElementById("adminModal");
     if(adminModal) {
-        adminModal.className = "hidden fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/30 backdrop-blur-sm transition-opacity";
+        adminModal.className = "hidden fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/50 transition-opacity";
 
         // 설정 패널 렌더링을 위해 현재 GH 값 로드
         const ghOwner = GH.owner || "";
@@ -8680,41 +8667,37 @@ window.addEventListener('DOMContentLoaded', () => {
 
         adminModal.innerHTML = `
             <div class="absolute inset-0 cursor-pointer modal-outer" onclick="document.getElementById('adminModal').classList.add('hidden')"></div>
-            <div class="glass-modal relative flex flex-col w-full max-w-[800px] bg-white/50 border border-white/60 rounded-2xl shadow-[0_8px_32px_0_rgba(31,38,135,0.15)] overflow-hidden" style="backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);">
+            <div class="glass-modal relative flex flex-col w-full max-w-[800px] overflow-hidden">
                 <button class="absolute top-5 right-6 bg-transparent border-none text-3xl cursor-pointer text-gray-800 hover:scale-110 transition-transform z-50" onclick="document.getElementById('adminModal').classList.add('hidden')">&times;</button>
-                <div id="authPanel" class="flex flex-col items-center justify-center p-10 sm:p-20 w-full min-h-[400px] transition duration-300">
-                    <div class="w-20 h-20 bg-white/60 rounded-full flex items-center justify-center mb-5 shadow-sm border border-white/80">
-                        <i data-lucide="lock" class="w-9 h-9 text-gray-800"></i>
-                    </div>
-                    <div class="text-center mb-8">
-                        <h2 class="text-[28px] font-black tracking-tight text-gray-900 leading-tight mb-2">RACEMENT<br>ADMIN</h2>
-                        <p class="text-[13px] font-bold text-gray-500">안전한 관리를 위해 비밀번호를 입력해주세요</p>
+                <div id="authPanel" class="flex flex-col items-center justify-center p-8 sm:p-10 w-full transition duration-300">
+                    <div class="text-center mb-6">
+                        <h2 class="text-[22px] font-bold text-gray-900 mb-1">관리자</h2>
+                        <p class="text-[13px] font-bold text-gray-500">엑셀 올리기, 위치 지정, 재고 보정을 할 수 있어요</p>
                     </div>
                     <div class="flex gap-2 w-full max-w-[340px]">
-                        <input type="password" id="pwd" placeholder="비밀번호 입력" class="ipt flex-1 px-5 py-3.5 rounded-2xl bg-white/60 border border-white/80 text-[15px] font-black text-center text-gray-800 outline-none focus:bg-white focus:border-gray-400 shadow-sm transition placeholder:text-gray-500">
-                        <button id="pwdGo" class="px-7 py-3.5 bg-gray-900 hover:bg-black text-white rounded-2xl text-[15px] font-black transition-transform hover:-translate-y-0.5 shadow-md shrink-0">입장</button>
+                        <input type="password" id="pwd" placeholder="비밀번호 입력" aria-label="관리자 비밀번호" class="ipt flex-1 min-w-0 text-[16px]" style="border-color:var(--line-2);min-height:48px">
+                        <button id="pwdGo" class="px-5 rounded-lg font-bold shrink-0" style="background:var(--accent);color:var(--ink);min-height:48px">들어가기</button>
                     </div>
                 </div>
                 <div id="uploadPanel" class="hidden flex-col md:flex-row w-full p-6 sm:p-8 gap-6 transition duration-300">
                     <div class="flex-1 flex flex-col">
                         <div class="text-center mb-6 w-full">
-                            <h2 class="m-0 text-[22px] font-extrabold tracking-wide text-gray-900 leading-tight">RACEMENT<br>ADMIN PANEL</h2>
+                            <h2 class="m-0 text-[22px] font-extrabold tracking-wide text-gray-900 leading-tight">관리자</h2>
                         </div>
                         <div id="mainUploadTrigger" class="upload-section flex-1 bg-white/40 border-2 border-dashed border-gray-300 rounded-2xl flex flex-col items-center justify-center p-6 text-center cursor-pointer transition hover:bg-white/60 hover:border-gray-400 shadow-sm min-h-[200px]">
-                            <div class="text-5xl mb-4">☁️</div>
-                            <h3 class="m-0 mb-2 text-gray-900 font-bold text-[16px]">메인 재고 파일 클릭/드래그</h3>
-                            <p class="m-0 text-gray-500 text-[13px] font-bold">업로드 시 창고/매장 재고 자동 갱신</p>
+                            <h3 class="m-0 mb-2 text-gray-900 font-bold text-[16px]">재고 엑셀 올리기</h3>
+                            <p class="m-0 text-gray-500 text-[13px] font-bold">누르거나 파일을 끌어다 놓으면 매장과 창고 재고가 바뀌어요</p>
                         </div>
                     </div>
                     <div class="flex-1 flex flex-col gap-3">
                         <div id="shAdminWrapper" class="setting-card card-orange">
                             <div id="shUploadTrigger" class="flex-1">
                                 <h4 style="margin: 0 0 4px 0; color: #222; font-size: 14px; font-weight: 800;">POS 판매 실적 DB</h4>
-                                <span style="font-size: 11px; color: #666; font-weight: bold;">판매 엑셀 누적 업데이트</span>
+                                <span style="font-size: 12px; color: #666; font-weight: bold;">판매 엑셀 누적 업데이트</span>
                             </div>
                             <div class="flex flex-col items-end gap-1.5 ml-2">
-                                <span id="shClearBtn" style="font-size: 11px; font-weight: bold; color: #ff5252; background: rgba(255,82,82,0.1); padding: 4px 8px; border-radius: 6px; cursor: pointer; z-index: 10;">DB 초기화</span>
-                                <span id="shCount" style="font-size: 11px; font-weight: bold; color: #888;"></span>
+                                <span id="shClearBtn" style="font-size: 12px; font-weight: bold; color: #b3211c; background: #fdeceb; padding: 4px 8px; border-radius: 6px; cursor: pointer; z-index: 10;">DB 초기화</span>
+                                <span id="shCount" style="font-size: 12px; font-weight: bold; color: #888;"></span>
                             </div>
                             <input type="file" id="shFile" accept=".xlsx, .xls, .csv" class="hidden">
                         </div>
@@ -8723,11 +8706,11 @@ window.addEventListener('DOMContentLoaded', () => {
                         <div class="setting-card card-blue">
                             <div id="salesUploadTrigger" class="flex-1">
                                 <h4 style="margin: 0 0 4px 0; color: #222; font-size: 14px; font-weight: 800;">AI 세일즈 가이드 DB</h4>
-                                <span style="font-size: 11px; color: #666; font-weight: bold;">특징 및 추천고객 업데이트</span>
+                                <span style="font-size: 12px; color: #666; font-weight: bold;">특징 및 추천고객 업데이트</span>
                             </div>
                             <div class="flex flex-col items-end gap-1.5 ml-2 shrink-0">
-                                <span id="sgCount" style="font-size: 11px; font-weight: bold; color: #4facfe; background: rgba(79,172,254,0.1); padding: 4px 8px; border-radius: 6px; white-space: nowrap;"></span>
-                                <span id="missDetectBtn" style="font-size: 11px; font-weight: bold; color: #ff9f43; background: rgba(255,159,67,0.1); padding: 4px 8px; border-radius: 6px; white-space: nowrap; cursor: pointer;">🔍 미등록 탐지</span>
+                                <span id="sgCount" style="font-size: 12px; font-weight: bold; color: #535963; background: #f4f5f6; padding: 4px 8px; border-radius: 6px; white-space: nowrap;"></span>
+                                <span id="missDetectBtn" style="font-size: 12px; font-weight: bold; color: #16181d; background: #f4f5f6; padding: 4px 8px; border-radius: 6px; white-space: nowrap; cursor: pointer;">미등록 탐지</span>
                             </div>
                             <input type="file" id="salesFile" accept=".xlsx, .xls, .csv" class="hidden">
                         </div>
@@ -8764,14 +8747,14 @@ window.addEventListener('DOMContentLoaded', () => {
                 </div>
                 <div id="missPanel" class="hidden flex-col w-full transition duration-300" style="max-height:580px; overflow:hidden;">
                     <div class="flex items-center gap-3 px-6 pt-6 pb-3">
-                        <h2 class="text-lg font-black text-gray-900 m-0 flex items-center gap-2">🔍 가이드 없는 모델</h2>
+                        <h2 class="text-lg font-black text-gray-900 m-0 flex items-center gap-2">가이드 없는 모델</h2>
                         <span id="missCount" class="px-2.5 py-0.5 bg-orange-100 text-orange-600 rounded-full text-xs font-black"></span>
-                        <button id="bulkAiBtn" class="ml-auto px-3 py-1.5 rounded-lg bg-gray-900 text-white text-[11px] font-black hover:bg-gray-800 transition-colors shadow-sm whitespace-nowrap">🔎 전체 웹 조사</button>
+                        <button id="bulkAiBtn" class="ml-auto px-3 py-1.5 rounded-lg bg-gray-900 text-white text-[12px] font-black hover:bg-gray-800 transition-colors shadow-sm whitespace-nowrap">전체 웹 조사</button>
                     </div>
                     <div id="missList" class="flex-1 overflow-y-auto px-6 pb-2 space-y-2" style="max-height:400px;"></div>
                     <div class="flex justify-between items-center px-6 pb-6 pt-3 border-t border-gray-200/40 mt-2 shrink-0">
                         <button id="backToUploadFromMiss" class="px-5 py-2.5 rounded-xl bg-white/60 border border-gray-200 text-gray-700 text-[13px] font-bold hover:bg-white transition-colors shadow-sm">← 돌아가기</button>
-                        <button id="saveMissGuides" class="px-6 py-2.5 rounded-xl bg-green-700 text-white text-[13px] font-black hover:bg-green-800 transition-colors shadow-sm">✅ 직접 입력 저장</button>
+                        <button id="saveMissGuides" class="px-6 py-2.5 rounded-xl bg-green-700 text-white text-[13px] font-black hover:bg-green-800 transition-colors shadow-sm">직접 입력 저장</button>
                     </div>
                 </div>
                 <input type="file" id="file" accept=".xlsx, .xls, .csv" class="hidden">
@@ -8874,12 +8857,12 @@ window.addEventListener('DOMContentLoaded', () => {
 
         let _missCache = [];
         function _researchSummaryHtml(g) {
-            if (!g || g.method !== "web") return `<span class="text-gray-500">❔ 리뷰 사이트와 웹 검색에서 같은 모델을 못 찾아 비워 뒀습니다${g && g.reason ? " (" + escapeHtml(g.reason) + ")" : ""}</span>`;
+            if (!g || g.method !== "web") return `<span class="text-gray-500">리뷰 사이트와 웹 검색에서 같은 모델을 못 찾아 비워 뒀습니다${g && g.reason ? " (" + escapeHtml(g.reason) + ")" : ""}</span>`;
             const bits = [g.matchedProduct, g.type,
                 g.weightG != null ? `${g.weightG}g${g.weightBasis ? "(" + g.weightBasis + ")" : ""}` : "",
                 g.dropMm != null ? `드롭 ${g.dropMm}mm` : ""].filter(Boolean).map(escapeHtml);
             const hosts = (g.sources || []).map(_guideSourceHost).filter(Boolean).map(escapeHtml);
-            return `<span class="text-green-700">✅ ${bits.join(" · ")}</span> <span class="text-gray-500">출처: ${hosts.join(", ")}</span>`;
+            return `<span class="text-green-700">${bits.join(" · ")}</span> <span class="text-gray-500">출처: ${hosts.join(", ")}</span>`;
         }
         function _renderMissList() {
             const listEl = document.getElementById("missList");
@@ -8889,7 +8872,7 @@ window.addEventListener('DOMContentLoaded', () => {
             const inStock = models.filter(m => m.stock > 0).length;
             if (countEl) countEl.textContent = `${models.length}개 모델 (재고 있는 것 ${inStock}개 먼저)`;
             if (!models.length) {
-                listEl.innerHTML = `<div class="text-center py-12 text-gray-500 font-bold text-sm">🎉 모든 신발 모델에 확인된 가이드가 있습니다!</div>`;
+                listEl.innerHTML = `<div class="text-center py-12 text-gray-500 font-bold text-sm">모든 신발 모델에 확인된 가이드가 있습니다!</div>`;
                 return;
             }
             const inp = "ipt px-2 py-1.5 rounded-lg border border-gray-200 text-xs font-bold outline-none focus:border-orange-400 bg-white/90";
@@ -8898,17 +8881,17 @@ window.addEventListener('DOMContentLoaded', () => {
                         <div class="flex items-center justify-between gap-2">
                             <label class="flex items-center gap-2 cursor-pointer min-w-0">
                                 <input type="checkbox" class="miss-chk w-4 h-4 accent-orange-400 shrink-0" data-i="${i}">
-                                <span class="text-[11px] font-black text-gray-500 shrink-0">${escapeHtml(p.브랜드||'')} · ${_guideGender(p)}</span>
+                                <span class="text-[12px] font-black text-gray-500 shrink-0">${escapeHtml(p.브랜드||'')} · ${_guideGender(p)}</span>
                                 <span class="text-[12px] font-black text-gray-800 truncate">${escapeHtml(p.품명||'')}</span>
-                                <span class="text-[10px] font-bold text-gray-500 shrink-0">품번 ${m.codes.length}개 · 재고 ${m.stock}</span>
+                                <span class="text-[12px] font-bold text-gray-500 shrink-0">품번 ${m.codes.length}개 · 재고 ${m.stock}</span>
                             </label>
                             <div class="flex items-center gap-1 shrink-0">
-                                ${m.skip ? `<span class="text-[10px] font-bold text-gray-500" title="리커버리 슬리퍼·하이킹화 등은 리뷰 조사 대상이 아니에요 — ✏️ 직접 버튼으로 짧게 적어 주세요">러닝화 아님 · 직접 입력</span>` : m.v4NotFound ? `<span class="text-[10px] font-bold text-gray-500" title="리뷰 사이트 4곳(RunRepeat·Doctors of Running·Running Shoes Guru·iRunFar)과 웹 검색에서 같은 모델을 못 찾음">리뷰 없음 ${escapeHtml(m.notFound)}</span>` : m.notFound ? `<span class="text-[10px] font-bold" style="color:#d97706" title="예전 조사 때 AI 한도로 건너뜀 — 자동 조사가 다시 합니다">조사 대기</span>` : ""}
-                                <button class="miss-research px-2 py-1 rounded-lg bg-gray-50 text-gray-700 text-[10px] font-black border border-gray-200 hover:bg-gray-100 transition-colors" data-i="${i}">🔎 웹 조사</button>
-                                <button class="miss-manual px-2 py-1 rounded-lg bg-white text-gray-600 text-[10px] font-black border border-gray-200 hover:bg-gray-100 transition-colors" data-i="${i}">✏️ 직접</button>
+                                ${m.skip ? `<span class="text-[12px] font-bold text-gray-500" title="리커버리 슬리퍼·하이킹화 등은 리뷰 조사 대상이 아니에요 — 직접 버튼으로 짧게 적어 주세요">러닝화 아님 · 직접 입력</span>` : m.v4NotFound ? `<span class="text-[12px] font-bold text-gray-500" title="리뷰 사이트 4곳(RunRepeat·Doctors of Running·Running Shoes Guru·iRunFar)과 웹 검색에서 같은 모델을 못 찾음">리뷰 없음 ${escapeHtml(m.notFound)}</span>` : m.notFound ? `<span class="text-[12px] font-bold" style="color:#d97706" title="예전 조사 때 AI 한도로 건너뜀 — 자동 조사가 다시 합니다">조사 대기</span>` : ""}
+                                <button class="miss-research px-2 py-1 rounded-lg bg-gray-50 text-gray-700 text-[12px] font-black border border-gray-200 hover:bg-gray-100 transition-colors" data-i="${i}">웹 조사</button>
+                                <button class="miss-manual px-2 py-1 rounded-lg bg-white text-gray-600 text-[12px] font-black border border-gray-200 hover:bg-gray-100 transition-colors" data-i="${i}">직접</button>
                             </div>
                         </div>
-                        <div class="miss-result hidden text-[11px] font-bold pl-6" data-i="${i}"></div>
+                        <div class="miss-result hidden text-[12px] font-bold pl-6" data-i="${i}"></div>
                         <div class="miss-form hidden grid grid-cols-2 gap-1.5 pl-1" data-i="${i}">
                             <input type="text" placeholder="키워드 (쉼표 구분)" class="miss-kw col-span-2 ${inp}" data-i="${i}">
                             <input type="text" placeholder="제품 특징 (확인된 사실만)" class="miss-ft col-span-2 ${inp}" data-i="${i}">
@@ -8942,7 +8925,7 @@ window.addEventListener('DOMContentLoaded', () => {
                         const out = await _researchModelEntries(m, { allowWeb: true });   // 직원이 한 모델만 누른 경우라 웹 검색 대체까지
                         await _saveGuideEntries(out.entries, out.models);
                         if (resEl) { resEl.innerHTML = _researchSummaryHtml(out.models[m.mk]); resEl.classList.remove("hidden"); }
-                        btn.textContent = out.found ? "✅ 저장됨" : "❔ 리뷰 없음";
+                        btn.textContent = out.found ? "저장됨" : "리뷰 없음";
                         render(); if (window.renderSalesAdmin) window.renderSalesAdmin();
                     } catch(err) {
                         _notice("웹 조사 실패: " + err.message);
@@ -8966,7 +8949,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 if(!confirm(`가이드 없는 신발 ${todo.length}개 모델을 조사합니다.\n\n· RunRepeat·Doctors of Running 리뷰에 적힌 내용만 무료 AI로 한국어 정리해 저장하고, 같은 모델 리뷰가 없으면 비워 둡니다.\n· 모델 하나에 약 30초~1분, 하루 무료 한도는 약 40개 모델입니다. 한도가 차면 멈추고, 매일 자동 조사가 이어서 합니다.\n\n진행할까요?`)) return;
 
                 bulkAiBtn.disabled = true;
-                const origLabel = "🔎 전체 웹 조사";
+                const origLabel = "전체 웹 조사";
                 let done = 0, found = 0, notFound = 0, failed = 0, later = 0, stopped = "";
                 let pending = {}, pendingM = {}, pendingModels = 0;
                 const _flush = async () => {
@@ -9131,8 +9114,8 @@ async function checkSyncLockStatus() {
         if (messages.length && !document.getElementById('syncLockBanner')) {
             const bar = document.createElement('div');
             bar.id = 'syncLockBanner';
-            bar.style.cssText = 'position:sticky;top:0;z-index:200;background:#dc2626;color:#fff;padding:10px 16px;text-align:center;font-weight:800;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;';
-            bar.innerHTML = messages.map(m => `<span>🔒 ${escapeHtml(m)}</span>`).join('') + `<button onclick="this.parentElement.remove()" style="background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:6px;padding:2px 8px;font-weight:800;cursor:pointer;margin-top:2px;">닫기</button>`;
+            bar.style.cssText = 'position:sticky;top:0;z-index:200;background:#b3211c;color:#fff;padding:10px 16px;text-align:center;font-weight:800;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;';
+            bar.innerHTML = messages.map(m => `<span>${escapeHtml(m)}</span>`).join('') + `<button onclick="this.parentElement.remove()" style="background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:6px;padding:2px 8px;font-weight:800;cursor:pointer;margin-top:2px;">닫기</button>`;
             document.body.prepend(bar);
         }
         applyMeta(CURRENT_META);
@@ -9161,7 +9144,7 @@ async function checkPriceSyncStatus() {
         const bar = document.createElement('div');
         bar.id = 'priceStatusBanner';
         bar.style.cssText = 'position:sticky;top:0;z-index:199;background:#f59e0b;color:#1f1300;padding:10px 16px;text-align:center;font-weight:800;font-size:13px;';
-        bar.innerHTML = `⚠️ 공홈 가격 자동반영이 ${hours === null ? '한 번도 성공하지 못했습니다' : hours + '시간째 안 되고 있습니다'} (마지막 성공 ${escapeHtml(lastTxt)}${escapeHtml(why)}) <button onclick="this.parentElement.remove()" style="background:rgba(0,0,0,.12);border:none;border-radius:6px;padding:2px 8px;font-weight:800;cursor:pointer;margin-left:8px;">닫기</button>`;
+        bar.innerHTML = `공홈 가격 자동반영이 ${hours === null ? '한 번도 성공하지 못했습니다' : hours + '시간째 안 되고 있습니다'} (마지막 성공 ${escapeHtml(lastTxt)}${escapeHtml(why)}) <button onclick="this.parentElement.remove()" style="background:rgba(0,0,0,.12);border:none;border-radius:6px;padding:2px 8px;font-weight:800;cursor:pointer;margin-left:8px;">닫기</button>`;
         document.body.prepend(bar);
     } catch(e) {}
 }
@@ -9186,7 +9169,7 @@ async function checkPriceSyncStatus() {
         _filterCollapsed = collapsed;
         details.classList.toggle('hidden', collapsed);
         toggleBtn.classList.toggle('hidden', !collapsed && window.scrollY < COLLAPSE_AT);
-        label.textContent = collapsed ? '▼ 필터 펼치기' : '▲ 필터 접기';
+        label.textContent = collapsed ? '필터 펼치기' : '필터 접기';
         _cooldownUntil = Date.now() + 350; // 접기/펼치기로 페이지 높이가 바뀌는 동안 스크롤 이벤트 재평가 잠시 무시
         _layoutAt = Date.now();
         if(collapsed) _collapsedAt = Date.now();
@@ -9276,15 +9259,15 @@ setTimeout(() => { if (document.getElementById('dashOnlyLoading')) _revealDashOn
         if (document.getElementById('rcGateOverlay')) return;
         const ov = document.createElement('div');
         ov.id = 'rcGateOverlay';
-        ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#f2f3f5;display:flex;align-items:center;justify-content:center;padding:20px;';
+        ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff;display:flex;align-items:center;justify-content:center;padding:20px;';
         ov.innerHTML =
-            '<div style="width:100%;max-width:340px;background:#fff;border:2px solid #0A0A0A;border-radius:12px;box-shadow:4px 4px 0 0 #0A0A0A;padding:28px;text-align:center;font-family:Pretendard,-apple-system,sans-serif;">'
-            + '<div style="font-size:34px;margin-bottom:10px;">🔐</div>'
-            + '<div style="font-weight:800;font-size:18px;color:#0A0A0A;">RACEMENT 재고조회</div>'
-            + '<div style="font-size:13px;color:#8A8A8A;margin:6px 0 18px;">매장 공용 비밀번호를 입력하세요</div>'
-            + '<input id="rcGatePw" type="password" placeholder="공용 비밀번호" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #e8eaef;border-radius:10px;font-size:15px;text-align:center;outline:none;font-weight:600;">'
-            + '<div id="rcGateErr" style="display:none;color:#E11D48;font-size:13px;font-weight:700;margin-top:10px;">비밀번호가 틀렸습니다</div>'
-            + '<button id="rcGateGo" style="width:100%;margin-top:14px;padding:13px;background:#0A0A0A;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer;">입장</button>'
+            '<div style="width:100%;max-width:340px;text-align:left;font-family:Pretendard,-apple-system,sans-serif;">'
+            + ''
+            + '<div style="font-weight:700;font-size:24px;color:#16181d;">해운대 재고조회</div>'
+            + '<div style="font-size:13px;color:#535963;margin:6px 0 20px;">매장 공용 비밀번호를 넣으면 90일 동안 다시 묻지 않아요</div>'
+            + '<input id="rcGatePw" type="password" placeholder="공용 비밀번호" style="width:100%;box-sizing:border-box;padding:12px;min-height:48px;border:1px solid #b9bec6;border-radius:6px;font-size:16px;">'
+            + '<div id="rcGateErr" style="display:none;color:#b3211c;font-size:13px;font-weight:700;margin-top:10px;">비밀번호가 맞지 않아요. 다시 넣어 주세요</div>'
+            + '<button id="rcGateGo" style="width:100%;margin-top:14px;min-height:48px;background:#ff5a1f;color:#16181d;border:none;border-radius:6px;font-size:15px;font-weight:600;cursor:pointer;">들어가기</button>'
             + '</div>';
         ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '매장 공용 비밀번호 입력');
         document.body.appendChild(ov);
@@ -9310,7 +9293,7 @@ setTimeout(() => { if (document.getElementById('dashOnlyLoading')) _revealDashOn
                 }
             } catch(e) {}
             err.style.display = 'block'; pw.value = '';
-            go.textContent = '입장'; go.disabled = false;
+            go.textContent = '들어가기'; go.disabled = false;
         }
         go.onclick = verify;
         pw.onkeydown = e => { if (e.key === 'Enter') verify(); };
