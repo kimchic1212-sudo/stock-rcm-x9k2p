@@ -1,7 +1,7 @@
 // price_report.js — 현재 할인 현황 요약 → 텔레그램 발송 (즉시 or 변동분)
 const https = require('https');
 const fs = require('fs');
-const { chromium } = require('playwright');
+const { collectProducts } = require('./shop_api');
 
 const BOT_TOKEN = process.env.BOT_TOKEN;
 const CHAT_ID = process.env.CHAT_ID;
@@ -178,63 +178,12 @@ async function printChatId() {
   });
 }
 
-// ── Playwright로 SALE 카테고리 전체 수집 ───────────────────
+// ── 공홈 SALE 카테고리 전체 수집 ───────────────────────────
 async function getAllProducts() {
-  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
-  const all = [];
-
-  async function fetchPage(pageNum) {
-    const page = await browser.newPage();
-    let items = [], total = 0;
-    // 브라우저 요청을 가로채서 pageSize=100, pageNumber 변경
-    await page.route('**/products/search**', async route => {
-      let url = route.request().url();
-      url = url.replace(/pageSize=\d+/, 'pageSize=100').replace(/pageNumber=\d+/, `pageNumber=${pageNum}`);
-      if (!url.includes('hasTotalCount')) url += '&hasTotalCount=true';
-      await route.continue({ url });
-    });
-    await new Promise(resolve => {
-      page.on('response', async resp => {
-        if (resp.url().includes('products/search') && resp.url().includes('categoryNos=933746')) {
-          try {
-            const j = await resp.json();
-            if (j.items) { items = j.items; total = j.totalCount || 0; resolve(); }
-          } catch(e) {}
-        }
-      });
-      page.goto('https://racement.co.kr/products?categoryNo=933746', { waitUntil: 'networkidle', timeout: 30000 }).catch(()=>{});
-      setTimeout(resolve, 40000);
-    });
-    await page.close();
-    console.log(`Page ${pageNum}: ${items.length} / ${total}`);
-    return { items, total };
-  }
-
-
-  // 공홈 화면이 GitHub 서버에서 가끔 늦게 떠서 응답을 못 잡고 0개로 넘어가던 문제(2026-12-12·12-16) —
-  // 0개면 잠깐 쉬었다가 최대 3번까지 다시 연다. 마지막 페이지도 1개 이상이라 0개는 늘 실패다.
-  async function fetchPageRetry(pageNum) {
-    for (let attempt = 1; attempt <= 3; attempt++) {
-      const r = await fetchPage(pageNum);
-      if (r.items.length > 0) return r;
-      if (attempt < 3) { console.log(`Page ${pageNum}: 응답 없음 — 다시 시도 ${attempt + 1}/3`); await new Promise(res => setTimeout(res, 5000 * attempt)); }
-    }
-    return { items: [], total: 0 };
-  }
-
-  const first = await fetchPageRetry(1);
-  all.push(...first.items);
-  const totalPages = Math.ceil(first.total / 100);
-  for (let p = 2; p <= totalPages; p++) {
-    const { items } = await fetchPageRetry(p);
-    all.push(...items);
-  }
-
-  await browser.close();
-  const unique = Object.values(all.reduce((acc, p) => { acc[p.productNo]=p; return acc; }, {}));
-  console.log(`Total unique collected: ${unique.length}`);
-  unique.total = first.total;
-  return unique;
+  const { items, total } = await collectProducts({ category: '933746' });
+  console.log(`Total unique collected: ${items.length}`);
+  items.total = total;
+  return items;
 }
 
 // ── 숫자 포맷 ──────────────────────────────────────────────

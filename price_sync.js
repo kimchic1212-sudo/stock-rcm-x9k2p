@@ -8,7 +8,7 @@
  *  만든 기획전이 있으면 그게 항상 우선 적용되도록 함 — findPromoForCode가 첫 매치를 씀)
  */
 const https = require('https');
-const { chromium } = require('playwright');
+const { collectProducts, isComplete } = require('./shop_api');
 
 const DATA_OWNER = 'kimchic1212-sudo';
 const DATA_REPO  = 'stock-rcm-data';
@@ -64,6 +64,7 @@ function sendSlack(html) {
 
 // 텔레그램은 계정 삭제 예정으로 발송 정지 (2026-08-17) — sendTelegram은 필요시 재사용할 수 있도록 남겨둠
 async function broadcast(text) {
+  if (process.env.DRY_RUN) { log('[DRY_RUN] 알림 생략'); return; }
   await sendSlack(text);
 }
 
@@ -119,66 +120,15 @@ async function saveJsonFile(path, data, message) {
 }
 
 // ── racement.co.kr 전체 상품 수집 후 즉시할인 상품만 추림 (카테고리 제한 없음) ──
+// SALE 카테고리로 제한하지 않는다 — 공개 즉시할인 중에는 SALE 카테고리에 안 들어 있는 상품이 있다 (2026-10-01)
 async function getDiscountedProducts() {
-  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
-  const all = [];
-
-  async function fetchPage(pageNum) {
-    const page = await browser.newPage();
-    let items = [], total = 0;
-    await page.route('**/products/search**', async route => {
-      let url = route.request().url();
-      // SALE 카테고리로 제한하지 않는다 — 공개 즉시할인 중에는 SALE 카테고리에 안 들어 있는 상품이 있다 (2026-10-01)
-      url = url.replace(/categoryNos=\d+&?/, '').replace(/&$/, '');
-      url = url.replace(/pageSize=\d+/, 'pageSize=100').replace(/pageNumber=\d+/, `pageNumber=${pageNum}`);
-      if (!url.includes('hasTotalCount')) url += '&hasTotalCount=true';
-      await route.continue({ url });
-    });
-    await new Promise(resolve => {
-      page.on('response', async resp => {
-        if (resp.url().includes('products/search') && !resp.url().includes('categoryNos=') && resp.url().includes(`pageNumber=${pageNum}`)) {
-          try {
-            const j = await resp.json();
-            if (j.items) { items = j.items; total = j.totalCount || 0; resolve(); }
-          } catch (e) {}
-        }
-      });
-      page.goto('https://racement.co.kr/products?categoryNo=933746', { waitUntil: 'networkidle', timeout: 30000 }).catch(() => {});
-      setTimeout(resolve, 40000);
-    });
-    await page.close();
-    log(`Page ${pageNum}: ${items.length} / ${total}`);
-    return { items, total };
-  }
-
-
-  // 공홈 화면이 GitHub 서버에서 가끔 늦게 떠서 응답을 못 잡고 0개로 넘어가던 문제(2026-12-12·12-16) —
-  // 0개면 잠깐 쉬었다가 최대 3번까지 다시 연다. 마지막 페이지도 1개 이상이라 0개는 늘 실패다.
-  async function fetchPageRetry(pageNum) {
-    for (let attempt = 1; attempt <= 3; attempt++) {
-      const r = await fetchPage(pageNum);
-      if (r.items.length > 0) return r;
-      if (attempt < 3) { log(`Page ${pageNum}: 응답 없음 — 다시 시도 ${attempt + 1}/3`); await new Promise(res => setTimeout(res, 5000 * attempt)); }
-    }
-    return { items: [], total: 0 };
-  }
-
-  const first = await fetchPageRetry(1);
-  all.push(...first.items);
-  const totalPages = Math.ceil(first.total / 100);
-  for (let p = 2; p <= totalPages; p++) {
-    const { items } = await fetchPageRetry(p);
-    all.push(...items);
-  }
-
-  await browser.close();
-  const unique = Object.values(all.reduce((acc, p) => { acc[p.productNo] = p; return acc; }, {}));
+  const { items: unique, total } = await collectProducts({ log });
   const discounted = unique.filter(p => p.immediateDiscountAmt > 0);
   // 수집이 끝까지 됐는지, 할인 종료일이 이미 지난 상품이 얼마나 되는지 — 할인 상품 수가 급감했을 때
   // "스크래핑 실패"와 "공홈 세일이 정상 종료"를 구분하는 근거 (2026-10-01)
   const nowKst = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 19).replace('T', ' ');
   discounted.scraped = unique.length;
-  discounted.total = first.total;
+  discounted.total = total;
   discounted.expired = unique.filter(p => p.immediateDiscountEndYmdt && p.immediateDiscountEndYmdt < nowKst && p.immediateDiscountEndYmdt < '2999').length;
   return discounted;
 }
@@ -187,44 +137,11 @@ async function getDiscountedProducts() {
 //    실패하거나 끝까지 못 읽으면 null → 이전 목록을 그대로 둔다(가격 반영은 영향 없음).
 const CLEARANCE_CATEGORY = '1293433';
 async function getClearanceProductNos() {
-  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   try {
-    async function fetchPage(pageNum) {
-      const page = await browser.newPage();
-      let items = [], total = 0;
-      await page.route('**/products/search**', async route => {
-        let url = route.request().url();
-        if (!url.includes('categoryNos=')) { await route.continue(); return; }
-        url = url.replace(/pageSize=\d+/, 'pageSize=100').replace(/pageNumber=\d+/, `pageNumber=${pageNum}`);
-        if (!url.includes('hasTotalCount')) url += '&hasTotalCount=true';
-        await route.continue({ url });
-      });
-      await new Promise(resolve => {
-        page.on('response', async resp => {
-          const u = resp.url();
-          if (u.includes('products/search') && u.includes('categoryNos=' + CLEARANCE_CATEGORY) && u.includes(`pageNumber=${pageNum}`)) {
-            try { const j = await resp.json(); if (j.items) { items = j.items; total = j.totalCount || 0; resolve(); } } catch (e) {}
-          }
-        });
-        page.goto('https://racement.co.kr/products?categoryNo=' + CLEARANCE_CATEGORY, { waitUntil: 'networkidle', timeout: 30000 }).catch(() => {});
-        setTimeout(resolve, 40000);
-      });
-      await page.close();
-      return { items, total };
-    }
-    async function retry(n) {
-      for (let a = 1; a <= 3; a++) { const r = await fetchPage(n); if (r.items.length > 0) return r; await new Promise(res => setTimeout(res, 5000 * a)); }
-      return { items: [], total: 0 };
-    }
-    const first = await retry(1);
-    if (!first.items.length) return null;
-    const all = [...first.items];
-    for (let p = 2; p <= Math.ceil(first.total / 100); p++) all.push(...(await retry(p)).items);
-    const nos = [...new Set(all.map(x => String(x.productNo)))];
-    log(`클리어런스 카테고리: ${nos.length} / ${first.total}개 수집`);
-    return nos.length >= first.total * 0.98 ? nos : null;
+    const r = await collectProducts({ category: CLEARANCE_CATEGORY, rounds: 1, log });
+    log(`클리어런스 카테고리: ${r.items.length} / ${r.total}개 수집`);
+    return isComplete(r) ? r.items.map(x => String(x.productNo)) : null;
   } catch (e) { log('클리어런스 수집 실패: ' + e.message); return null; }
-  finally { await browser.close(); }
 }
 
 // ── 할인 표시 할 일 건수 (2026-12-17) — 재고조회 '오늘 할 일 → 할인 표시'와 같은 판정(app.js getPriceTagStatus·findPromoForCode 이식).
@@ -282,6 +199,7 @@ function computePriceTagCounts({ inv, promotions, display, overrides }) {
 
 // 앱(재고조회) 상단 경고 배너·허브 헬스체크가 읽는 실행 상태 — 마지막 성공 시각을 유지한다
 async function writeStatus(ok, message, count) {
+  if (process.env.DRY_RUN) { log(`[DRY_RUN] 상태 기록 생략: ${ok} ${message}`); return; }
   try {
     const { data: prev } = await loadJsonFile('price_status.json');
     const now = new Date().toISOString();
@@ -340,7 +258,7 @@ async function main() {
   if (!discounted.total || discounted.scraped < discounted.total * 0.98) {
     const why = discounted.total ? `전체 ${discounted.total}개 중 ${discounted.scraped}개만 수집` : '첫 페이지부터 응답 없음';
     log(`[SKIP] 공홈 수집 불완전(${why}) — 저장 건너뜀, 기존 데이터 유지`);
-    await broadcast(`⚠️ <b>가격 자동동기화 건너뜀</b>\n공홈 상품 목록을 끝까지 못 읽었습니다(${why}, 3번 재시도).\n기존 할인가는 그대로 유지했습니다. 다음 실행에서 다시 시도합니다.`);
+    await broadcast(`⚠️ <b>가격 자동동기화 건너뜀</b>\n공홈 상품 목록을 끝까지 못 읽었습니다(${why}, 5분 간격으로 3번 다시 시도).\n기존 할인가는 그대로 유지했습니다. 다음 실행에서 다시 시도합니다.`);
     await writeStatus(false, `공홈 수집 불완전 (${why})`, matched);
     process.exit(1);
   }
