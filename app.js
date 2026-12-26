@@ -6299,7 +6299,9 @@ function openDetail(p){
 
   // ── 사이즈별 30일 판매량 계산 (부산 / 부산제외 분리) ───────────────────
   const _sizeSales30Busan = {};  // 부산 전용
-  const _sizeSales30Etc   = {};  // 부산 제외 (신사, 물류 등)
+  // 부산 제외는 온라인(본사물류)·가로수(신사)로 나눠 센다 — 예전엔 '타지점' 한 칸이었다(2026-12-26 사용자 요청)
+  const _sizeSales30Online = {};  // 본사물류 = 온라인
+  const _sizeSales30Sinsa  = {};  // 신사 = 가로수길
   const _sizeSalesToday = {};
   if (SALES_HISTORY && SALES_HISTORY.items && SALES_HISTORY.items[p.품번]) {
     const _sh = SALES_HISTORY.items[p.품번];
@@ -6328,15 +6330,15 @@ function openDetail(p){
             for (let mgr in sd) {
               const qty = sd[mgr] || 0;
               if (_inEtc && !mgr.includes("김종훈") && !mgr.includes("부산")) {
-                // 부산 제외 (신사, 물류 등)
-                _sizeSales30Etc[size] = (_sizeSales30Etc[size] || 0) + qty;
+                const _bucket = mgr.includes("신사") ? _sizeSales30Sinsa : _sizeSales30Online;
+                _bucket[size] = (_bucket[size] || 0) + qty;
               }
             }
           } else {
-            // 담당자 구분 없는 구형 데이터 → 부산제외에 포함
+            // 담당자 구분 없는 구형 데이터 → 온라인 칸에 포함 (2026-12 기준 이런 데이터는 0건)
             if (!_inEtc) continue;
             const qty = dayData[size] || 0;
-            _sizeSales30Etc[size] = (_sizeSales30Etc[size] || 0) + qty;
+            _sizeSales30Online[size] = (_sizeSales30Online[size] || 0) + qty;
           }
         }
       }
@@ -6364,7 +6366,8 @@ function openDetail(p){
             <tr>
             <th class="py-2 px-1 text-center whitespace-nowrap border-r border-gray-100">사이즈</th>
             <th class="py-2 px-1 text-center whitespace-nowrap text-blue-700 bg-blue-50/60 border-r border-gray-100">부산<br><span class="font-normal text-[12px] text-blue-400">30일</span></th>
-            <th class="py-2 px-1 text-center whitespace-nowrap text-indigo-600 bg-indigo-50/60 border-r border-gray-100" title="신사·온라인 판매는 월 1회 엑셀이라 마지막으로 올린 날 기준 30일">타지점<br><span class="font-normal text-[12px] text-indigo-400">30일 ${_etcLabel}</span></th>
+            <th class="py-2 px-1 text-center whitespace-nowrap text-indigo-600 bg-indigo-50/60 border-r border-gray-100" title="온라인(본사물류) 판매 — 월 1회 엑셀이라 마지막으로 올린 날 기준 30일">온라인<br><span class="font-normal text-[12px] text-indigo-400">${_etcLabel}</span></th>
+            <th class="py-2 px-1 text-center whitespace-nowrap text-indigo-600 bg-indigo-50/60 border-r border-gray-100" title="가로수길(신사) 판매 — 월 1회 엑셀이라 마지막으로 올린 날 기준 30일">가로수<br><span class="font-normal text-[12px] text-indigo-400">${_etcLabel}</span></th>
             <th class="py-2 px-1 text-center whitespace-nowrap text-blue-700 bg-blue-50/60 border-r border-gray-100">부산<br><span class="font-normal text-[12px] text-blue-400">재고</span></th>
             <th class="py-2 px-1 text-center whitespace-nowrap border-r border-gray-100">부산→<br>물류</th>
             <th class="py-2 px-1 text-center whitespace-nowrap border-r border-gray-100">물류 RT<br><span class="text-gray-500 font-normal">(${p.centerTotal})</span></th>
@@ -6374,7 +6377,8 @@ function openDetail(p){
         <tbody>
         ${p.sizes.filter(s => s.busan > 0 || s.center > 0 || s.sinsa > 0 || s.defect > 0).map(s => {
             const _s30b = _sizeSales30Busan[s.size] || 0;
-            const _s30a = _sizeSales30Etc[s.size] || 0;
+            const _s30on = _sizeSales30Online[s.size] || 0;
+            const _s30ss = _sizeSales30Sinsa[s.size] || 0;
             let busanOutBtn = s.busan > 0
                 ? `<button onclick="quickRTOut('${p.품번}','${s.size}',1,this)" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 py-1 px-1 rounded-lg flex items-center justify-center w-full transition-colors gap-1 text-xs font-black" title="부산 → 물류 반납"><i data-lucide="arrow-left-right" class="w-3 h-3 shrink-0"></i>${s.busan}</button>`
                 : `<span class="text-gray-400 text-sm">-</span>`;
@@ -6388,7 +6392,8 @@ function openDetail(p){
             return `<tr class="border-b border-gray-100 last:border-0 hover:bg-gray-50/50 ${s.busan===0?'bg-amber-50/60':''}">
                 <td class="py-1.5 px-1 font-black text-center border-r border-gray-100 text-sm whitespace-nowrap">${s.size}${(s.busan>0 && !s.barcode) ? `<span title="바코드 없음" style="color:#b3211c;font-size:12px;margin-left:4px;">바코드 없음</span>` : ''}</td>
                 <td class="py-1.5 px-1 font-bold text-center bg-blue-50/30 border-r border-gray-100 text-sm ${_s30b>0?'text-blue-700':'text-gray-400'}">${_s30b>0?_s30b:'-'}</td>
-                <td class="py-1.5 px-1 font-bold text-center bg-indigo-50/30 border-r border-gray-100 text-sm ${_s30a>0?'text-indigo-500':'text-gray-400'}">${_s30a>0?_s30a:'-'}</td>
+                <td class="py-1.5 px-1 font-bold text-center bg-indigo-50/30 border-r border-gray-100 text-sm ${_s30on>0?'text-indigo-500':'text-gray-400'}">${_s30on>0?_s30on:'-'}</td>
+                <td class="py-1.5 px-1 font-bold text-center bg-indigo-50/30 border-r border-gray-100 text-sm ${_s30ss>0?'text-indigo-500':'text-gray-400'}">${_s30ss>0?_s30ss:'-'}</td>
                 <td class="py-1 px-1 text-center bg-blue-50/30 border-r border-gray-100">
                     <div class="flex flex-col items-center leading-none gap-0.5">
                         <span class="font-black text-base ${s.busan>0?'text-blue-600':'text-gray-400'}">${s.busan>0?s.busan:'-'}</span>
