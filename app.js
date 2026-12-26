@@ -151,7 +151,8 @@ style.innerHTML = `
     .upload-section:hover { background: rgba(255, 255, 255, 0.6); border-color: rgba(0, 0, 0, 0.3); }
     .upload-icon { font-size: 48px; margin-bottom: 16px; }
     .settings-section { display: flex; flex-direction: column; gap: 12px; }
-    .setting-card { display:flex; align-items:center; justify-content:space-between; min-height:64px; padding:12px 14px; background:#fff; border:1px solid var(--line); border-radius:6px; cursor:pointer; }
+    /* flex-shrink:0 — 창 높이가 낮으면 카드가 내용보다 작게 눌려 서로 겹쳤다(기획전 7개, 2026-12-26). 대신 관리자 창이 스크롤된다 */
+    .setting-card { display:flex; flex-shrink:0; align-items:center; justify-content:space-between; min-height:64px; padding:12px 14px; background:#fff; border:1px solid var(--line); border-radius:6px; cursor:pointer; }
     .setting-card:hover { border-color: var(--line-2); }
     @media (max-width:639px) { #dashTools { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin-right:-16px; padding-right:16px; } #dashTools > * { flex-shrink:0; } #dashPeriodSel { order:-1; } #closeDashboardBtn { position:absolute; top:6px; right:8px; } }
     /* 대시보드 리스트 스타일 */
