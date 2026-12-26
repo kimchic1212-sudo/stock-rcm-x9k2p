@@ -1176,6 +1176,8 @@ async function loadData(force = false){
           // applyMeta도 다시 불러야 함 — 안 그러면 DATA SOURCE의 "POS판매" 배지가 첫 렌더 시점(SALES_HISTORY 비어있음)
           // 값으로 최대 5분(다음 loadSalesOnly 주기)까지 "미연동"으로 멈춰 보임(실제 데이터는 이미 정상 반영된 상태인데도)
           applyMeta(CURRENT_META); rebuildIndex(); applyPosSalesDeductions(); applyStockOverrides(); applyDefects(); render(); _refreshDpFilterCounts();
+          // 관리자 창 '누적 N개'는 판매내역이 비어 있던 첫 렌더 때 한 번만 그려져 늘 0개로 보였다(2026-12-26) — 받은 뒤 다시 그림
+          if(window.renderSalesHistoryAdmin) window.renderSalesHistoryAdmin();
       }).catch(()=>{});
       // DP 데이터가 허브의 60초 캐시를 거쳐 온 경우를 대비해, GitHub 원본으로 한 번 더 직접 확인 (다른 기기가 방금 바꾼 것 반영)
       fetchGithubJson(DISPLAY_PATH).then(d=>{
@@ -2076,6 +2078,7 @@ async function loadSalesOnly() {
           render();
           // DATA SOURCE POS판매 뱃지 갱신
           applyMeta(CURRENT_META);
+          if(window.renderSalesHistoryAdmin) window.renderSalesHistoryAdmin();
           _salesApplyFailed = false;
           console.log('[판매동기화] 새 데이터 반영 완료:', newHistory.meta?.lastSynced);
         } catch (e) {
