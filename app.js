@@ -1867,11 +1867,15 @@ window._ptagCheck = async (code) => {
     } catch(err){ showToast('저장 실패: ' + (err && err.message || err), null, 'error'); }
 };
 // DP 상태: 'dp'=DP중, 'soldDP'=DP+재고0, 'none'=미DP
-// 재고 있는 사이즈 중 DP로 표시 안 된 게 하나라도 있으면, 그 재고는 실제 위치가 필요함.
+// 진열(DP)은 사이즈당 1개로 친다 — DP 사이즈도 2개 이상이면 남는 수량은 보관 위치가 필요하다.
+// (예전엔 DP 사이즈면 통째로 빼서, 1SIZE 2개 중 1개를 진열한 상품이 어느 필터에도 안 걸렸다 — 2027-01-02)
 // (예: 3사이즈 각 1개씩 있는데 그중 1개만 DP면 → 나머지 2개는 여전히 랙에 있어야 하니 위치 필요)
-function _needsRealLocation(p) {
+function _unlocatedSizes(p) {
   const dpSizes = getDPSizes(p.품번);
-  return p.sizes.some(s => s.busan > 0 && !dpSizes.includes(String(s.size).trim()));
+  return p.sizes.map(s => ({ size: s.size, qty: s.busan - (dpSizes.includes(String(s.size).trim()) ? 1 : 0) })).filter(x => x.qty > 0);
+}
+function _needsRealLocation(p) {
+  return _unlocatedSizes(p).length > 0;
 }
 // LOCATIONS.assignments[code]가 있어도 그 안에 zoneId 있는 항목이 하나도 없으면(예: DP 진열 표시만 있고 실제 랙 위치는 없음)
 // "위치가 있다"고 보면 안 됨 — "위치없음"/"위치있음" 필터·카운트 전부 이 함수로 통일해서 체크할 것.
@@ -4783,8 +4787,7 @@ function card(p){
     // 위치없음 칩을 켰을 때: 보관 위치가 필요한 사이즈(진열 안 한 재고)를 적어 준다
     let _needPill = '';
     if (window._locNeedHint && !_hasRealLoc(p.품번) && _needsRealLocation(p)) {
-      const _dpS = getDPSizes(p.품번);
-      const _need = p.sizes.filter(s => s.busan > 0 && !_dpS.includes(String(s.size).trim())).map(s => escapeHtml(String(s.size)) + '×' + s.busan).join(', ');
+      const _need = _unlocatedSizes(p).map(s => escapeHtml(String(s.size)) + '×' + s.qty).join(', ');
       _needPill = `<span class="loc-pill need" title="진열하지 않은 재고의 보관 위치가 아직 없어요">위치 필요: <span>${_need}</span></span>`;
     }
     const _pills = _locsEff.map(_asn => {
@@ -5399,7 +5402,7 @@ function render(){
     if(f.noBarcode && !_bcMissing(p)) return false;
     if(f.overrideOnly && !p._hasOverride) return false;
     if(f.defectOnly && !(p.defectTotal > 0)) return false;
-    // 위치없음 = DP도 위치도 없는 상품 / DP 외 재고 위치없음 = DP 진열 중인데 진열 안 한 사이즈의 보관 위치가 없는 상품 (2026-10-01 나눔)
+    // 위치없음 = DP도 위치도 없는 상품 / DP 외 재고 위치없음 = DP 진열 중인데 진열품(사이즈당 1개) 말고 남는 재고의 보관 위치가 없는 상품 (2026-10-01 나눔)
     if(f.noLocation && (_hasRealLoc(p.품번) || !_needsRealLocation(p) || getDPSizes(p.품번).length > 0)) return false;
     if(f.noLocationDp && (_hasRealLoc(p.품번) || !_needsRealLocation(p) || getDPSizes(p.품번).length === 0)) return false;
     if(f.hasLocation && !_hasRealLoc(p.품번)) return false;
@@ -8595,7 +8598,7 @@ window.addEventListener('DOMContentLoaded', () => {
         noLocDpBtn.className = "chip !bg-sky-50 !text-sky-700 !border-sky-400 font-black";
         noLocDpBtn.dataset.nolocdp = "1";
         noLocDpBtn.dataset.active = "0";
-        noLocDpBtn.title = "DP로 진열 중이지만, 진열하지 않은 사이즈의 보관 위치가 없는 상품";
+        noLocDpBtn.title = "DP로 진열 중이지만, 진열품(사이즈당 1개) 말고 남는 재고의 보관 위치가 없는 상품";
         noLocDpBtn.innerHTML = _ico('map-pin-off') + 'DP 외 재고 위치없음';
         const _noLocBtnEl = $('button.chip[data-noloc]');
         if(_noLocBtnEl && _noLocBtnEl.parentNode === _checkRow) _noLocBtnEl.after(noLocDpBtn); else _checkRow.appendChild(noLocDpBtn);
